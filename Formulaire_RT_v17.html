@@ -491,6 +491,10 @@
         <label class="flag-check"><input type="checkbox" id="flag-rerth"><span>Ré-irradiation</span></label>
         <label class="flag-check"><input type="checkbox" id="flag-nouveau"><span>Nouveau patient</span></label>
       </div>
+      <div class="field" style="margin-top:10px">
+        <label>Antécédent de radiothérapie <span style="font-weight:400;color:var(--muted)">(une ligne par traitement — laisser vide si aucun)</span></label>
+        <textarea id="atcd-rth" placeholder="Ex : C3C7, 30Gy/10 fractions du 01/02/2025 au 10/02/2025" style="min-height:52px;font-size:13px"></textarea>
+      </div>
     </div>
   </div>
 
@@ -954,15 +958,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:6px">
           <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">ATCD de radiothérapie</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-            <input type="checkbox" id="mosaic-atcd-check" checked onchange="toggleMosaicATCD();genereMosaic()">
-            <span>Pas d'ATCD de rth</span>
-          </label>
-          <div id="mosaic-atcd-detail-wrap" style="display:none">
-            <input id="mosaic-atcd-detail" type="text" placeholder="Précisions ATCD de rth…"
-              style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;width:280px;"
-              oninput="genereMosaic()">
-          </div>
+          <span style="font-size:12px;color:var(--muted);font-style:italic">Lu depuis la section 1 — Identité</span>
         </div>
       </div>
 
@@ -1223,12 +1219,16 @@ function genereMosaic() {
     lines.push('PM : ' + (pmDetail || '—'));
   }
 
-  // Ligne 5 : ATCD de rth
-  if (gChked('mosaic-atcd-check')) {
-    lines.push("pas d'atcd de rth");
+  // Ligne 5 : ATCD de rth (lu depuis section 1)
+  var atcdRth = gVal('atcd-rth');
+  if (atcdRth) {
+    // Plusieurs ATCD possibles (une ligne par traitement)
+    atcdRth.split('\n').forEach(function(line) {
+      line = line.trim();
+      if (line) lines.push('ATCD de rth : ' + line);
+    });
   } else {
-    var atcdDetail = gVal('mosaic-atcd-detail');
-    lines.push('ATCD de rth : ' + (atcdDetail || '—'));
+    lines.push("pas d'atcd de rth");
   }
 
   var out = document.getElementById('mosaic-output');
@@ -2047,6 +2047,8 @@ function renderCR() {
 
 ${g('indication') ? '<span style="display:block;margin-bottom:20px;font-style:italic;color:#5A7A96">' + g('indication') + '</span>' : ''}
 
+${g('atcd-rth') ? '<span class="cr-section">Antécédent de radiothérapie</span><span style="display:block;margin-bottom:16px;white-space:pre-line">' + g('atcd-rth') + '</span>' : ''}
+
 <span class="cr-section">Localisation traitée</span>
 <span style="display:block;font-weight:600;margin-bottom:4px">${cible}</span>
 <span style="display:block;margin-bottom:8px;white-space:pre-line">${buildRefImage()}</span>
@@ -2087,6 +2089,7 @@ function copierCR() {
     "Courrier de fin de traitement de radiothérapie :",
     ...(indication ? [indication] : []),
     "",
+    ...(g('atcd-rth') ? ["Antécédent de radiothérapie", g('atcd-rth'), ""] : []),
     "Localisation traitée",
     cible,
     buildRefImage(),
