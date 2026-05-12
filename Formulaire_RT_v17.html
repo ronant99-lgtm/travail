@@ -451,9 +451,10 @@
   <div class="logo">Radiothérapie — Fiche Patient</div>
   <div class="tabs">
     <button class="tab active" onclick="showPage('saisie',this)">Saisie</button>
-    <button class="tab" onclick="showPage('apercu',this)">Aperçu CR</button>
-    <button class="tab" onclick="showPage('export',this)">Export</button>
+    <button class="tab" onclick="showPage('mosaic',this);genereMosaic()">Mosaic</button>
     <button class="tab" onclick="showPage('encours',this)">CR en cours</button>
+    <button class="tab" onclick="showPage('apercu',this)">CR fin de ttt</button>
+    <button class="tab" onclick="showPage('export',this)">Export</button>
   </div>
 </header>
 
@@ -914,10 +915,13 @@
   </div>
 
   <div class="btn-row">
-    <button class="btn btn-primary" onclick="showPage('apercu', document.querySelectorAll('.tab')[1])">
-      Aperçu CR →
+    <button class="btn btn-primary" onclick="showPage('mosaic', document.querySelectorAll('.tab')[1]);genereMosaic()">
+      Mosaic →
     </button>
-    <button class="btn btn-secondary" onclick="showPage('export', document.querySelectorAll('.tab')[2])">
+    <button class="btn btn-primary" onclick="showPage('apercu', document.querySelectorAll('.tab')[3])" style="background:var(--blue)">
+      CR fin de ttt →
+    </button>
+    <button class="btn btn-secondary" onclick="showPage('export', document.querySelectorAll('.tab')[4])">
       Export tableau →
     </button>
     <button class="btn btn-green" onclick="sauvegarderFiche()">&#8595; Sauvegarder la fiche</button>
@@ -925,7 +929,60 @@
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════════ APERÇU CR -->
+<!-- ══════════════════════════════════════════════════════════ MOSAIC -->
+<div class="page" id="page-mosaic">
+  <div class="section">
+    <div class="section-head">Résumé Mosaic</div>
+    <div class="section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+        Texte généré depuis la fiche pour coller dans Mosaic. Compléter les options ci-dessous si nécessaire.
+      </p>
+
+      <!-- Options PM / ATCD -->
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Pacemaker / PM</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="mosaic-pm-check" checked onchange="toggleMosaicPM();genereMosaic()">
+            <span>Pas de PM</span>
+          </label>
+          <div id="mosaic-pm-detail-wrap" style="display:none">
+            <input id="mosaic-pm-detail" type="text" placeholder="Précisions PM…"
+              style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;width:220px;"
+              oninput="genereMosaic()">
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">ATCD de radiothérapie</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="mosaic-atcd-check" checked onchange="toggleMosaicATCD();genereMosaic()">
+            <span>Pas d'ATCD de rth</span>
+          </label>
+          <div id="mosaic-atcd-detail-wrap" style="display:none">
+            <input id="mosaic-atcd-detail" type="text" placeholder="Précisions ATCD de rth…"
+              style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;width:280px;"
+              oninput="genereMosaic()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Texte généré -->
+      <div style="margin-bottom:10px">
+        <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:6px">Texte Mosaic</label>
+        <textarea id="mosaic-output" readonly
+          style="width:100%;font-family:'DM Mono',monospace;font-size:13px;line-height:1.85;color:var(--text);background:var(--pale);border:1px solid var(--border);border-radius:8px;padding:14px 16px;resize:vertical;min-height:140px;outline:none;cursor:text"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="copierMosaic()">Copier le texte</button>
+        <button class="btn btn-secondary" onclick="genereMosaic()">↺ Régénérer</button>
+        <button class="btn btn-secondary" onclick="showPage('saisie', document.querySelectorAll('.tab')[0])">← Retour saisie</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ APERÇU CR (CR FIN DE TTT) -->
 <div class="page" id="page-apercu">
   <div class="btn-row" style="margin-bottom:16px">
     <button class="btn btn-green" onclick="copierCR()">Copier le texte</button>
@@ -1092,6 +1149,104 @@ function exportICS(fieldId, titre, description) {
 }
 
 // ── Navigation ────────────────────────────────────────────────────────────────
+// ── Mosaic ────────────────────────────────────────────────────────────────────
+function toggleMosaicPM() {
+  var wrap = document.getElementById('mosaic-pm-detail-wrap');
+  var checked = document.getElementById('mosaic-pm-check').checked;
+  wrap.style.display = checked ? 'none' : 'block';
+  if (checked) document.getElementById('mosaic-pm-detail').value = '';
+}
+
+function toggleMosaicATCD() {
+  var wrap = document.getElementById('mosaic-atcd-detail-wrap');
+  var checked = document.getElementById('mosaic-atcd-check').checked;
+  wrap.style.display = checked ? 'none' : 'block';
+  if (checked) document.getElementById('mosaic-atcd-detail').value = '';
+}
+
+function genereMosaic() {
+  function gVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+  function gChked(id) {
+    var el = document.getElementById(id);
+    return el ? el.checked : false;
+  }
+  function fmtDateFR(d) {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+    catch(e) { return d; }
+  }
+
+  var lines = [];
+
+  // Ligne 1 : résumé indication
+  var indication = gVal('indication');
+  if (indication) lines.push(indication);
+
+  // Ligne 2 : schéma dose + technique
+  var dose = gVal('dose-tot');
+  var nb = gVal('nb-seances');
+  var tech = gVal('technique');
+  if (dose || nb) {
+    var doseLine = '';
+    if (dose && nb) doseLine = dose + 'Gy/' + nb + 'fr';
+    else if (dose) doseLine = dose + 'Gy';
+    else if (nb) doseLine = nb + 'fr';
+    if (tech) doseLine = doseLine + ' ' + tech;
+    lines.push(doseLine);
+  }
+
+  // Ligne 3 : imagerie de planification
+  var hasIRM  = gChked('flag-irm');
+  var hasScan = gChked('flag-scan');
+  if (hasIRM) {
+    var dateIRM = gVal('date-irm');
+    var seqIRM  = gVal('irm-sequence');
+    var imgLine = 'IRM fusion';
+    if (dateIRM) imgLine += ' ' + fmtDateFR(dateIRM);
+    if (seqIRM)  imgLine += ' — ' + seqIRM;
+    lines.push(imgLine);
+  } else if (hasScan) {
+    var dateScan = gVal('date-scan');
+    var imgLine2 = 'Scanner de référence';
+    if (dateScan) imgLine2 += ' ' + fmtDateFR(dateScan);
+    lines.push(imgLine2);
+  }
+
+  // Ligne 4 : PM
+  if (gChked('mosaic-pm-check')) {
+    lines.push('pas de PM');
+  } else {
+    var pmDetail = gVal('mosaic-pm-detail');
+    lines.push('PM : ' + (pmDetail || '—'));
+  }
+
+  // Ligne 5 : ATCD de rth
+  if (gChked('mosaic-atcd-check')) {
+    lines.push("pas d'atcd de rth");
+  } else {
+    var atcdDetail = gVal('mosaic-atcd-detail');
+    lines.push('ATCD de rth : ' + (atcdDetail || '—'));
+  }
+
+  var out = document.getElementById('mosaic-output');
+  if (out) out.value = lines.join('\n');
+}
+
+function copierMosaic() {
+  var out = document.getElementById('mosaic-output');
+  if (!out || !out.value) return;
+  navigator.clipboard.writeText(out.value).then(function() {
+    toast('Texte Mosaic copié');
+  }).catch(function() {
+    out.select();
+    document.execCommand('copy');
+    toast('Texte Mosaic copié');
+  });
+}
+
 function showPage(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
