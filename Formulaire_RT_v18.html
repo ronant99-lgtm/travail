@@ -1073,6 +1073,10 @@
           <label>Toxicité</label>
           <textarea id="ec-toxicite" placeholder="Ex : mucite G2, asthénie G1" style="min-height:48px"></textarea>
         </div>
+        <div class="field span-2">
+          <label>Traitement en cours</label>
+          <textarea id="ec-traitement" placeholder="Déroulement, séances réalisées, ajustements, replanif…" style="min-height:52px"></textarea>
+        </div>
         <div class="field">
           <label>Suivi — correspondant</label>
           <input id="ec-corresp" class="calc" readonly>
@@ -2255,6 +2259,7 @@ function renderCREnCours() {
   var cInst  = g('corresp-inst');
   var cumul  = document.getElementById('ec-dose-cumul').value;
   var tox    = document.getElementById('ec-toxicite').value.trim();
+  var ttt    = document.getElementById('ec-traitement').value.trim();
   var notes  = document.getElementById('ec-notes-libres').value.trim();
 
   var schema = (dose && nb) ? dose + ' Gy en ' + nb + ' fx (' + frac + ')' : '[schéma dose]';
@@ -2273,6 +2278,7 @@ function renderCREnCours() {
     '',
     'Toxicité : ' + toxStr,
   ];
+  if (ttt)   { lines.push(''); lines.push('Traitement en cours : ' + ttt); }
   if (notes) { lines.push(''); lines.push('Remarques : ' + notes); }
   lines.push('');
   lines.push('Suivi : ' + (corresp || '[correspondant]'));
