@@ -1750,18 +1750,16 @@ function exportHTML() {
     const hintHtml = group.hint ? `<span style="font-size:9px;font-family:monospace;color:#9B9890;margin-left:4px;">${group.hint}</span>` : '';
     cardsHtml += `<div class="section-title">${group.label} ${hintHtml} <span class="section-count">${sorted.length}</span></div>\n`;
 
-    sorted.forEach(p => {
+    // Fonction locale de rendu d'une carte patient
+    const buildCardHtml = (p) => {
       const lieuCls = p.lieu === 'Nice' ? 'lieu-nice' : 'lieu-lyon';
-
       const stepsArr = ['scanner','contours','dosimetrie','traitement'].map(sk => {
         const v = p['step_' + sk] || 'na';
         const lab = ({'na':'N/A','en-attente':'En attente','fait':'Fait','urgent':'Urgent','nr':'Non renseigné','info':'En cours'})[v] || v;
         return `<div class="step-card ${v}"><div class="step-title">${sk.charAt(0).toUpperCase()+sk.slice(1)}</div><div class="step-owner">${esc(p.medecin||'—')}</div><div class="step-instruction">${v==='na'?'—':lab}</div><span class="step-badge">${lab}</span></div>`;
       }).join('');
-
       const fmtD = d => { if(!d) return 'NR'; const dt=new Date(d); return dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}); };
       const suiviLab = p.suiviStatut==='a_organiser'?'⚠ À organiser':p.suiviStatut==='prevu'?'✓ Prévu':'';
-
       let innerHtml = `<div class="ttt-dates">`;
       if (p.dateConsult) innerHtml += `<span>Consult : <strong>${fmtD(p.dateConsult)}</strong></span>`;
       if (p.dateSd) innerHtml += `<span>SD : <strong>${fmtD(p.dateSd)}</strong></span>`;
@@ -1772,8 +1770,7 @@ function exportHTML() {
       if (p.suivi) innerHtml += `<div class="suite-box"><span class="suite-label">Suite prévue${suiviLab?' · '+suiviLab:''}</span>${esc(p.suivi)}</div>`;
       if (p.medext) innerHtml += `<div class="suite-box"><span class="suite-label">Médecin extérieur</span>${esc(p.medext)}</div>`;
       if (p.imageData) innerHtml += `<div class="img-thumbnail" onclick="openLightbox(this.querySelector('img').src)"><img src="${p.imageData}" alt="Image" loading="lazy">${p.imageCaption?`<div class="img-caption">${esc(p.imageCaption)}</div>`:''}</div>`;
-
-      cardsHtml += `<div class="patient-card" data-etape="${p.etape}">
+      return `<div class="patient-card" data-etape="${p.etape}">
   <div class="patient-header" onclick="toggleCard(this)">
     <span class="dossier-id" onclick="event.stopPropagation();copyDossier(this)" title="Cliquer pour copier">${esc(p.numero||'—')}</span>
     <span class="patient-name">${esc(p.nom||'—')}</span>
@@ -1787,7 +1784,42 @@ function exportHTML() {
   </div>
   <div class="steps-container"><div class="steps-inner">${innerHtml}</div></div>
 </div>\n`;
-    });
+    };
+
+    if (key === 'suivi') {
+      // Regroupement par date de consultation (même logique que renderAll)
+      const dateGroups = {};
+      sorted.forEach(p => {
+        const dk = p.dateConsult || '__nodate__';
+        if (!dateGroups[dk]) dateGroups[dk] = [];
+        dateGroups[dk].push(p);
+      });
+      const dateKeys = Object.keys(dateGroups).sort((a, b) => {
+        if (a === '__nodate__') return 1;
+        if (b === '__nodate__') return -1;
+        return a < b ? -1 : a > b ? 1 : 0;
+      });
+      dateKeys.forEach(dk => {
+        const items = dateGroups[dk];
+        let label, extraStyle = '';
+        if (dk === '__nodate__') {
+          label = 'Date de consultation non renseignée';
+          extraStyle = ' no-date';
+        } else {
+          try {
+            const d = new Date(dk);
+            label = d.toLocaleDateString('fr-FR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+            label = label.charAt(0).toUpperCase() + label.slice(1);
+          } catch(e) { label = dk; }
+        }
+        const countBadge = items.length > 1 ? `<span class="section-count">${items.length}</span>` : '';
+        cardsHtml += `<div class="consult-date-group"><div class="consult-date-label${extraStyle}">📅 ${label} ${countBadge}</div>`;
+        items.forEach(p => { cardsHtml += buildCardHtml(p); });
+        cardsHtml += `</div>\n`;
+      });
+    } else {
+      sorted.forEach(p => { cardsHtml += buildCardHtml(p); });
+    }
   }
 
   function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>'); }
