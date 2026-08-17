@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Patient — Radiothérapie</title>
+<style>
+  :root {
+    --navy:   #0D2137;
+    --blue:   #1F4E79;
+    --mid:    #2E6FA3;
+    --light:  #D6E4F0;
+    --pale:   #EBF4FC;
+    --amber:  #B8560B;
+    --amber-bg: #FFF3E0;
+    --green:  #1B6B3A;
+    --green-bg: #E8F5EE;
+    --red:    #991B1B;
+    --red-bg: #FDECEC;
+    --border: #C8DCF0;
+    --text:   #0D1F2D;
+    --muted:  #5A7A96;
+    --bg:     #F4F8FC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  header {
+    background: var(--navy); color: #fff; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+  header .sub { font-size: 11px; color: #9FBAD4; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    border: none; border-radius: 7px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: filter .12s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+  .btn-danger { background: var(--red); color: #fff; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; background: var(--navy); padding: 0 24px; }
+  .tab {
+    background: transparent; border: none; color: #9FBAD4; padding: 10px 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px 8px 0 0; font-family: inherit;
+  }
+  .tab.active { background: var(--bg); color: var(--navy); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin-bottom: 12px; font-weight: 700;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-family: inherit; font-size: 13.5px; background: #fff; color: var(--text);
+  }
+  .field textarea { min-height: 60px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--light); border-color: var(--mid); }
+
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-blue { background: var(--pale); color: var(--blue); }
+  .pill-gray { background: #EEF1F4; color: var(--muted); }
+
+  /* Traitement cards */
+  .ttt-card { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .ttt-head {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer;
+    background: var(--pale); flex-wrap: wrap;
+  }
+  .ttt-head:hover { background: var(--light); }
+  .ttt-title { font-weight: 700; font-size: 14px; color: var(--navy); flex: 1; min-width: 200px; }
+  .ttt-body { padding: 14px 16px; display: none; border-top: 1px solid var(--border); }
+  .ttt-card.open .ttt-body { display: block; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 4px 12px; font-size: 13px; margin-bottom: 10px; }
+  .kv dt { color: var(--muted); font-weight: 600; }
+  .kv dd { color: var(--text); }
+
+  /* Suivi entries */
+  .entry { border: 1px solid var(--border); border-left: 4px solid var(--mid); border-radius: 8px; background: #fff; padding: 12px 14px; margin-bottom: 10px; }
+  .entry-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .entry-date { font-weight: 700; color: var(--navy); font-size: 13.5px; }
+  .entry-tox { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tox-chip { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: var(--pale); color: var(--blue); font-weight: 600; }
+  .tox-chip.g0 { background: #EEF1F4; color: var(--muted); }
+  .tox-chip.g1 { background: var(--green-bg); color: var(--green); }
+  .tox-chip.g2 { background: var(--amber-bg); color: var(--amber); }
+  .tox-chip.g3, .tox-chip.g4, .tox-chip.g5 { background: var(--red-bg); color: var(--red); }
+  .entry-text { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
+  .entry-next { font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 6px; }
+  .entry-actions { margin-left: auto; display: flex; gap: 6px; }
+
+  /* Formulaire d'entrée */
+  #entry-form { border: 2px solid var(--mid); border-radius: 10px; background: #fff; padding: 16px; margin-bottom: 16px; display: none; }
+  .tox-row { display: grid; grid-template-columns: 1fr 110px 90px 30px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .tox-row .item-name { font-size: 13px; }
+  .tox-row .last-grade { font-size: 11px; color: var(--muted); }
+  .tox-row select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 12.5px; }
+  .tox-del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 15px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 12px 0 6px; }
+
+  a.file-link { color: var(--blue); font-weight: 600; text-decoration: none; font-size: 12.5px; }
+  a.file-link:hover { text-decoration: underline; }
+  a.ctcae-link { font-size: 11px; color: var(--muted); text-decoration: underline; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 13.5px; }
+
+  /* Frise */
+  #frise-wrap { overflow-x: auto; }
+  #frise-wrap svg { min-width: 700px; width: 100%; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: #fff; padding: 10px 20px; border-radius: 8px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend span::before { content: '●'; margin-right: 4px; }
+  .lg-rc::before { color: var(--green); } .lg-rp::before { color: #7CB342; }
+  .lg-st::before { color: var(--mid); } .lg-pg::before { color: var(--red); }
+  .lg-ne::before { color: #9E9E9E; } .lg-ft::before { color: var(--navy); }
+  .lg-ech::before { color: var(--amber); content: '◆'; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="header-name">Fiche Patient</h1>
+    <div class="sub">Dossier patient unique — radiothérapie · <span id="header-dossier"></span></div>
+  </div>
+  <div class="header-actions">
+    <span id="header-statut"></span>
+    <button class="btn btn-green" onclick="sauvegarderFiche()">💾 Sauvegarder</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPage('synthese', this)">Synthèse</button>
+  <button class="tab" onclick="showPage('traitements', this)">Traitements</button>
+  <button class="tab" onclick="showPage('suivi', this)">Suivi</button>
+  <button class="tab" onclick="showPage('config', this)">Config</button>
+</div>
+
+<main>
+
+<!-- ══════════ SYNTHÈSE ══════════ -->
+<div class="page active" id="page-synthese">
+
+  <div class="card">
+    <h2>Identité</h2>
+    <div class="grid">
+      <div class="field"><label>Nom · Prénom</label><input id="id-nom" type="text" placeholder="DUPONT Jean" oninput="syncIdentity()"></div>
+      <div class="field"><label>N° dossier</label><input id="id-dossier" type="text" oninput="syncIdentity()"></div>
+      <div class="field"><label>Date de naissance</label><input id="id-ddn" type="date" oninput="syncIdentity()"></div>
+      <div class="field"><label>Statut</label>
+        <select id="id-statut" onchange="syncIdentity()">
+          <option value="vivant">Vivant</option>
+          <option value="decede">Décédé</option>
+          <option value="pdv">Perdu de vue</option>
+        </select>
+      </div>
+      <div class="field"><label>Date statut (si décès / PDV)</label><input id="id-date-statut" type="date" oninput="syncIdentity()"></div>
+      <div class="field"><label>Classement</label>
+        <select id="id-classement" onchange="syncIdentity()">
+          <option value="file_active">File active</option>
+          <option value="traite">Patients déjà traités</option>
+          <option value="sans_traitement">Gérés sans traitement</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Prochaine échéance</h2>
+    <div id="synth-echeance" class="empty">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Frise chronologique</h2>
+    <div id="frise-wrap"></div>
+    <div class="legend">
+      <span class="lg-ft">Fin de ttt</span><span class="lg-rc">RC</span><span class="lg-rp">RP</span>
+      <span class="lg-st">Stable</span><span class="lg-pg">Progression / récidive</span>
+      <span class="lg-ne">Non évaluable</span><span class="lg-ech">Prochaine échéance</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Résumé</h2>
+    <div id="synth-resume" class="empty">—</div>
+  </div>
+
+</div>
+
+<!-- ══════════ TRAITEMENTS ══════════ -->
+<div class="page" id="page-traitements">
+  <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="document.getElementById('import-fiche').click()">⬆ Importer fiche(s) traitement</button>
+    <input type="file" id="import-fiche" accept=".html,.htm" multiple style="display:none" onchange="importFiches(event)">
+    <span style="font-size:12px;color:var(--muted)">Import à la clôture (CR fin de traitement) — doublon détecté par date de début.</span>
+  </div>
+  <div id="ttt-list"></div>
+</div>
+
+<!-- ══════════ SUIVI ══════════ -->
+<div class="page" id="page-suivi">
+  <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openEntryForm()">＋ Nouvelle entrée</button>
+    <a id="ctcae-link" class="ctcae-link" href="#" target="_blank" style="display:none">Référentiel CTCAE ↗</a>
+  </div>
+
+  <div id="entry-form">
+    <div class="grid" style="margin-bottom:10px">
+      <div class="field"><label>Date</label><input id="ef-date" type="date"></div>
+      <div class="field"><label>Type</label>
+        <select id="ef-type">
+          <option value="consultation">Consultation</option>
+          <option value="imagerie">Imagerie</option>
+          <option value="rcp">RCP</option>
+          <option value="appel">Appel</option>
+          <option value="fin_ttt">Fin de traitement</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <div class="field"><label>Réponse tumorale</label>
+        <select id="ef-reponse">
+          <option value="">— Non évaluée —</option>
+          <option value="RC">Réponse complète</option>
+          <option value="RP">Réponse partielle</option>
+          <option value="stable">Stable</option>
+          <option value="progression">Progression</option>
+          <option value="recidive_locale">Récidive locale</option>
+          <option value="recidive_distance">Récidive à distance</option>
+          <option value="NE">Non évaluable</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">Toxicités (CTCAE — grade 0 à 5) <a class="ctcae-link" href="#" target="_blank" data-ctcae style="display:none">CTCAE ↗</a></div>
+    <div id="ef-tox-rows"></div>
+    <div style="display:flex;gap:8px;margin:8px 0 4px;align-items:center">
+      <input id="ef-tox-libre" type="text" placeholder="Autre item (saisie libre)…" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px">
+      <button class="btn btn-ghost btn-sm" onclick="addFreeTox()">Ajouter</button>
+    </div>
+
+    <div class="field" style="margin-top:10px"><label>Texte libre</label><textarea id="ef-texte" placeholder="Examen clinique, imagerie, conduite à tenir…"></textarea></div>
+
+    <div class="grid" style="margin-top:10px">
+      <div class="field"><label>Prochaine échéance — date</label><input id="ef-next-date" type="date"></div>
+      <div class="field"><label>Prochaine échéance — motif</label><input id="ef-next-motif" type="text" placeholder="Ex : IRM + consultation"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-green" onclick="saveEntry()">Enregistrer l'entrée</button>
+      <button class="btn btn-ghost" onclick="closeEntryForm()">Annuler</button>
+    </div>
+  </div>
+
+  <div id="suivi-list"></div>
+</div>
+
+<!-- ══════════ CONFIG ══════════ -->
+<div class="page" id="page-config">
+  <div class="card">
+    <h2>Configuration</h2>
+    <div class="field" style="margin-bottom:12px">
+      <label>Dossier « patients déjà traités » (chemin réseau, ex : M:\patients\traites\)</label>
+      <input id="cfg-dossier" type="text" placeholder="M:\..." oninput="syncConfig()">
+    </div>
+    <div class="field">
+      <label>Lien référentiel CTCAE (URL ou chemin du PDF)</label>
+      <input id="cfg-ctcae" type="text" placeholder="https://… ou file:///M:/…" oninput="syncConfig()">
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">
+      Le chemin du dossier sert à proposer automatiquement le lien vers la fiche traitement lors de l'import.
+      Le lien reste modifiable traitement par traitement.
+    </p>
+  </div>
+</div>
+
+</main>
+
+<input type="hidden" id="patient-data" value='{"version":1,"identite":{"nom":"","ddn":"","dossier":"","statutVital":"vivant","dateStatut":"","classement":"file_active"},"traitements":[],"suivi":[],"config":{"lienCTCAE":"","dossierTraites":""}}'>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════════════
+// DONNÉES — source de vérité unique : #patient-data (JSON)
+// ══════════════════════════════════════════════════════════════
+
+function PD() {
+  try { return JSON.parse(document.getElementById('patient-data').value); }
+  catch (e) { return { version: 1, identite: {}, traitements: [], suivi: [], config: {} }; }
+}
+function setPD(d) {
+  document.getElementById('patient-data').value = JSON.stringify(d);
+}
+
+var REGION_NAMES = {
+  encephale: 'Encéphale / SNC', orl: 'ORL / Tête et cou', thorax: 'Thorax',
+  abdomen: 'Abdomen', pelvis: 'Pelvis', rachis: 'Rachis / Moelle', medullo: 'Médulloblastome / ICS'
+};
+
+// Même table que le Formulaire v50 — résolution localisation → région
+var LOC_TO_REGION = {
+  'Cérébrale':'encephale','Tronc':'encephale','Cérébelleuse':'encephale','Méningée':'encephale',
+  'Cervicale':'orl','Sus-claviculaire':'orl',
+  'Pulmonaire':'thorax','Pleurale':'thorax','Médiastinale':'thorax','Ganglionnaire':'thorax',
+  'Hépatique':'abdomen','Pancréatique':'abdomen','Surrénalienne':'abdomen','Rénale':'abdomen',
+  'Moelle':'rachis','Osseuse':'rachis',
+  'Cutanée':'thorax','Musculaire':'thorax',
+  'Médulloblastome (ICS)':'medullo'
+};
+
+// ══════════════════════════════════════════════════════════════
+// BIBLIOTHÈQUE TOXICITÉS CTCAE (v5) PAR RÉGION
+// Sein/paroi fusionné dans thorax. medullo → encephale + rachis.
+// ══════════════════════════════════════════════════════════════
+var TOX_LIB = {
+  encephale: ['Céphalées','Radionécrose','Troubles cognitifs','Convulsions','Œdème cérébral','Alopécie','Hypoacousie','Troubles visuels','Hypopituitarisme'],
+  orl: ['Mucite','Xérostomie','Dysgueusie','Dysphagie','Dermite','Dysphonie','Trismus','Fibrose cervicale','Ostéoradionécrose mandibulaire','Hypothyroïdie','Hypoacousie'],
+  thorax: ['Pneumopathie radique','Fibrose pulmonaire','Œsophagite','Toux','Dyspnée','Péricardite','Fracture costale','Plexopathie brachiale','Myélopathie','Fibrose cutanée / sous-cutanée','Lymphœdème'],
+  abdomen: ['Nausées','Diarrhée','Gastrite / ulcère','Hépatopathie radique','Insuffisance rénale','Hémorragie digestive'],
+  pelvis: ['Cystite / pollakiurie','Hématurie','Incontinence urinaire','Sténose urétrale','Rectite / rectorragies','Diarrhée','Dysfonction érectile','Toxicité vaginale','Fracture sacrée'],
+  rachis: ['Douleur','Fracture','Myélopathie'],
+  transverse: ['Fatigue','Dermite','Douleur']
+};
+
+function getPatientRegions() {
+  var d = PD(), set = {};
+  d.traitements.forEach(function(t) {
+    if (t.region === 'medullo') { set.encephale = true; set.rachis = true; }
+    else if (t.region) { set[t.region] = true; }
+  });
+  return Object.keys(set);
+}
+
+// item → dernier grade coté (parcours chronologique du suivi)
+function lastGrades() {
+  var d = PD(), map = {};
+  d.suivi.slice().sort(function(a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; })
+    .forEach(function(e) {
+      (e.toxicites || []).forEach(function(t) {
+        if (t.grade !== '' && t.grade !== null && t.grade !== undefined) {
+          map[t.item] = { grade: t.grade, date: e.date };
+        }
+      });
+    });
+  return map;
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILITAIRES
+// ══════════════════════════════════════════════════════════════
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  if (p.length === 3) return p[2] + '/' + p[1] + '/' + p[0];
+  return d;
+}
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function uid() { return 'x' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2400);
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'synthese') renderSynthese();
+}
+
+// ══════════════════════════════════════════════════════════════
+// IDENTITÉ & CONFIG — sync inputs → JSON
+// ══════════════════════════════════════════════════════════════
+function syncIdentity() {
+  var d = PD();
+  d.identite.nom = document.getElementById('id-nom').value;
+  d.identite.dossier = document.getElementById('id-dossier').value;
+  d.identite.ddn = document.getElementById('id-ddn').value;
+  d.identite.statutVital = document.getElementById('id-statut').value;
+  d.identite.dateStatut = document.getElementById('id-date-statut').value;
+  d.identite.classement = document.getElementById('id-classement').value;
+  setPD(d);
+  renderHeader();
+}
+function syncConfig() {
+  var d = PD();
+  d.config.dossierTraites = document.getElementById('cfg-dossier').value;
+  d.config.lienCTCAE = document.getElementById('cfg-ctcae').value;
+  setPD(d);
+  refreshCTCAELinks();
+}
+function refreshCTCAELinks() {
+  var url = PD().config.lienCTCAE || '';
+  document.querySelectorAll('#ctcae-link, [data-ctcae]').forEach(function(a) {
+    if (url) { a.href = url; a.style.display = ''; }
+    else { a.style.display = 'none'; }
+  });
+}
+function renderHeader() {
+  var d = PD();
+  document.getElementById('header-name').textContent = d.identite.nom || 'Fiche Patient';
+  document.getElementById('header-dossier').textContent =
+    (d.identite.dossier ? 'N° ' + d.identite.dossier : 'nouveau dossier') +
+    (d.identite.ddn ? ' · né(e) le ' + fmtDate(d.identite.ddn) : '');
+  var st = d.identite.statutVital, cls = 'pill-green', lbl = 'Vivant';
+  if (st === 'decede') { cls = 'pill-red'; lbl = 'Décédé' + (d.identite.dateStatut ? ' ' + fmtDate(d.identite.dateStatut) : ''); }
+  if (st === 'pdv') { cls = 'pill-gray'; lbl = 'Perdu de vue'; }
+  document.getElementById('header-statut').innerHTML = '<span class="pill ' + cls + '">' + esc(lbl) + '</span>';
+}
+
+// ══════════════════════════════════════════════════════════════
+// IMPORT FICHES TRAITEMENT (Formulaire_RT v50+)
+// ══════════════════════════════════════════════════════════════
+function importFiches(event) {
+  var files = event.target.files;
+  if (!files || files.length === 0) return;
+  var total = files.length, done = 0, results = [], errors = [];
+  Array.from(files).forEach(function(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var t = parseFicheTraitement(e.target.result, file.name);
+        if (t) results.push(t); else errors.push(file.name + ' : fiche vide ou illisible');
+      } catch (err) { errors.push(file.name + ' : ' + err.message); }
+      done++;
+      if (done === total) finishImport(results, errors);
+    };
+    reader.onerror = function() {
+      errors.push(file.name + ' : erreur de lecture');
+      done++;
+      if (done === total) finishImport(results, errors);
+    };
+    reader.readAsText(file);
+  });
+  event.target.value = '';
+}
+
+function parseFicheTraitement(htmlText, filename) {
+  var parser = new DOMParser();
+  var doc = parser.parseFromString(htmlText, 'text/html');
+
+  function val(id) {
+    var el = doc.getElementById(id);
+    if (!el) return '';
+    if (el.tagName === 'SELECT') {
+      var opt = el.querySelector('option[selected]');
+      return opt ? (opt.getAttribute('value') || opt.textContent.trim()) : '';
+    }
+    if (el.tagName === 'TEXTAREA') return el.textContent || el.getAttribute('value') || '';
+    return el.getAttribute('value') || '';
+  }
+  function jsonVal(id) {
+    try { return JSON.parse(val(id) || '[]'); } catch (e) { return []; }
+  }
+
+  var nom = val('nom');
+  if (!nom) return null;
+
+  var localisation = val('localisation');
+  var region = val('oar-region') || LOC_TO_REGION[localisation] || '';
+
+  var schemas = [];
+  [['', 'HR'], ['-ri', 'RI'], ['-br', 'BR']].forEach(function(sfx) {
+    var dt = val('dose-tot' + sfx[0]), nb = val('nb-seances' + sfx[0]);
+    if (dt || nb) schemas.push({ niveau: sfx[1], doseTot: dt, nbSeances: nb, doseFrac: val('dose-frac' + sfx[0]) });
+  });
+
+  return {
+    id: uid(),
+    importeLe: todayISO(),
+    fichierSource: filename,
+    lienFichier: '',
+    nom: nom,
+    dossier: val('dossier'),
+    ddn: val('ddn'),
+    dateDebut: val('date-debut'),
+    dateFin: val('date-fin'),
+    localisation: localisation,
+    indication: val('indication'),
+    region: region,
+    technique: val('technique'),
+    schemas: schemas,
+    oarData: jsonVal('oar-data'),
+    lesionsData: jsonVal('lesions-data'),
+    toxAigue: val('toxicites'),
+    toxHistory: jsonVal('tox-history'),
+    resume: ''
+  };
+}
+
+function finishImport(results, errors) {
+  if (results.length === 0) {
+    alert('Aucune fiche importée.' + (errors.length ? '\n\n' + errors.join('\n') : ''));
+    return;
+  }
+  var d = PD();
+  var added = 0, updated = 0, j0 = 0;
+
+  results.forEach(function(t) {
+    // Identité — remplir si vide, avertir si divergence
+    if (!d.identite.nom) d.identite.nom = t.nom;
+    if (!d.identite.dossier) d.identite.dossier = t.dossier;
+    if (!d.identite.ddn) d.identite.ddn = t.ddn;
+    if (d.identite.dossier && t.dossier && d.identite.dossier !== t.dossier) {
+      if (!confirm('⚠ N° dossier différent :\nFiche patient : ' + d.identite.dossier +
+        '\nFiche importée (' + t.fichierSource + ') : ' + t.dossier + '\n\nImporter quand même ?')) return;
+    }
+
+    // Lien fichier proposé depuis la config
+    var base = d.config.dossierTraites || '';
+    if (base && base.slice(-1) !== '\\' && base.slice(-1) !== '/') base += '\\';
+    t.lienFichier = base ? base + t.fichierSource : '';
+
+    // Doublon par date de début
+    var idx = -1;
+    if (t.dateDebut) {
+      idx = d.traitements.findIndex(function(x) { return x.dateDebut === t.dateDebut; });
+    }
+    if (idx >= 0) {
+      t.id = d.traitements[idx].id;
+      t.resume = d.traitements[idx].resume || '';
+      if (d.traitements[idx].lienFichier) t.lienFichier = d.traitements[idx].lienFichier;
+      d.traitements[idx] = t;
+      updated++;
+    } else {
+      d.traitements.push(t);
+      added++;
+    }
+
+    // Entrée J0 du suivi — fin de traitement
+    var j0date = t.dateFin || todayISO();
+    var exists = d.suivi.some(function(e) { return e.type === 'fin_ttt' && e.date === j0date; });
+    if (!exists) {
+      var lines = [];
+      if (t.toxAigue) lines.push(t.toxAigue);
+      (t.toxHistory || []).forEach(function(h) {
+        if (h && h.dose) lines.push('À ' + h.dose + ' Gy : ' + (h.toxicite || ''));
+      });
+      d.suivi.push({
+        id: uid(),
+        date: j0date,
+        type: 'fin_ttt',
+        reponse: '',
+        toxicites: [],
+        texte: lines.length ? 'Toxicité en fin de traitement :\n' + lines.join('\n') : '',
+        prochaineEcheance: { date: '', motif: '' }
+      });
+      j0++;
+    }
+  });
+
+  d.traitements.sort(function(a, b) { return (a.dateDebut || '') < (b.dateDebut || '') ? -1 : 1; });
+  setPD(d);
+  populateIdentityInputs();
+  renderAll();
+
+  var msg = added + ' traitement(s) ajouté(s)';
+  if (updated) msg += ', ' + updated + ' mis à jour';
+  if (j0) msg += ', ' + j0 + ' entrée(s) J0 créée(s)';
+  if (errors.length) msg += ' — erreurs : ' + errors.join(' ; ');
+  toast(msg);
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDU — TRAITEMENTS
+// ══════════════════════════════════════════════════════════════
+function renderTraitements() {
+  var d = PD();
+  var el = document.getElementById('ttt-list');
+  if (d.traitements.length === 0) {
+    el.innerHTML = '<div class="empty">Aucun traitement importé.<br>Importez la fiche Formulaire_RT à la clôture du traitement.</div>';
+    return;
+  }
+  var html = '';
+  d.traitements.forEach(function(t, i) {
+    var doseStr = (t.schemas || []).map(function(s) {
+      return s.niveau + ' ' + (s.doseTot || '?') + ' Gy / ' + (s.nbSeances || '?') + ' fx';
+    }).join(' · ');
+    var nOAR = (t.oarData || []).filter(function(r) { return !r._sectionHeader; }).length;
+    html += '<div class="ttt-card" id="ttt-' + esc(t.id) + '">' +
+      '<div class="ttt-head" onclick="toggleTtt(\'' + esc(t.id) + '\')">' +
+        '<span class="pill pill-blue">' + esc(fmtDate(t.dateDebut) || '?') + ' → ' + esc(fmtDate(t.dateFin) || '?') + '</span>' +
+        '<span class="ttt-title">' + esc(t.localisation || REGION_NAMES[t.region] || 'Traitement ' + (i + 1)) + '</span>' +
+        '<span style="font-size:12.5px;color:var(--muted)">' + esc(doseStr) + '</span>' +
+      '</div>' +
+      '<div class="ttt-body">' +
+        '<dl class="kv">' +
+          '<dt>Indication</dt><dd>' + esc(t.indication || '—') + '</dd>' +
+          '<dt>Région OAR</dt><dd>' + esc(REGION_NAMES[t.region] || '—') + '</dd>' +
+          '<dt>Technique</dt><dd>' + esc(t.technique || '—') + '</dd>' +
+          '<dt>OAR renseignés</dt><dd>' + nOAR + ' ligne(s) — conservées pour réirradiation</dd>' +
+          '<dt>Fichier source</dt><dd>' + esc(t.fichierSource || '—') + ' <span style="color:var(--muted)">(importé le ' + esc(fmtDate(t.importeLe)) + ')</span></dd>' +
+        '</dl>' +
+        '<div class="field" style="margin-bottom:8px"><label>Lien vers la fiche traitement (chemin réseau)</label>' +
+          '<input type="text" value="' + esc(t.lienFichier || '') + '" onchange="setTttField(\'' + esc(t.id) + '\',\'lienFichier\',this.value)" placeholder="M:\\...\\Fiche_....html">' +
+        '</div>' +
+        (t.lienFichier ? '<a class="file-link" href="' + esc(fileURL(t.lienFichier)) + '" target="_blank">📄 Ouvrir la fiche traitement ↗</a>' : '') +
+        '<div class="field" style="margin-top:10px"><label>Résumé (libre)</label>' +
+          '<textarea onchange="setTttField(\'' + esc(t.id) + '\',\'resume\',this.value)">' + esc(t.resume || '') + '</textarea>' +
+        '</div>' +
+        '<div style="margin-top:10px;text-align:right"><button class="btn btn-danger btn-sm" onclick="deleteTtt(\'' + esc(t.id) + '\')">Supprimer ce traitement</button></div>' +
+      '</div>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+function toggleTtt(id) {
+  var el = document.getElementById('ttt-' + id);
+  if (el) el.classList.toggle('open');
+}
+function setTttField(id, field, value) {
+  var d = PD();
+  var t = d.traitements.find(function(x) { return x.id === id; });
+  if (t) { t[field] = value; setPD(d); }
+  if (field === 'lienFichier') renderTraitements();
+}
+function deleteTtt(id) {
+  if (!confirm('Supprimer ce traitement de la fiche patient ?\n(La fiche traitement HTML d\u2019origine n\u2019est pas touchée.)')) return;
+  var d = PD();
+  d.traitements = d.traitements.filter(function(x) { return x.id !== id; });
+  setPD(d);
+  renderAll();
+}
+function fileURL(path) {
+  if (!path) return '#';
+  if (path.indexOf('://') !== -1) return path;
+  return 'file:///' + path.replace(/\\/g, '/');
+}
+
+// ══════════════════════════════════════════════════════════════
+// SUIVI — FORMULAIRE D'ENTRÉE
+// ══════════════════════════════════════════════════════════════
+var efToxRows = [];   // [{item, region, grade}]
+var efEditingId = null;
+
+function openEntryForm(editId) {
+  efEditingId = editId || null;
+  var d = PD();
+  var entry = editId ? d.suivi.find(function(e) { return e.id === editId; }) : null;
+
+  document.getElementById('ef-date').value = entry ? entry.date : todayISO();
+  document.getElementById('ef-type').value = entry ? entry.type : 'consultation';
+  document.getElementById('ef-reponse').value = entry ? (entry.reponse || '') : '';
+  document.getElementById('ef-texte').value = entry ? (entry.texte || '') : '';
+  document.getElementById('ef-next-date').value = entry && entry.prochaineEcheance ? (entry.prochaineEcheance.date || '') : '';
+  document.getElementById('ef-next-motif').value = entry && entry.prochaineEcheance ? (entry.prochaineEcheance.motif || '') : '';
+
+  // Construire les lignes de toxicité :
+  // 1. items déjà cotés (dernier grade visible) — 2. bibliothèque des régions du patient — 3. transverse
+  efToxRows = [];
+  var seen = {};
+  var last = lastGrades();
+
+  if (entry) {
+    (entry.toxicites || []).forEach(function(t) {
+      efToxRows.push({ item: t.item, region: t.region || '', grade: t.grade });
+      seen[t.item] = true;
+    });
+  }
+  Object.keys(last).forEach(function(item) {
+    if (!seen[item]) { efToxRows.push({ item: item, region: '', grade: '' }); seen[item] = true; }
+  });
+  var regions = getPatientRegions();
+  regions.push('transverse');
+  regions.forEach(function(r) {
+    (TOX_LIB[r] || []).forEach(function(item) {
+      if (!seen[item]) { efToxRows.push({ item: item, region: r, grade: '' }); seen[item] = true; }
+    });
+  });
+
+  renderEfTox();
+  var form = document.getElementById('entry-form');
+  form.style.display = 'block';
+  if (form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderEfTox() {
+  var last = lastGrades();
+  var html = '';
+  efToxRows.forEach(function(r, i) {
+    var lg = last[r.item];
+    var opts = '<option value="">— non coté —</option>';
+    for (var g = 0; g <= 5; g++) {
+      opts += '<option value="' + g + '"' + (String(r.grade) === String(g) ? ' selected' : '') + '>G' + g + '</option>';
+    }
+    html += '<div class="tox-row">' +
+      '<span class="item-name">' + esc(r.item) + '</span>' +
+      '<span class="last-grade">' + (lg ? 'dernier : G' + lg.grade + ' (' + fmtDate(lg.date) + ')' : '') + '</span>' +
+      '<select onchange="efToxRows[' + i + '].grade=this.value">' + opts + '</select>' +
+      '<button class="tox-del" title="Retirer" onclick="removeEfTox(' + i + ')">✕</button>' +
+    '</div>';
+  });
+  document.getElementById('ef-tox-rows').innerHTML = html || '<div class="empty" style="padding:10px">Aucun item — importez d\u2019abord un traitement ou ajoutez un item libre.</div>';
+}
+function removeEfTox(i) { efToxRows.splice(i, 1); renderEfTox(); }
+function addFreeTox() {
+  var input = document.getElementById('ef-tox-libre');
+  var name = input.value.trim();
+  if (!name) return;
+  if (efToxRows.some(function(r) { return r.item.toLowerCase() === name.toLowerCase(); })) {
+    toast('Item déjà présent'); return;
+  }
+  efToxRows.push({ item: name, region: '', grade: '' });
+  input.value = '';
+  renderEfTox();
+}
+function closeEntryForm() {
+  document.getElementById('entry-form').style.display = 'none';
+  efEditingId = null;
+}
+
+function saveEntry() {
+  var date = document.getElementById('ef-date').value;
+  if (!date) { alert('Renseignez la date de l\u2019entrée.'); return; }
+  var d = PD();
+  var entry = {
+    id: efEditingId || uid(),
+    date: date,
+    type: document.getElementById('ef-type').value,
+    reponse: document.getElementById('ef-reponse').value,
+    toxicites: efToxRows.filter(function(r) { return r.grade !== '' && r.grade !== null; })
+      .map(function(r) { return { item: r.item, region: r.region || '', grade: parseInt(r.grade, 10) }; }),
+    texte: document.getElementById('ef-texte').value,
+    prochaineEcheance: {
+      date: document.getElementById('ef-next-date').value,
+      motif: document.getElementById('ef-next-motif').value
+    }
+  };
+  if (efEditingId) {
+    var idx = d.suivi.findIndex(function(e) { return e.id === efEditingId; });
+    if (idx >= 0) d.suivi[idx] = entry; else d.suivi.push(entry);
+  } else {
+    d.suivi.push(entry);
+  }
+  setPD(d);
+  closeEntryForm();
+  renderAll();
+  toast('Entrée de suivi enregistrée');
+}
+function deleteEntry(id) {
+  if (!confirm('Supprimer cette entrée de suivi ?')) return;
+  var d = PD();
+  d.suivi = d.suivi.filter(function(e) { return e.id !== id; });
+  setPD(d);
+  renderAll();
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDU — SUIVI (antéchronologique)
+// ══════════════════════════════════════════════════════════════
+var TYPE_LABELS = { fin_ttt: 'Fin de traitement', consultation: 'Consultation', imagerie: 'Imagerie', rcp: 'RCP', appel: 'Appel', autre: 'Autre' };
+var REP_LABELS = { RC: 'Réponse complète', RP: 'Réponse partielle', stable: 'Stable', progression: 'Progression', recidive_locale: 'Récidive locale', recidive_distance: 'Récidive à distance', NE: 'Non évaluable' };
+function repPill(rep) {
+  if (!rep) return '';
+  var cls = 'pill-gray';
+  if (rep === 'RC') cls = 'pill-green';
+  else if (rep === 'RP') cls = 'pill-green';
+  else if (rep === 'stable') cls = 'pill-blue';
+  else if (rep === 'progression' || rep === 'recidive_locale' || rep === 'recidive_distance') cls = 'pill-red';
+  return '<span class="pill ' + cls + '">' + esc(REP_LABELS[rep] || rep) + '</span>';
+}
+
+function renderSuivi() {
+  var d = PD();
+  var el = document.getElementById('suivi-list');
+  if (d.suivi.length === 0) {
+    el.innerHTML = '<div class="empty">Aucune entrée de suivi.<br>L\u2019import d\u2019une fiche traitement crée automatiquement l\u2019entrée « fin de traitement ».</div>';
+    return;
+  }
+  var sorted = d.suivi.slice().sort(function(a, b) { return (a.date || '') > (b.date || '') ? -1 : 1; });
+  var html = '';
+  sorted.forEach(function(e) {
+    var toxHtml = '';
+    if (e.toxicites && e.toxicites.length) {
+      toxHtml = '<div class="entry-tox">' + e.toxicites.map(function(t) {
+        return '<span class="tox-chip g' + t.grade + '">' + esc(t.item) + ' G' + t.grade + '</span>';
+      }).join('') + '</div>';
+    }
+    var nextHtml = '';
+    if (e.prochaineEcheance && e.prochaineEcheance.date) {
+      nextHtml = '<div class="entry-next">→ Prochaine échéance : ' + esc(fmtDate(e.prochaineEcheance.date)) +
+        (e.prochaineEcheance.motif ? ' — ' + esc(e.prochaineEcheance.motif) : '') + '</div>';
+    }
+    html += '<div class="entry">' +
+      '<div class="entry-head">' +
+        '<span class="entry-date">' + esc(fmtDate(e.date)) + '</span>' +
+        '<span class="pill ' + (e.type === 'fin_ttt' ? 'pill-blue' : 'pill-gray') + '">' + esc(TYPE_LABELS[e.type] || e.type) + '</span>' +
+        repPill(e.reponse) +
+        '<span class="entry-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openEntryForm(\'' + esc(e.id) + '\')">✎</button>' +
+          '<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteEntry(\'' + esc(e.id) + '\')">✕</button>' +
+        '</span>' +
+      '</div>' +
+      toxHtml +
+      (e.texte ? '<div class="entry-text">' + esc(e.texte) + '</div>' : '') +
+      nextHtml +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════════════
+// SYNTHÈSE — échéance, résumé, frise SVG
+// ══════════════════════════════════════════════════════════════
+function nextEcheance() {
+  var d = PD(), best = null;
+  d.suivi.forEach(function(e) {
+    var pe = e.prochaineEcheance;
+    if (pe && pe.date && pe.date >= todayISO()) {
+      if (!best || pe.date < best.date) best = { date: pe.date, motif: pe.motif || '' };
+    }
+  });
+  // Si aucune échéance future, montrer la plus récente passée (en retard)
+  if (!best) {
+    d.suivi.forEach(function(e) {
+      var pe = e.prochaineEcheance;
+      if (pe && pe.date) {
+        if (!best || pe.date > best.date) best = { date: pe.date, motif: pe.motif || '', late: true };
+      }
+    });
+  }
+  return best;
+}
+
+function renderSynthese() {
+  var d = PD();
+
+  var ech = nextEcheance();
+  var echEl = document.getElementById('synth-echeance');
+  if (ech) {
+    echEl.className = '';
+    echEl.innerHTML = '<span class="pill ' + (ech.late ? 'pill-red' : 'pill-amber') + '" style="font-size:13px;padding:5px 14px">' +
+      (ech.late ? '⚠ Échéance dépassée : ' : '📅 ') + esc(fmtDate(ech.date)) +
+      (ech.motif ? ' — ' + esc(ech.motif) : '') + '</span>';
+  } else {
+    echEl.className = 'empty';
+    echEl.textContent = 'Aucune échéance planifiée.';
+  }
+
+  // Résumé texte
+  var res = document.getElementById('synth-resume');
+  var lines = [];
+  d.traitements.forEach(function(t) {
+    var dose = (t.schemas || []).map(function(s) { return s.niveau + ' ' + (s.doseTot || '?') + ' Gy/' + (s.nbSeances || '?') + ' fx'; }).join(', ');
+    lines.push('• ' + (fmtDate(t.dateDebut) || '?') + ' → ' + (fmtDate(t.dateFin) || '?') + ' : ' +
+      (t.localisation || REGION_NAMES[t.region] || 'traitement') + (dose ? ' — ' + dose : ''));
+  });
+  var lastEntry = d.suivi.slice().sort(function(a, b) { return (a.date || '') > (b.date || '') ? -1 : 1; })[0];
+  if (lastEntry) {
+    lines.push('');
+    lines.push('Dernier suivi : ' + fmtDate(lastEntry.date) + ' (' + (TYPE_LABELS[lastEntry.type] || lastEntry.type) + ')' +
+      (lastEntry.reponse ? ' — ' + (REP_LABELS[lastEntry.reponse] || lastEntry.reponse) : ''));
+  }
+  if (lines.length) { res.className = ''; res.style.whiteSpace = 'pre-wrap'; res.style.fontSize = '13.5px'; res.textContent = lines.join('\n'); }
+  else { res.className = 'empty'; res.textContent = '—'; }
+
+  renderFrise();
+}
+
+function renderFrise() {
+  var d = PD();
+  var wrap = document.getElementById('frise-wrap');
+
+  var dates = [];
+  d.traitements.forEach(function(t) { if (t.dateDebut) dates.push(t.dateDebut); if (t.dateFin) dates.push(t.dateFin); });
+  d.suivi.forEach(function(e) {
+    if (e.date) dates.push(e.date);
+    if (e.prochaineEcheance && e.prochaineEcheance.date) dates.push(e.prochaineEcheance.date);
+  });
+  dates.push(todayISO());
+  if (dates.length <= 1 && d.traitements.length === 0 && d.suivi.length === 0) {
+    wrap.innerHTML = '<div class="empty">La frise apparaîtra après l\u2019import d\u2019un traitement.</div>';
+    return;
+  }
+  dates.sort();
+  var t0 = new Date(dates[0]).getTime();
+  var t1 = new Date(dates[dates.length - 1]).getTime();
+  var span = Math.max(t1 - t0, 1000 * 3600 * 24 * 30);
+  // marges 3 %
+  t0 -= span * 0.03; t1 += span * 0.03; span = t1 - t0;
+
+  var W = 1000, H = 150, X0 = 10, X1 = 990;
+  function X(iso) { return X0 + (new Date(iso).getTime() - t0) / span * (X1 - X0); }
+
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">';
+
+  // Axe + graduations années
+  svg += '<line x1="' + X0 + '" y1="105" x2="' + X1 + '" y2="105" stroke="#C8DCF0" stroke-width="2"/>';
+  var y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear();
+  for (var y = y0; y <= y1 + 1; y++) {
+    var iso = y + '-01-01';
+    var x = X(iso);
+    if (x >= X0 && x <= X1) {
+      svg += '<line x1="' + x + '" y1="100" x2="' + x + '" y2="110" stroke="#9FB6CB" stroke-width="1"/>';
+      svg += '<text x="' + x + '" y="125" font-size="10" fill="#5A7A96" text-anchor="middle">' + y + '</text>';
+    }
+  }
+
+  // Aujourd'hui
+  var xNow = X(todayISO());
+  svg += '<line x1="' + xNow + '" y1="20" x2="' + xNow + '" y2="105" stroke="#9FB6CB" stroke-width="1" stroke-dasharray="3,3"/>';
+  svg += '<text x="' + xNow + '" y="14" font-size="9" fill="#5A7A96" text-anchor="middle">aujourd\u2019hui</text>';
+
+  // Traitements — blocs
+  d.traitements.forEach(function(t) {
+    if (!t.dateDebut) return;
+    var xa = X(t.dateDebut), xb = X(t.dateFin || t.dateDebut);
+    var w = Math.max(xb - xa, 6);
+    var label = t.localisation || REGION_NAMES[t.region] || 'RT';
+    svg += '<rect x="' + xa + '" y="40" width="' + w + '" height="16" rx="3" fill="#1F4E79"><title>' + esc(label) + ' — ' + esc(fmtDate(t.dateDebut)) + ' → ' + esc(fmtDate(t.dateFin)) + '</title></rect>';
+    svg += '<text x="' + (xa + w / 2) + '" y="34" font-size="10" fill="#0D2137" text-anchor="middle" font-weight="600">' + esc(label.length > 22 ? label.slice(0, 21) + '…' : label) + '</text>';
+  });
+
+  // Suivi — points colorés par réponse
+  var repColor = { RC: '#1B6B3A', RP: '#7CB342', stable: '#2E6FA3', progression: '#991B1B', recidive_locale: '#991B1B', recidive_distance: '#991B1B', NE: '#9E9E9E' };
+  d.suivi.forEach(function(e) {
+    if (!e.date) return;
+    var color = e.type === 'fin_ttt' ? '#0D2137' : (repColor[e.reponse] || '#9E9E9E');
+    var tip = fmtDate(e.date) + ' — ' + (TYPE_LABELS[e.type] || e.type) + (e.reponse ? ' · ' + (REP_LABELS[e.reponse] || e.reponse) : '');
+    svg += '<circle cx="' + X(e.date) + '" cy="80" r="6" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + esc(tip) + '</title></circle>';
+  });
+
+  // Prochaine échéance — losange ambre
+  var ech = nextEcheance();
+  if (ech) {
+    var xe = X(ech.date);
+    svg += '<path d="M ' + xe + ' 72 L ' + (xe + 7) + ' 80 L ' + xe + ' 88 L ' + (xe - 7) + ' 80 Z" fill="#B8560B"><title>Échéance : ' + esc(fmtDate(ech.date)) + (ech.motif ? ' — ' + esc(ech.motif) : '') + '</title></path>';
+  }
+
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDU GLOBAL & INITIALISATION
+// ══════════════════════════════════════════════════════════════
+function renderAll() {
+  renderHeader();
+  renderTraitements();
+  renderSuivi();
+  renderSynthese();
+  refreshCTCAELinks();
+}
+
+function populateIdentityInputs() {
+  var d = PD();
+  document.getElementById('id-nom').value = d.identite.nom || '';
+  document.getElementById('id-dossier').value = d.identite.dossier || '';
+  document.getElementById('id-ddn').value = d.identite.ddn || '';
+  document.getElementById('id-statut').value = d.identite.statutVital || 'vivant';
+  document.getElementById('id-date-statut').value = d.identite.dateStatut || '';
+  document.getElementById('id-classement').value = d.identite.classement || 'file_active';
+  document.getElementById('cfg-dossier').value = d.config.dossierTraites || '';
+  document.getElementById('cfg-ctcae').value = d.config.lienCTCAE || '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  populateIdentityInputs();
+  renderAll();
+});
+
+// ══════════════════════════════════════════════════════════════
+// SAUVEGARDE — même mécanisme que Formulaire_RT v50
+// (bake des valeurs dans les attributs, puis capture outerHTML)
+// ══════════════════════════════════════════════════════════════
+function sauvegarderFiche() {
+  syncIdentity();
+  syncConfig();
+
+  document.querySelectorAll('input').forEach(function(el) {
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      if (el.checked) el.setAttribute('checked', ''); else el.removeAttribute('checked');
+    } else {
+      el.setAttribute('value', el.value);
+    }
+  });
+  document.querySelectorAll('textarea').forEach(function(el) { el.textContent = el.value; });
+  document.querySelectorAll('select').forEach(function(el) {
+    Array.from(el.options).forEach(function(opt) {
+      if (opt.selected) opt.setAttribute('selected', ''); else opt.removeAttribute('selected');
+    });
+  });
+
+  var src = document.documentElement.outerHTML;
+
+  var d = PD();
+  var nom = (d.identite.nom || 'patient').replace(/\s+/g, '_');
+  var dos = d.identite.dossier || '';
+  var filename = 'PATIENT_' + nom + (dos ? '_' + dos : '') + '.html';
+
+  var blob = new Blob(['<!DOCTYPE html>\n' + src], { type: 'text/html;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast('Fiche sauvegardée : ' + filename);
+}
+</script>
+</body>
+</html>
