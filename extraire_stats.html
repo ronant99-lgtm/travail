@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyse des fiches Formulaire_RT (v2)</title>
+<style>
+  :root { --blue:#1F4E79; --mid:#2E75B6; --pale:#EAF2FA; --border:#C8DCF0; --text:#1A2B3C; --muted:#5A7A96; --red:#B42318; --amber:#B8560B; --green:#1E7B4A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; color:var(--text); background:#F5F8FB; font-size:14px; }
+  header { background:var(--blue); color:#fff; padding:14px 24px; }
+  header h1 { margin:0; font-size:17px; font-weight:600; }
+  header .sub { font-size:12px; opacity:.85; margin-top:3px; }
+  main { max-width:1040px; margin:22px auto; padding:0 18px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  #drop { border:2px dashed var(--border); border-radius:9px; padding:26px 16px; text-align:center; background:var(--pale); cursor:pointer; transition:border-color .15s; }
+  #drop.over { border-color:var(--mid); }
+  #drop b { color:var(--blue); }
+  .hint { font-size:12px; color:var(--muted); line-height:1.5; }
+  .opts { display:grid; gap:8px; }
+  .opts label { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+  .opts input[type=checkbox] { margin-top:2px; accent-color:var(--blue); width:15px; height:15px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  input[type=text] { padding:7px 10px; border:1px solid var(--border); border-radius:6px; font:inherit; min-width:240px; }
+  .btn { border:none; border-radius:7px; padding:8px 16px; font:inherit; font-weight:600; cursor:pointer; background:var(--blue); color:#fff; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .btn-ghost { background:#fff; color:var(--mid); border:1px solid var(--border); font-weight:500; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .stat { border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .stat .n { font-size:22px; font-weight:600; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:12px; color:var(--muted); }
+  .stat.warn .n { color:var(--amber); }
+  .stat.bad .n { color:var(--red); }
+  #errs { color:var(--red); font-size:12.5px; margin-top:10px; white-space:pre-wrap; }
+  .note { font-size:12px; color:var(--amber); margin-top:8px; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--blue); color:#fff; padding:8px 16px; border-radius:7px; font-size:13px; display:none; }
+  .grid-f { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px 14px; }
+  .grid-f label { display:block; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+  .grid-f select, .grid-f input { width:100%; min-width:0; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font:inherit; font-size:13px; background:#fff; }
+  #n-sel { font-size:13px; color:var(--blue); font-weight:600; margin-top:10px; }
+  nav#toc { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  nav#toc a { font-size:12.5px; color:var(--mid); text-decoration:none; border:1px solid var(--border); border-radius:14px; padding:3px 10px; background:#fff; }
+  nav#toc a:hover { background:var(--pale); }
+  details.theme > summary { cursor:pointer; font-size:15px; font-weight:600; color:var(--blue); list-style:none; }
+  details.theme > summary::before { content:'▸ '; color:var(--muted); }
+  details.theme[open] > summary::before { content:'▾ '; }
+  .blk { border-top:1px solid var(--pale); padding:14px 0 6px; }
+  .blk-head { display:flex; align-items:center; gap:10px; }
+  .blk h3 { flex:1; margin:0 0 6px; font-size:13.5px; font-weight:600; }
+  .bnote { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .btn-copy { font:inherit; font-size:11.5px; color:var(--mid); background:#fff; border:1px solid var(--border); border-radius:6px; padding:2px 8px; cursor:pointer; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; margin:4px 0 6px; }
+  th { text-align:left; font-weight:600; color:var(--muted); font-size:11.5px; border-bottom:2px solid var(--border); padding:5px 8px; }
+  td { border-bottom:1px solid var(--pale); padding:4px 8px; }
+  td.num, th + th { text-align:right; font-variant-numeric:tabular-nums; }
+  .chart { width:100%; max-width:760px; display:block; margin:4px 0 8px; font-family:"Segoe UI", sans-serif; }
+  .chart .bar { fill:var(--mid); opacity:.85; }
+  .chart .lab { font-size:10.5px; fill:var(--muted); }
+  .chart .val { font-size:10.5px; fill:var(--text); }
+  .empty { font-size:12.5px; color:var(--muted); font-style:italic; padding:4px 0 8px; }
+  details.noprint-open > summary { font-size:12px; color:var(--mid); cursor:pointer; margin:4px 0; }
+  #print-head { display:none; }
+  @media print {
+    body { background:#fff; font-size:11px; }
+    header, .noprint, #step-load, #step-opts, #step-filters, nav#toc, .btn-copy, #toast { display:none !important; }
+    main { max-width:none; margin:0; padding:0; }
+    #print-head { display:block; margin-bottom:10px; }
+    #print-head h1 { font-size:16px; margin:0 0 4px; color:var(--blue); }
+    #print-head p { margin:2px 0; font-size:11px; color:var(--muted); }
+    .card { border:none; padding:0; margin:0 0 10px; }
+    details.theme { page-break-before:always; }
+    details.theme:first-of-type { page-break-before:avoid; }
+    .blk { page-break-inside:avoid; }
+    details.noprint-open > summary { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Analyse descriptive — fiches Formulaire_RT</h1>
+  <div class="sub">Lecture locale dans le navigateur : aucune donnée ne quitte le poste · export CSV identique à extraire_stats.py</div>
+</header>
+<main>
+  <div id="print-head"></div>
+  <div class="card" id="step-load">
+    <h2>1 — Fiches à analyser</h2>
+    <div id="drop" tabindex="0" role="button" aria-label="Choisir les fiches">
+      <b>Cliquer pour choisir les fiches</b> ou les glisser-déposer ici<br>
+      <span class="hint">Sélection multiple : Ctrl+A dans le dossier pour tout prendre. Les fichiers qui ne sont pas des fiches Formulaire_RT sont ignorés.</span>
+    </div>
+    <input id="files" type="file" accept=".html,.htm" multiple hidden>
+    <div id="summary" class="hint" style="margin-top:12px">Aucune fiche chargée.</div>
+    <div id="errs"></div>
+    <div class="row"><button class="btn btn-ghost" id="btn-clear" disabled>Vider</button></div>
+  </div>
+
+  <div class="card" id="step-opts">
+    <h2>2 — Options</h2>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-toutes"><span><b>Garder toutes les versions</b> d’un même traitement (sinon, par patient + date de début : celle avec date de fin, puis CTCAE de fin coté, puis la plus récente). S’applique aux analyses et à l’export.</span></label>
+      <label><input type="checkbox" id="opt-pseudo" checked><span><b>Export pseudonymisé</b> — nom, n° de dossier et nom de fichier remplacés par <code>id_patient</code>. La table reste une donnée de santé : à conserver sur M:.</span></label>
+      <label><input type="checkbox" id="opt-excel" checked><span><b>Export avec décimales à virgule</b> (Excel français). Décocher pour R, Python ou Stata.</span></label>
+    </div>
+  </div>
+
+  <div class="card" id="step-filters">
+    <h2>3 — Sélection</h2>
+    <div class="grid-f">
+      <div><label for="f-du">Début du</label><input type="date" id="f-du"></div>
+      <div><label for="f-au">au</label><input type="date" id="f-au"></div>
+      <div><label for="f-patho">Pathologie</label><select id="f-patho"><option value="">Toutes</option></select></div>
+      <div><label for="f-tech">Technique</label><select id="f-tech"><option value="">Toutes</option></select></div>
+      <div><label for="f-ped">Pédiatrie</label><select id="f-ped"><option value="">Tous</option><option value="1">Pédiatrique</option><option value="0">Adulte</option></select></div>
+      <div><label for="f-meta">Métastatique</label><select id="f-meta"><option value="">Tous</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+      <div><label for="f-reirr">Réirradiation</label><select id="f-reirr"><option value="">Tous</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+      <div><label for="f-cim">Code CIM-10 commençant par</label><input type="text" id="f-cim" placeholder="ex. C79.3, C34, 9440"></div>
+      <div><label for="f-cim-portee">Portée du code</label><select id="f-cim-portee"><option value="cible">Code cible</option><option value="primitif">Code primitif</option><option value="tous">Tout code (y c. ICD-O-3)</option></select></div>
+    </div>
+    <div id="n-sel"></div>
+    <div class="row">
+      <button class="btn btn-ghost" id="btn-reset-f">Réinitialiser la sélection</button>
+      <input type="text" id="out-name" value="stats_rt.csv" aria-label="Nom du fichier CSV">
+      <button class="btn" id="btn-dl" disabled>Télécharger le CSV de la sélection</button>
+      <button class="btn" id="btn-print" disabled>Imprimer le rapport / PDF</button>
+    </div>
+    <div id="pseudo-note" class="note" style="display:none">Pseudonymisation désactivée : le CSV contiendra les noms et n° de dossier.</div>
+  </div>
+
+  <nav id="toc"></nav>
+  <div id="analyses"></div>
+</main>
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// EXTRACTION — logique identique à extraire_stats.py
+// ══════════════════════════════════════════════════════════════
+var MARQUEURS = ['id="dose-tot"', 'id="page-saisie"'];
+var COLONNES_NUM = ['dose_tot_gy', 'dose_fraction_gy'];
+
+function jload(s) {
+  try { var v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function pdate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? { y: +m[1], m: +m[2], d: +m[3], t: Date.UTC(+m[1], +m[2] - 1, +m[3]) } : null;
+}
+function ageAns(ddn, ref) {
+  if (!ddn || !ref) return '';
+  return ref.y - ddn.y - ((ref.m < ddn.m || (ref.m === ddn.m && ref.d < ddn.d)) ? 1 : 0);
+}
+function nombre(s) {
+  var m = /-?\d+(?:[.,]\d+)?/.exec(s || '');
+  return m ? parseFloat(m[0].replace(',', '.')) : null;
+}
+function doseFraction(val) {
+  // Le champ calculé contient du texte (« 3.00 Gy ») : on garde le nombre, sinon dose/fractions.
+  var df = nombre(val('dose-frac'));
+  if (df === null) {
+    var dt = nombre(val('dose-tot')), nb = nombre(val('nb-seances'));
+    df = (dt !== null && nb) ? dt / nb : null;
+  }
+  return df === null ? '' : String(Math.round(df * 1000) / 1000);
+}
+
+function extraire(src, nomFichier, mtime) {
+  if (!MARQUEURS.every(function (m) { return src.indexOf(m) >= 0; })) return null;
+  var doc = new DOMParser().parseFromString(src, 'text/html');
+  function val(id) {
+    var el = doc.getElementById(id);
+    if (!el) return '';
+    if (el.tagName === 'SELECT') {
+      var o = el.querySelector('option[selected]');
+      return o ? (o.hasAttribute('value') ? o.getAttribute('value') : o.textContent.trim()) : '';
+    }
+    if (el.tagName !== 'INPUT') return '';
+    var t = (el.getAttribute('type') || 'text').toLowerCase();
+    return (t === 'checkbox' || t === 'radio') ? '' : (el.getAttribute('value') || '');
+  }
+  function chk(id) {
+    var el = doc.getElementById(id);
+    return el && el.tagName === 'INPUT' && (el.getAttribute('type') || '').toLowerCase() === 'checkbox' && el.hasAttribute('checked') ? 1 : 0;
+  }
+  if (!(val('nom') || val('dossier'))) return null;
+
+  var cim = jload(val('cim10-data')).filter(function (r) { return r && typeof r === 'object' && r.c; });
+  var codes = cim.filter(function (r) { return r.role !== 'morphologie'; });
+  var cibles = codes.filter(function (r) { return r.cible; });
+  var statut = !cim.length ? 'absent' : cibles.length === 1 ? 'ok' : !cibles.length ? 'cible_manquante' : 'cibles_multiples';
+  function joindre(role) { return codes.filter(function (r) { return r.role === role; }).map(function (r) { return r.c; }).join('|'); }
+
+  var ctcae = jload(val('ctcae-fin-data')).filter(function (r) {
+    return r && typeof r === 'object' && r.item && String(r.grade == null ? '' : r.grade).trim() !== '';
+  });
+  var grades = ctcae.filter(function (r) { return /^\d+$/.test(String(r.grade)); }).map(function (r) { return parseInt(r.grade, 10); });
+
+  var patho = val('pathologie');
+  if (patho === 'Autre' && val('pathologie-autre')) patho = 'Autre : ' + val('pathologie-autre');
+  var d0 = pdate(val('date-debut')), d1 = pdate(val('date-fin'));
+  var titre = (doc.querySelector('title') || {}).textContent || '';
+  var ver = /\(v(\d+)\)/.exec(titre);
+  var radio = doc.querySelector('input[type="radio"][name="meta-statut"][checked]');
+  var metaLocs = Array.prototype.filter.call(doc.querySelectorAll('input.meta-loc[type="checkbox"]'), function (c) { return c.hasAttribute('checked'); })
+    .map(function (c) { return c.getAttribute('value') || ''; }).filter(Boolean);
+  var nLes = jload(val('lesions-data')).length;
+
+  return {
+    fichier: nomFichier,
+    _mtime: mtime || 0,
+    version_formulaire: ver ? ver[1] : '',
+    nom: val('nom'),
+    dossier: val('dossier'),
+    sexe: val('sexe'),
+    age_debut_rt: ageAns(pdate(val('ddn')), d0),
+    date_consult: val('date-consult'),
+    date_debut: val('date-debut'),
+    date_fin: val('date-fin'),
+    duree_jours: (d0 && d1) ? Math.round((d1.t - d0.t) / 86400000) : '',
+    pathologie: patho,
+    histologie: val('histologie'),
+    metastatique: radio ? ({ oui: 1, non: 0 }[radio.getAttribute('value')] ?? '') : '',
+    localisations_meta: metaLocs.join('|'),
+    loc_hr: val('loc-hr'),
+    technique: val('technique'),
+    dose_tot_gy: val('dose-tot'),
+    nb_fractions: val('nb-seances'),
+    dose_fraction_gy: doseFraction(val),
+    nb_lesions: nLes || '',
+    pediatrique: chk('flag-pedia'),
+    protontherapie: chk('flag-proton'),
+    reirradiation: chk('flag-rerth'),
+    cim_statut: statut,
+    cim_cible: cibles.length === 1 ? cibles[0].c : cibles.map(function (r) { return r.c; }).join('|'),
+    cim_cible_libelle: cibles.length === 1 ? (cibles[0].lib || '') : '',
+    cim_primitif: joindre('primitif'),
+    cim_secondaire: joindre('secondaire'),
+    cim_autre: joindre('autre'),
+    icdo3: cim.filter(function (r) { return r.role === 'morphologie'; }).map(function (r) { return r.c; }).join('|'),
+    ctcae_fin_grade_max: grades.length ? Math.max.apply(null, grades) : '',
+    ctcae_fin_items: ctcae.map(function (r) { return r.item + ':' + r.grade; }).join('|'),
+    _x: extraX(doc, val, chk, cim, ctcae)
+  };
+}
+
+// SHA-256 (UTF-8 → hex), local, pour un id_patient identique à celui du script Python
+function sha256hex(str) {
+  var bytes = unescape(encodeURIComponent(str)), n = bytes.length, i, j;
+  var K = [], H = [], p = 2, c = 0;
+  function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+  while (c < 64) {
+    for (i = 2; i * i <= p; i++) if (p % i === 0) break;
+    if (i * i > p) { if (c < 8) H[c] = frac(Math.pow(p, 1 / 2)); K[c] = frac(Math.pow(p, 1 / 3)); c++; }
+    p++;
+  }
+  var words = [], bitLen = n * 8;
+  for (i = 0; i < n; i++) words[i >> 2] |= bytes.charCodeAt(i) << (24 - (i % 4) * 8);
+  words[n >> 2] |= 0x80 << (24 - (n % 4) * 8);
+  words[(((n + 8) >> 6) << 4) + 15] = bitLen;
+  for (i = 0; i < words.length; i++) words[i] = words[i] | 0;
+  function rr(x, k) { return (x >>> k) | (x << (32 - k)); }
+  for (j = 0; j < words.length; j += 16) {
+    var w = words.slice(j, j + 16), a = H.slice(0);
+    for (i = 0; i < 64; i++) {
+      if (i >= 16) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        w[i] = (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0;
+      }
+      var t1 = (a[7] + (rr(a[4], 6) ^ rr(a[4], 11) ^ rr(a[4], 25)) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[i] + (w[i] | 0)) | 0;
+      var t2 = ((rr(a[0], 2) ^ rr(a[0], 13) ^ rr(a[0], 22)) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
+      a = [(t1 + t2) | 0].concat(a.slice(0, 7)); a[4] = (a[4] + t1) | 0;
+    }
+    for (i = 0; i < 8; i++) H[i] = (H[i] + a[i]) | 0;
+  }
+  return H.map(function (h) { return ('00000000' + (h >>> 0).toString(16)).slice(-8); }).join('');
+}
+
+// Déduplication — même règle que le script Python
+function dedupliquer(brutes, toutes) {
+  var groupes = {}, ordre = [];
+  brutes.forEach(function (r) {
+    var k = (r.dossier || r.nom).trim().toLowerCase() + '\u0000' + r.date_debut;
+    if (!groupes[k]) { groupes[k] = []; ordre.push(k); }
+    groupes[k].push(r);
+  });
+  var lignes = [];
+  ordre.forEach(function (k) {
+    var g = groupes[k];
+    g.forEach(function (r) { r.nb_versions = g.length; });
+    if (toutes) { lignes = lignes.concat(g); return; }
+    lignes.push(g.reduce(function (best, r) {
+      var sb = [best.date_fin ? 1 : 0, best.ctcae_fin_items ? 1 : 0, best._mtime];
+      var sr = [r.date_fin ? 1 : 0, r.ctcae_fin_items ? 1 : 0, r._mtime];
+      for (var i = 0; i < 3; i++) { if (sr[i] > sb[i]) return r; if (sr[i] < sb[i]) return best; }
+      return best;
+    }));
+  });
+  lignes.sort(function (a, b) {
+    return a.date_debut < b.date_debut ? -1 : a.date_debut > b.date_debut ? 1 : (a.fichier < b.fichier ? -1 : a.fichier > b.fichier ? 1 : 0);
+  });
+  return lignes;
+}
+// Lignes CSV (colonnes identiques à extraire_stats.py)
+function formaterLignes(lignes, opt) {
+  return lignes.map(function (r0) {
+    var r = {};
+    if (opt.pseudo) r.id_patient = sha256hex((r0.dossier || r0.nom).trim().toLowerCase()).slice(0, 12);
+    Object.keys(r0).forEach(function (k) {
+      if (k.charAt(0) === '_') return;
+      if (opt.pseudo && (k === 'nom' || k === 'dossier' || k === 'fichier')) return;
+      r[k] = r0[k];
+    });
+    if (opt.excel) COLONNES_NUM.forEach(function (k) { r[k] = String(r[k]).replace('.', ','); });
+    return r;
+  });
+}
+
+function construireLignes(brutes, opt) { return formaterLignes(dedupliquer(brutes, opt.toutes), opt); }
+
+function versCSV(lignes) {
+  if (!lignes.length) return '';
+  var cols = Object.keys(lignes[0]);
+  function cell(v) {
+    v = v == null ? '' : String(v);
+    return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  return '\ufeff' + [cols.join(';')].concat(lignes.map(function (r) {
+    return cols.map(function (k) { return cell(r[k]); }).join(';');
+  })).join('\r\n') + '\r\n';
+}
+
+// ══════════════════════════════════════════════════════════════
+// DONNÉES ÉTENDUES (analyses uniquement — absentes du CSV)
+// ══════════════════════════════════════════════════════════════
+function parseNum(v) { if (v == null) return NaN; return parseFloat(String(v).replace(',', '.').trim()); }
+function eqd2(D, n, ab) {
+  D = parseFloat(D); n = parseFloat(n); ab = parseFloat(ab);
+  if (!(D > 0) || !(n > 0) || !(ab > 0)) return null;
+  return D * (D / n + ab) / (2 + ab);
+}
+// Seuils RTOG 0813/0915 — copie de la table du Formulaire (v69)
+var CONFORM_R100 = { none: 1.2, minor: 1.5 };
+var CONFORM_R50_TABLE = [
+  [1.8, 5.9, 7.5], [3.8, 5.5, 6.5], [7.4, 5.1, 6.0], [13.2, 4.7, 5.8],
+  [22.0, 4.5, 5.5], [34.0, 4.3, 5.3], [50.0, 4.0, 5.0], [70.0, 3.5, 4.8],
+  [95.0, 3.3, 4.4], [126.0, 3.1, 4.0], [163.0, 2.9, 3.7]
+];
+function conformR50Thresholds(ptv) {
+  var T = CONFORM_R50_TABLE, n = T.length;
+  if (!(ptv > 0)) return null;
+  if (ptv <= T[0][0]) return { none: T[0][1], minor: T[0][2] };
+  if (ptv >= T[n - 1][0]) return { none: T[n - 1][1], minor: T[n - 1][2] };
+  for (var i = 0; i < n - 1; i++) {
+    var a = T[i], b = T[i + 1];
+    if (ptv >= a[0] && ptv <= b[0]) { var f = (ptv - a[0]) / (b[0] - a[0]); return { none: a[1] + f * (b[1] - a[1]), minor: a[2] + f * (b[2] - a[2]) }; }
+  }
+  return null;
+}
+function conformClassify(val, thr) {
+  if (val === null || !thr) return null;
+  return val < thr.none ? 'ok' : val < thr.minor ? 'minor' : 'major';
+}
+function conformEval(rows) {
+  function num(k) {
+    for (var i = 0; i < rows.length; i++) if (rows[i]._conform === k) {
+      var v = parseNum(rows[i].value); return (isNaN(v) || v <= 0) ? null : v;
+    }
+    return null;
+  }
+  var ptv = num('ptv'), v100 = num('v100'), v50 = num('v50'), gi = num('gi'), e = { r100: null, r50: null };
+  if (ptv) {
+    if (v100) e.r100 = v100 / ptv;
+    if (v50) e.r50 = v50 / ptv; else if (gi && v100) e.r50 = gi * v100 / ptv;
+  }
+  e.s100 = conformClassify(e.r100, CONFORM_R100);
+  e.s50 = conformClassify(e.r50, conformR50Thresholds(ptv));
+  return e;
+}
+function oarSource(r, mode) {
+  if (r._medullo) return 'Médullo / SIOPE';
+  if (r._hytec) return 'HyTEC';
+  if (r._puckett) return 'Puckett (SBRT)';
+  if (r._neuro) return 'Neuro (volumiques)';
+  if (r._custom) return 'Ajout manuel';
+  if (r._timmerman || mode === 'timmerman') return 'Timmerman';
+  return 'QUANTEC / standard';
+}
+
+function extraX(doc, val, chk, cim, ctcae) {
+  function num(id) { var v = nombre(val(id)); return v === null ? null : v; }
+  // Contraintes OAR évaluables (même règle que le tableau du Formulaire)
+  var mode = val('oar-loaded-mode') || val('oar-mode-saved');
+  var oarRows = jload(val('oar-data')).filter(function (r) { return r && typeof r === 'object'; });
+  var oar = [];
+  oarRows.forEach(function (r) {
+    if (r._sectionHeader || r._note || r._conform || r._info) return;
+    if (r.value === '' || r.value == null) return;
+    var v = parseNum(r.value), c = r.constraint ? parseNum(r.constraint) : NaN;
+    if (isNaN(v) || isNaN(c)) return;
+    var over = r._floor ? v < c : v > c;
+    oar.push({ nom: String(r.name || '').trim() || '?', src: oarSource(r, mode), over: over, just: !!(r._depNote && String(r._depNote).trim()) });
+  });
+  var conf = conformEval(oarRows);
+  // Réirradiation : cumul EQD2 par OAR (même calcul que le Formulaire)
+  var reirr = [];
+  if (chk('flag-rerth')) {
+    var nAnt = nombre(val('reirr-ant-fx')), nNew = nombre(val('nb-seances'));
+    jload(val('reirr-data')).forEach(function (r) {
+      if (!r || !r.nom || !String(r.nom).trim()) return;
+      var ab = parseFloat(r.ab) || null;
+      var eA = (r.eqdAntOvr !== '' && r.eqdAntOvr != null) ? parseFloat(r.eqdAntOvr) : eqd2(r.dAnt, nAnt, ab);
+      var eN = (r.eqdNewOvr !== '' && r.eqdNewOvr != null) ? parseFloat(r.eqdNewOvr) : eqd2(r.dNew, nNew, ab);
+      var plaf = parseFloat(r.plafond);
+      var cumul = (eA !== null || eN !== null) ? (eA || 0) + (eN || 0) : null;
+      if (isNaN(plaf) || cumul === null) return;
+      reirr.push({ nom: String(r.nom).trim(), over: cumul > plaf });
+    });
+  }
+  // Suivi planifié (3 lignes)
+  var suivi = [];
+  [['s6m', 'st6m', 's1'], ['s12m', 'st12m', 's2'], ['slibre', 'stlibre', 's3']].forEach(function (k) {
+    var date = val(k[0]);
+    if (!date) return;
+    var dv = val(k[2] + '-delai');
+    suivi.push({
+      date: date, statut: val(k[1]) || 'Planifié',
+      delai: dv === 'autre' ? 'Autre' : (dv ? dv + ' mois' : 'Non précisé'),
+      inter: ({ radiotherapie: 'Radiothérapie', correspondant: 'Correspondant', autre: 'Autre' })[val(k[2] + '-interlocuteur')] || 'Non précisé',
+      img: ({ sans: 'Sans imagerie', scanner: 'Scanner', irm: 'IRM', tep: 'TEP', autre: 'Autre' })[val(k[2] + '-imagerie')] || 'Non précisé'
+    });
+  });
+  var tox = jload(val('tox-history')).filter(function (h) { return h && String(h.toxicite || '').trim(); }).length;
+  var inst = val('corresp-inst');
+  return {
+    dateConsult: val('date-consult'), dateSD: val('date-sd'),
+    traite: val('traite'), nouveau: chk('flag-nouveau'),
+    inst: inst === 'Autre' && val('corresp-inst-autre') ? 'Autre : ' + val('corresp-inst-autre') : inst,
+    chimio: {
+      carbo: chk('chimio-carbo'), mtx: chk('chimio-mtx-hd'), it: chk('chimio-it'), bleo: chk('chimio-bleo'),
+      cis: num('chimio-cisplatine'), anthra: num('chimio-anthra'), ced: num('chimio-ced'), ifo: num('chimio-ifosfamide')
+    },
+    fusion: chk('flag-irm') ? (val('fusion-modalite') || 'IRM') : '',
+    ref: chk('flag-scan') ? (val('ref-modalite') || 'TDM') : '',
+    niveaux: chk('flag-niveaux') || !!(val('dose-tot-ri') || val('dose-tot-br')),
+    oar: oar, conf: conf, reirr: reirr, suivi: suivi, toxEnCours: tox,
+    psI: num('crc-ps'), poidsI: num('crc-poids'), evaI: num('crc-eva'),
+    psF: num('ec-ps'), poidsF: num('ec-poids'), evaF: num('ec-eva'),
+    cimCodes: cim, ctcaeCote: ctcae
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
+// OUTILS STATISTIQUES
+// ══════════════════════════════════════════════════════════════
+function fr(x, d) {
+  if (x === null || x === undefined || x === '' || isNaN(x)) return '—';
+  return Number(x).toFixed(d === undefined ? 0 : d).replace('.', ',');
+}
+function pct(n, d) { return d ? fr(100 * n / d, 1) + ' %' : '—'; }
+function quantile(s, p) { // s trié ; interpolation linéaire (type 7, défaut R)
+  var h = (s.length - 1) * p, lo = Math.floor(h);
+  return s[lo] + (h - lo) * ((s[lo + 1] === undefined ? s[lo] : s[lo + 1]) - s[lo]);
+}
+function resume(vals, d) {
+  var s = vals.filter(function (v) { return v !== null && v !== '' && !isNaN(v); }).map(Number).sort(function (a, b) { return a - b; });
+  if (!s.length) return { n: 0, cells: [0, '—', '—', '—'] };
+  return { n: s.length, med: quantile(s, .5), cells: [s.length, fr(quantile(s, .5), d), fr(quantile(s, .25), d) + ' – ' + fr(quantile(s, .75), d), fr(s[0], d) + ' – ' + fr(s[s.length - 1], d)] };
+}
+var COLS_RESUME = ['n', 'Médiane', 'Q1 – Q3', 'Min – max'];
+function compter(items, cle, ordre) { // → [[libellé, n]] trié par n décroissant (ou ordre imposé)
+  var m = {}, keys = [];
+  items.forEach(function (it) {
+    var ks = cle(it); if (!Array.isArray(ks)) ks = [ks];
+    ks.forEach(function (k) { if (k === null || k === undefined || k === '') return; if (!(k in m)) { m[k] = 0; keys.push(k); } m[k]++; });
+  });
+  if (ordre) keys = ordre.filter(function (k) { return k in m; }).concat(keys.filter(function (k) { return ordre.indexOf(k) < 0; }));
+  else keys.sort(function (a, b) { return m[b] - m[a] || (a < b ? -1 : 1); });
+  return keys.map(function (k) { return [k, m[k]]; });
+}
+function tableFreq(paires, den, lib) {
+  return { cols: [lib || 'Catégorie', 'n', '% (n = ' + den + ')'], rows: paires.map(function (p) { return [p[0], p[1], pct(p[1], den)]; }), chart: paires };
+}
+function jours(a, b) { var x = pdate(a), y = pdate(b); return x && y ? Math.round((y.t - x.t) / 86400000) : null; }
+function categorieFx(r) {
+  var n = nombre(r.nb_fractions), dpf = nombre(r.dose_fraction_gy ? String(r.dose_fraction_gy).replace(',', '.') : '');
+  if (n === 1) return 'Fraction unique';
+  if (dpf === null || !n) return '';
+  if (dpf < 1.8) return '< 1,8 Gy/fr';
+  if (dpf <= 2.2) return 'Conventionnel (1,8 – 2,2 Gy/fr)';
+  if (dpf <= 5) return 'Hypofractionné (> 2,2 – 5 Gy/fr)';
+  return 'Hypofractionné ablatif (> 5 Gy/fr)';
+}
+var ORDRE_FX = ['Fraction unique', '< 1,8 Gy/fr', 'Conventionnel (1,8 – 2,2 Gy/fr)', 'Hypofractionné (> 2,2 – 5 Gy/fr)', 'Hypofractionné ablatif (> 5 Gy/fr)'];
+function clePatient(r) { return (r.dossier || r.nom || '').trim().toLowerCase(); }
+function oui(v) { return v === 1 || v === true; }
+
+// ══════════════════════════════════════════════════════════════
+// ANALYSES — un thème = liste de blocs {titre, note, cols, rows, chart, chartType}
+// ══════════════════════════════════════════════════════════════
+function thActivite(L) {
+  var B = [], N = L.length;
+  var pats = {}; L.forEach(function (r) { var k = clePatient(r); pats[k] = (pats[k] || 0) + 1; });
+  var nP = Object.keys(pats).length, nMulti = Object.keys(pats).filter(function (k) { return pats[k] > 1; }).length;
+  var nNouv = L.filter(function (r) { return r._x.nouveau; }).length, nNon = L.filter(function (r) { return r._x.traite === '0'; }).length;
+  B.push({ titre: 'Synthèse', cols: ['Indicateur', 'n', '%'], rows: [
+    ['Traitements', N, ''], ['Patients distincts', nP, ''],
+    ['Traitements par patient (moyenne)', fr(nP ? N / nP : null, 2), ''],
+    ['Patients avec ≥ 2 traitements', nMulti, pct(nMulti, nP) + ' des patients'],
+    ['Traitements « nouveau patient »', nNouv, pct(nNouv, N)],
+    ['Traitements décidés non réalisés (Traité = Non)', nNon, pct(nNon, N)]
+  ] });
+  var an = compter(L, function (r) { return r.date_debut ? r.date_debut.slice(0, 4) : ''; });
+  an.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+  var sansDate = N - an.reduce(function (s, p) { return s + p[1]; }, 0);
+  B.push(Object.assign(tableFreq(an, N, 'Année de début'), { titre: 'Traitements par année', chartType: 'v', note: sansDate ? sansDate + ' traitement(s) sans date de début.' : '' }));
+  var mo = compter(L, function (r) { return r.date_debut ? r.date_debut.slice(0, 7) : ''; });
+  mo.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+  B.push(Object.assign(tableFreq(mo, N, 'Mois de début'), { titre: 'Traitements par mois', chartType: 'v', repli: true }));
+  var neg = 0;
+  function delais(a, b) { return L.map(function (r) { var j = jours(a(r), b(r)); if (j !== null && j < 0) { neg++; return null; } return j; }); }
+  var d1 = resume(delais(function (r) { return r._x.dateConsult; }, function (r) { return r._x.dateSD; }));
+  var d2 = resume(delais(function (r) { return r._x.dateSD; }, function (r) { return r.date_debut; }));
+  var d3 = resume(delais(function (r) { return r._x.dateConsult; }, function (r) { return r.date_debut; }));
+  B.push({ titre: 'Délais du parcours (jours calendaires)', cols: ['Délai'].concat(COLS_RESUME), rows: [
+    ['Consultation → scanner dosimétrique'].concat(d1.cells), ['Scanner dosimétrique → début'].concat(d2.cells), ['Consultation → début'].concat(d3.cells)
+  ], note: neg ? neg + ' délai(s) négatif(s) exclu(s) (dates incohérentes).' : '' });
+  var cats = {}; L.forEach(function (r) { var c = categorieFx(r) || 'Non déterminé'; (cats[c] = cats[c] || []).push(r.duree_jours === '' ? null : r.duree_jours); });
+  B.push({ titre: 'Durée d’irradiation (début → fin, jours) par fractionnement', cols: ['Fractionnement'].concat(COLS_RESUME),
+    rows: ORDRE_FX.concat(['Non déterminé']).filter(function (c) { return cats[c]; }).map(function (c) { return [c].concat(resume(cats[c]).cells); }) });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r._x.inst || 'Non renseigné'; }), N, 'Établissement du correspondant'), { titre: 'Adresseurs' }));
+  return B;
+}
+
+function thPopulation(L) {
+  var B = [], N = L.length;
+  var ages = L.map(function (r) { return r.age_debut_rt === '' ? null : r.age_debut_rt; });
+  B.push({ titre: 'Âge au début de la radiothérapie (ans)', cols: COLS_RESUME, rows: [resume(ages).cells] });
+  var TR = [[0, 4, '0 – 4'], [5, 9, '5 – 9'], [10, 14, '10 – 14'], [15, 17, '15 – 17'], [18, 39, '18 – 39'], [40, 59, '40 – 59'], [60, 69, '60 – 69'], [70, 79, '70 – 79'], [80, 200, '≥ 80']];
+  var tr = compter(L, function (r) { var a = r.age_debut_rt; if (a === '') return ''; for (var i = 0; i < TR.length; i++) if (a >= TR[i][0] && a <= TR[i][1]) return TR[i][2]; return ''; }, TR.map(function (t) { return t[2]; }));
+  var nAge = tr.reduce(function (s, p) { return s + p[1]; }, 0);
+  B.push(Object.assign(tableFreq(tr, nAge, 'Tranche d’âge'), { titre: 'Tranches d’âge', chartType: 'v', note: 'Dénominateur : traitements avec âge calculable (date de naissance et date de début).' }));
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return ({ F: 'Féminin', M: 'Masculin' })[r.sexe] || 'Non précisé'; }, ['Féminin', 'Masculin', 'Non précisé']), N, 'Sexe'), { titre: 'Sexe' }));
+  var nPed = L.filter(function (r) { return oui(r.pediatrique); }).length;
+  B.push({ titre: 'Pédiatrie (case « pédiatrique »)', cols: ['', 'n', '% (n = ' + N + ')'], rows: [['Pédiatrique', nPed, pct(nPed, N)], ['Adulte', N - nPed, pct(N - nPed, N)]] });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.pathologie || 'Non renseignée'; }), N, 'Pathologie'), { titre: 'Pathologies' }));
+  var meta = L.filter(function (r) { return r.metastatique === 1; });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.metastatique === 1 ? 'Oui' : r.metastatique === 0 ? 'Non' : 'Non renseigné'; }, ['Oui', 'Non', 'Non renseigné']), N, 'Métastatique'), { titre: 'Situation métastatique' }));
+  B.push(Object.assign(tableFreq(compter(meta, function (r) { return r.localisations_meta ? r.localisations_meta.split('|') : 'Non précisé'; }), meta.length, 'Site'), { titre: 'Sites métastatiques', note: 'Parmi les traitements en situation métastatique ; plusieurs sites possibles par traitement (total > 100 %).' }));
+  var cod = L.filter(function (r) { return r._x.cimCodes.length; });
+  var lib = {}; cod.forEach(function (r) { r._x.cimCodes.forEach(function (c) { if (c.lib) lib[c.c] = c.lib; }); });
+  function avecLib(p) { return [p[0] + (lib[p[0]] ? ' — ' + lib[p[0]] : ''), p[1]]; }
+  var noteCod = 'Parmi les ' + cod.length + ' traitement(s) codé(s) en CIM-10 (' + pct(cod.length, N) + ' de la sélection).';
+  B.push(Object.assign(tableFreq(compter(cod, function (r) { return r._x.cimCodes.filter(function (c) { return c.cible && c.role !== 'morphologie'; }).map(function (c) { return c.c; }); }).map(avecLib), cod.length, 'Code cible'), { titre: 'CIM-10 — site cible', note: noteCod }));
+  B.push(Object.assign(tableFreq(compter(cod, function (r) { return r._x.cimCodes.filter(function (c) { return c.role === 'primitif'; }).map(function (c) { return c.c; }); }).map(avecLib), cod.length, 'Code primitif'), { titre: 'CIM-10 — primitif', note: noteCod + ' Plusieurs codes possibles.' }));
+  B.push(Object.assign(tableFreq(compter(cod, function (r) { return r._x.cimCodes.filter(function (c) { return c.role === 'morphologie'; }).map(function (c) { return c.c; }); }).map(avecLib), cod.length, 'Morphologie'), { titre: 'ICD-O-3 — morphologie', note: noteCod }));
+  var ped = L.filter(function (r) { return oui(r.pediatrique); }), nP = ped.length;
+  var rows = [['Carboplatine', 'carbo'], ['Méthotrexate haute dose', 'mtx'], ['Chimiothérapie intrathécale', 'it'], ['Bléomycine', 'bleo']].map(function (a) {
+    var n = ped.filter(function (r) { return r._x.chimio[a[1]]; }).length; return [a[0], n, pct(n, nP), '', ''];
+  });
+  [['Cisplatine (mg/m²)', 'cis', 0], ['Anthracyclines, doxorubicine-éq. (mg/m²)', 'anthra', 0], ['Alkylants, CED (g/m²)', 'ced', 1], ['Ifosfamide (g/m²)', 'ifo', 1]].forEach(function (a) {
+    var v = ped.map(function (r) { return r._x.chimio[a[1]]; }).filter(function (x) { return x !== null && x > 0; });
+    var s = resume(v, a[2]); rows.push([a[0], v.length, pct(v.length, nP), s.cells[1], s.cells[2]]);
+  });
+  B.push({ titre: 'Chimiothérapies renseignées (traitements pédiatriques)', cols: ['Agent', 'n exposés', '% (n = ' + nP + ')', 'Dose cumulée médiane', 'Q1 – Q3'], rows: rows });
+  return B;
+}
+
+function thTraitement(L) {
+  var B = [], N = L.length;
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.technique || 'Non renseignée'; }), N, 'Technique'), { titre: 'Techniques' }));
+  var nPr = L.filter(function (r) { return oui(r.protontherapie); }).length;
+  B.push({ titre: 'Protonthérapie (case cochée)', cols: ['', 'n', '% (n = ' + N + ')'], rows: [['Protonthérapie', nPr, pct(nPr, N)]] });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return categorieFx(r) || 'Non déterminé'; }, ORDRE_FX.concat(['Non déterminé'])), N, 'Fractionnement'), { titre: 'Catégories de fractionnement', note: 'Classement sur la dose par fraction du niveau HR.' }));
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.dose_tot_gy && r.nb_fractions ? String(r.dose_tot_gy).replace('.', ',') + ' Gy / ' + r.nb_fractions + ' fr' : ''; }).slice(0, 25), N, 'Schéma (HR)'), { titre: 'Schémas les plus fréquents (25 premiers)' }));
+  B.push({ titre: 'Dose par fraction (Gy, niveau HR)', cols: COLS_RESUME, rows: [resume(L.map(function (r) { return nombre(String(r.dose_fraction_gy).replace(',', '.')); }), 2).cells] });
+  var multi = L.filter(function (r) { return r.nb_lesions >= 2; });
+  B.push(Object.assign(tableFreq(compter(multi, function (r) { return r.nb_lesions >= 5 ? '≥ 5 lésions' : r.nb_lesions + ' lésions'; }, ['2 lésions', '3 lésions', '4 lésions', '≥ 5 lésions']), multi.length, 'Nombre de lésions'),
+    { titre: 'Traitements multi-lésions', note: multi.length + ' traitement(s) multi-lésions sur ' + N + ' (' + pct(multi.length, N) + ').' }));
+  var nNiv = L.filter(function (r) { return r._x.niveaux; }).length, nRe = L.filter(function (r) { return oui(r.reirradiation); }).length;
+  B.push({ titre: 'Niveaux de dose et réirradiation', cols: ['', 'n', '% (n = ' + N + ')'], rows: [['Plusieurs niveaux de dose (RI / BR)', nNiv, pct(nNiv, N)], ['Réirradiation', nRe, pct(nRe, N)]] });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r._x.fusion ? 'Fusion ' + r._x.fusion : 'Pas de fusion'; }), N, 'Imagerie'), { titre: 'Imagerie de planification — fusion' }));
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r._x.ref ? r._x.ref : 'Non renseignée'; }), N, 'Imagerie'), { titre: 'Imagerie de référence' }));
+  return B;
+}
+
+function thDosimetrie(L) {
+  var B = [], N = L.length;
+  var ev = L.filter(function (r) { return r._x.oar.length; });
+  var all = []; ev.forEach(function (r) { all = all.concat(r._x.oar); });
+  var over = all.filter(function (o) { return o.over; }), trOver = ev.filter(function (r) { return r._x.oar.some(function (o) { return o.over; }); }).length;
+  var just = over.filter(function (o) { return o.just; }).length;
+  B.push({ titre: 'Contraintes OAR — synthèse', cols: ['Indicateur', 'n', '%'], rows: [
+    ['Traitements avec ≥ 1 contrainte évaluée', ev.length, pct(ev.length, N) + ' de la sélection'],
+    ['Contraintes évaluées (valeur saisie + seuil chiffré)', all.length, ''],
+    ['Contraintes respectées', all.length - over.length, pct(all.length - over.length, all.length)],
+    ['Contraintes dépassées', over.length, pct(over.length, all.length)],
+    ['Traitements avec ≥ 1 dépassement', trOver, pct(trOver, ev.length) + ' des traitements évalués'],
+    ['Dépassements justifiés (note saisie)', just, pct(just, over.length) + ' des dépassements']
+  ], note: 'Lignes informatives, en-têtes et bloc conformité exclus ; statut calculé comme dans le Formulaire (valeur ≤ seuil, ou ≥ pour les contraintes plancher).' });
+  function parGroupe(cle, lib) {
+    var m = {}; all.forEach(function (o) { var k = o[cle]; m[k] = m[k] || [0, 0]; m[k][0]++; if (o.over) m[k][1]++; });
+    return { cols: [lib, 'Évaluées', 'Dépassées', '% dépassées'], rows: Object.keys(m).sort(function (a, b) { return m[b][0] - m[a][0] || (a < b ? -1 : 1); }).map(function (k) { return [k, m[k][0], m[k][1], pct(m[k][1], m[k][0])]; }) };
+  }
+  B.push(Object.assign(parGroupe('nom', 'Organe'), { titre: 'Contraintes par organe' }));
+  B.push(Object.assign(parGroupe('src', 'Source de la contrainte'), { titre: 'Contraintes par source' }));
+  var LIB = { ok: 'Conforme', minor: 'Déviation mineure', major: 'Déviation majeure' };
+  var c100 = L.filter(function (r) { return r._x.conf.r100 !== null; }), c50 = L.filter(function (r) { return r._x.conf.r50 !== null; });
+  var rows = [];
+  [['R100 %', c100, 'r100', 's100'], ['R50 %', c50, 'r50', 's50']].forEach(function (a) {
+    var s = resume(a[1].map(function (r) { return r._x.conf[a[2]]; }), 2);
+    var cnt = function (k) { var n = a[1].filter(function (r) { return r._x.conf[a[3]] === k; }).length; return n + ' (' + pct(n, a[1].length) + ')'; };
+    rows.push([a[0], s.n, s.cells[1], s.cells[2], cnt('ok'), cnt('minor'), cnt('major')]);
+  });
+  B.push({ titre: 'Conformité / gradient SBRT (RTOG 0813 / 0915)', cols: ['Indice', 'n', 'Médiane', 'Q1 – Q3', LIB.ok, LIB.minor, LIB.major], rows: rows, note: 'Fiches où le bloc conformité est rempli (Formulaire ≥ v69). R50 % : seuils interpolés selon le volume PTV.' });
+  var re = L.filter(function (r) { return oui(r.reirradiation); }), reEv = re.filter(function (r) { return r._x.reirr.length; });
+  var rAll = []; reEv.forEach(function (r) { rAll = rAll.concat(r._x.reirr); });
+  var rOver = rAll.filter(function (o) { return o.over; }).length;
+  B.push({ titre: 'Réirradiation — plafonds cumulés (EQD2)', cols: ['Indicateur', 'n', '%'], rows: [
+    ['Traitements de réirradiation', re.length, pct(re.length, N)],
+    ['… avec ≥ 1 OAR cumulé évalué', reEv.length, pct(reEv.length, re.length)],
+    ['OAR cumulés évalués', rAll.length, ''],
+    ['Plafonds cumulés dépassés', rOver, pct(rOver, rAll.length)]
+  ] });
+  return B;
+}
+
+function thTolerance(L) {
+  var B = [], N = L.length;
+  var cot = L.filter(function (r) { return r.ctcae_fin_grade_max !== ''; }), nC = cot.length;
+  var gm = compter(cot, function (r) { return 'G' + r.ctcae_fin_grade_max; }, ['G0', 'G1', 'G2', 'G3', 'G4', 'G5']);
+  B.push(Object.assign(tableFreq(gm, nC, 'Grade maximal'), { titre: 'CTCAE de fin de traitement — grade maximal', chartType: 'v',
+    note: nC + ' traitement(s) avec ≥ 1 item coté (' + pct(nC, N) + ' de la sélection). Dénominateur : traitements cotés.' }));
+  var g2 = cot.filter(function (r) { return r.ctcae_fin_grade_max >= 2; }).length, g3 = cot.filter(function (r) { return r.ctcae_fin_grade_max >= 3; }).length;
+  B.push({ titre: 'Toxicité de grade ≥ 2 et ≥ 3', cols: ['', 'n', '% (n = ' + nC + ')'], rows: [['Grade ≥ 2', g2, pct(g2, nC)], ['Grade ≥ 3', g3, pct(g3, nC)]] });
+  var it = {};
+  cot.forEach(function (r) { r._x.ctcaeCote.forEach(function (c) { var k = String(c.item).trim().toLowerCase(), g = parseInt(c.grade, 10); if (isNaN(g)) return; it[k] = it[k] || [0, 0, 0, 0, 0]; it[k][0]++; it[k][g >= 3 ? 4 : g + 1]++; }); });
+  B.push({ titre: 'CTCAE de fin — par item', cols: ['Item', 'n cotés', 'G0', 'G1', 'G2', 'G ≥ 3', '% G ≥ 2'],
+    rows: Object.keys(it).sort(function (a, b) { return it[b][0] - it[a][0] || (a < b ? -1 : 1); }).map(function (k) { var v = it[k]; return [k, v[0], v[1], v[2], v[3], v[4], pct(v[3] + v[4], v[0])]; }) });
+  function croise(titre, cle, lib, ordre) {
+    var m = {}; cot.forEach(function (r) { var k = cle(r) || 'Non renseigné'; m[k] = m[k] || [0, 0, 0]; m[k][0]++; if (r.ctcae_fin_grade_max >= 2) m[k][1]++; if (r.ctcae_fin_grade_max >= 3) m[k][2]++; });
+    var ks = Object.keys(m); if (ordre) ks = ordre.filter(function (k) { return m[k]; }).concat(ks.filter(function (k) { return ordre.indexOf(k) < 0; })); else ks.sort(function (a, b) { return m[b][0] - m[a][0] || (a < b ? -1 : 1); });
+    return { titre: titre, cols: [lib, 'n cotés', 'G ≥ 2', '% G ≥ 2', 'G ≥ 3', '% G ≥ 3'], rows: ks.map(function (k) { return [k, m[k][0], m[k][1], pct(m[k][1], m[k][0]), m[k][2], pct(m[k][2], m[k][0])]; }) };
+  }
+  B.push(croise('Grade ≥ 2 par technique', function (r) { return r.technique; }, 'Technique'));
+  B.push(croise('Grade ≥ 2 par fractionnement', categorieFx, 'Fractionnement', ORDRE_FX));
+  B.push(croise('Grade ≥ 2 par pathologie', function (r) { return r.pathologie; }, 'Pathologie'));
+  var psI = compter(L, function (r) { return r._x.psI === null ? '' : 'PS ' + r._x.psI; }), psF = compter(L, function (r) { return r._x.psF === null ? '' : 'PS ' + r._x.psF; });
+  var nI = L.filter(function (r) { return r._x.psI !== null; }).length, nF = L.filter(function (r) { return r._x.psF !== null; }).length;
+  var ps = ['PS 0', 'PS 1', 'PS 2', 'PS 3', 'PS 4'], gI = {}, gF = {}; psI.forEach(function (p) { gI[p[0]] = p[1]; }); psF.forEach(function (p) { gF[p[0]] = p[1]; });
+  var pair = L.filter(function (r) { return r._x.psI !== null && r._x.psF !== null; }), aggr = pair.filter(function (r) { return r._x.psF > r._x.psI; }).length;
+  B.push({ titre: 'Performance status (OMS)', cols: ['', 'Consultation initiale n', '% (n = ' + nI + ')', 'Fin / dernier CR en cours n', '% (n = ' + nF + ')'],
+    rows: ps.map(function (k) { return [k, gI[k] || 0, pct(gI[k] || 0, nI), gF[k] || 0, pct(gF[k] || 0, nF)]; }),
+    note: 'Données appariées : ' + pair.length + ' traitement(s) ; aggravation ≥ 1 point : ' + aggr + ' (' + pct(aggr, pair.length) + ').' });
+  var pp = L.filter(function (r) { return r._x.poidsI > 0 && r._x.poidsF > 0; });
+  var dv = pp.map(function (r) { return 100 * (r._x.poidsF - r._x.poidsI) / r._x.poidsI; });
+  var s = resume(dv, 1), p5 = dv.filter(function (v) { return v <= -5; }).length, p10 = dv.filter(function (v) { return v <= -10; }).length;
+  B.push({ titre: 'Poids : variation consultation → fin (%)', cols: ['Indicateur', 'n', 'Valeur'], rows: [
+    ['Variation médiane (Q1 – Q3)', s.n, s.cells[1] + ' % (' + s.cells[2] + ')'],
+    ['Perte ≥ 5 %', p5, pct(p5, pp.length)], ['Perte ≥ 10 %', p10, pct(p10, pp.length)]
+  ], note: 'Traitements avec poids initial et poids de fin renseignés.' });
+  var eI = resume(L.map(function (r) { return r._x.evaI; }), 1), eF = resume(L.map(function (r) { return r._x.evaF; }), 1);
+  B.push({ titre: 'Douleur (EVA /10)', cols: ['Moment'].concat(COLS_RESUME), rows: [['Consultation initiale'].concat(eI.cells), ['Fin / dernier CR en cours'].concat(eF.cells)] });
+  var nT = L.filter(function (r) { return r._x.toxEnCours > 0; }).length;
+  B.push({ titre: 'Toxicités notées pendant le traitement (texte libre)', cols: ['', 'n', '% (n = ' + N + ')'], rows: [['Traitements avec ≥ 1 note de toxicité en cours', nT, pct(nT, N)]], note: 'Texte libre : dénombrement seulement, pas de cotation.' });
+  return B;
+}
+
+function thSuivi(L, auj) {
+  var B = [], N = L.length, rdv = [];
+  L.forEach(function (r) { r._x.suivi.forEach(function (s) { rdv.push(s); }); });
+  var avec = L.filter(function (r) { return r._x.suivi.length; }).length, nR = rdv.length;
+  var retard = rdv.filter(function (s) { return s.statut === 'Planifié' && s.date < auj; }).length;
+  B.push({ titre: 'Rendez-vous de suivi planifiés', cols: ['Indicateur', 'n', '%'], rows: [
+    ['Traitements avec ≥ 1 RDV planifié', avec, pct(avec, N)], ['RDV planifiés (total)', nR, ''],
+    ['RDV encore « Planifié » avec date dépassée', retard, pct(retard, nR) + ' des RDV']
+  ], note: 'Un RDV dont la date est passée mais le statut non mis à jour ne signifie pas qu’il n’a pas eu lieu.' });
+  B.push(Object.assign(tableFreq(compter(rdv, function (s) { return s.statut; }, ['Planifié', 'Fait', 'Annulé']), nR, 'Statut'), { titre: 'Statut des RDV' }));
+  B.push(Object.assign(tableFreq(compter(rdv, function (s) { return s.delai; }, ['1 mois', '2 mois', '3 mois', '4 mois', '5 mois', '6 mois', 'Autre', 'Non précisé']), nR, 'Délai prévu'), { titre: 'Délai des RDV' }));
+  B.push(Object.assign(tableFreq(compter(rdv, function (s) { return s.inter; }), nR, 'Interlocuteur'), { titre: 'Interlocuteur du suivi' }));
+  B.push(Object.assign(tableFreq(compter(rdv, function (s) { return s.img; }), nR, 'Imagerie'), { titre: 'Imagerie associée aux RDV' }));
+  return B;
+}
+
+function thQualite(L) {
+  var B = [], N = L.length;
+  var CH = [
+    ['Date de naissance (âge calculable)', function (r) { return r.age_debut_rt !== ''; }],
+    ['Sexe', function (r) { return !!r.sexe; }],
+    ['Date de consultation', function (r) { return !!r._x.dateConsult; }],
+    ['Date du scanner dosimétrique', function (r) { return !!r._x.dateSD; }],
+    ['Date de début', function (r) { return !!r.date_debut; }],
+    ['Date de fin', function (r) { return !!r.date_fin; }],
+    ['Pathologie', function (r) { return !!r.pathologie; }],
+    ['Histologie (texte libre)', function (r) { return !!r.histologie; }],
+    ['Technique', function (r) { return !!r.technique; }],
+    ['Dose totale et fractions', function (r) { return !!(r.dose_tot_gy && r.nb_fractions); }],
+    ['Codage CIM-10 complet (1 cible)', function (r) { return r.cim_statut === 'ok'; }],
+    ['≥ 1 contrainte OAR évaluée', function (r) { return r._x.oar.length > 0; }],
+    ['CTCAE de fin coté', function (r) { return r.ctcae_fin_grade_max !== ''; }],
+    ['PS initial', function (r) { return r._x.psI !== null; }],
+    ['PS de fin', function (r) { return r._x.psF !== null; }],
+    ['Poids initial et de fin', function (r) { return r._x.poidsI > 0 && r._x.poidsF > 0; }],
+    ['≥ 1 RDV de suivi planifié', function (r) { return r._x.suivi.length > 0; }]
+  ];
+  B.push({ titre: 'Complétude des champs', cols: ['Donnée', 'n renseigné', '% (n = ' + N + ')'], rows: CH.map(function (c) { var n = L.filter(c[1]).length; return [c[0], n, pct(n, N)]; }), barPct: true });
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.cim_statut; }, ['ok', 'absent', 'cible_manquante', 'cibles_multiples']).map(function (p) {
+    return [({ ok: 'Complet (1 cible)', absent: 'Absent', cible_manquante: 'Sans cible', cibles_multiples: 'Plusieurs cibles' })[p[0]], p[1]]; }), N, 'Statut'), { titre: 'Codage CIM-10' }));
+  B.push(Object.assign(tableFreq(compter(L, function (r) { return r.version_formulaire ? 'v' + r.version_formulaire : 'Inconnue'; }).sort(function (a, b) { return (parseInt(b[0].slice(1), 10) || 0) - (parseInt(a[0].slice(1), 10) || 0); }), N, 'Version du Formulaire'), { titre: 'Versions du Formulaire', note: 'Le codage CIM-10 existe à partir de v68, le bloc conformité SBRT à partir de v69.' }));
+  return B;
+}
+
+var THEMES = [
+  ['th1', '1 — Activité et parcours', thActivite], ['th2', '2 — Population', thPopulation],
+  ['th3', '3 — Traitement', thTraitement], ['th4', '4 — Dosimétrie et qualité', thDosimetrie],
+  ['th5', '5 — Tolérance', thTolerance], ['th6', '6 — Organisation du suivi', thSuivi],
+  ['th7', '7 — Qualité des données', thQualite]
+];
+
+// ══════════════════════════════════════════════════════════════
+// FILTRES
+// ══════════════════════════════════════════════════════════════
+function lireFiltres() {
+  function v(id) { return (document.getElementById(id) || {}).value || ''; }
+  return { du: v('f-du'), au: v('f-au'), patho: v('f-patho'), tech: v('f-tech'), ped: v('f-ped'), meta: v('f-meta'), reirr: v('f-reirr'),
+    cim: v('f-cim').trim().toUpperCase(), cimPortee: v('f-cim-portee') || 'cible' };
+}
+function filtrer(L, f) {
+  return L.filter(function (r) {
+    if ((f.du || f.au) && !r.date_debut) return false;
+    if (f.du && r.date_debut < f.du) return false;
+    if (f.au && r.date_debut > f.au) return false;
+    if (f.patho && r.pathologie !== f.patho) return false;
+    if (f.tech && r.technique !== f.tech) return false;
+    if (f.ped && String(r.pediatrique) !== f.ped) return false;
+    if (f.meta && String(r.metastatique) !== f.meta) return false;
+    if (f.reirr && String(r.reirradiation) !== f.reirr) return false;
+    if (f.cim) {
+      var codes = r._x.cimCodes.filter(function (c) {
+        return f.cimPortee === 'tous' ? true : f.cimPortee === 'primitif' ? c.role === 'primitif' : (c.cible && c.role !== 'morphologie');
+      });
+      if (!codes.some(function (c) { return String(c.c).toUpperCase().indexOf(f.cim) === 0; })) return false;
+    }
+    return true;
+  });
+}
+function decrireFiltres(f) {
+  var o = [];
+  if (f.du || f.au) o.push('début ' + (f.du ? 'du ' + fmtDateFR(f.du) : '') + (f.au ? ' au ' + fmtDateFR(f.au) : ''));
+  if (f.patho) o.push('pathologie ' + f.patho);
+  if (f.tech) o.push('technique ' + f.tech);
+  if (f.ped) o.push(f.ped === '1' ? 'pédiatrie' : 'adultes');
+  if (f.meta) o.push(f.meta === '1' ? 'métastatique' : 'non métastatique');
+  if (f.reirr) o.push(f.reirr === '1' ? 'réirradiation' : 'hors réirradiation');
+  if (f.cim) o.push('CIM-10 ' + ({ cible: 'cible', primitif: 'primitif', tous: 'tout code' })[f.cimPortee] + ' commençant par ' + f.cim);
+  return o.length ? o.join(' · ') : 'aucun filtre';
+}
+function fmtDateFR(iso) { var d = pdate(iso); return d ? ('0' + d.d).slice(-2) + '/' + ('0' + d.m).slice(-2) + '/' + d.y : iso; }
+
+// ══════════════════════════════════════════════════════════════
+// RENDU
+// ══════════════════════════════════════════════════════════════
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+function svgBarres(data, vertical) {
+  data = data.filter(function (p) { return p[1] > 0; });
+  if (!data.length) return '';
+  var max = Math.max.apply(null, data.map(function (p) { return p[1]; }));
+  if (vertical) {
+    var W = Math.max(320, Math.min(900, data.length * 34 + 40)), H = 170, bw = (W - 40) / data.length;
+    var g = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Graphique en barres">';
+    data.forEach(function (p, i) {
+      var h = Math.round((H - 50) * p[1] / max), x = 20 + i * bw;
+      g += '<rect x="' + (x + bw * .15) + '" y="' + (H - 32 - h) + '" width="' + (bw * .7) + '" height="' + h + '" rx="2" class="bar"><title>' + esc(p[0]) + ' : ' + p[1] + '</title></rect>' +
+        '<text x="' + (x + bw / 2) + '" y="' + (H - 36 - h) + '" class="val" text-anchor="middle">' + p[1] + '</text>' +
+        '<text x="' + (x + bw / 2) + '" y="' + (H - 18) + '" class="lab" text-anchor="middle">' + esc(String(p[0]).length > 8 ? String(p[0]).slice(-7) : p[0]) + '</text>';
+    });
+    return g + '</svg>';
+  }
+  data = data.slice(0, 20);
+  var rowH = 20, Wd = 640, lw = 230, H2 = data.length * rowH + 6;
+  var s = '<svg class="chart" viewBox="0 0 ' + Wd + ' ' + H2 + '" role="img" aria-label="Graphique en barres">';
+  data.forEach(function (p, i) {
+    var w = Math.max(2, Math.round((Wd - lw - 50) * p[1] / max)), y = i * rowH + 3, lab = String(p[0]);
+    if (lab.length > 38) lab = lab.slice(0, 37) + '…';
+    s += '<text x="' + (lw - 6) + '" y="' + (y + 13) + '" class="lab" text-anchor="end">' + esc(lab) + '</text>' +
+      '<rect x="' + lw + '" y="' + y + '" width="' + w + '" height="' + (rowH - 6) + '" rx="2" class="bar"><title>' + esc(p[0]) + ' : ' + p[1] + '</title></rect>' +
+      '<text x="' + (lw + w + 5) + '" y="' + (y + 13) + '" class="val">' + p[1] + '</text>';
+  });
+  return s + '</svg>';
+}
+function blocHTML(b, id) {
+  var h = '<div class="blk"><div class="blk-head"><h3>' + esc(b.titre) + '</h3><button class="btn-copy noprint" data-copy="' + id + '" title="Copier le tableau (collage Excel)">Copier</button></div>';
+  if (b.note) h += '<div class="bnote">' + esc(b.note) + '</div>';
+  if (!b.rows.length) return h + '<div class="empty">Aucune donnée renseignée dans la sélection.</div></div>';
+  if (b.chart && b.chart.length > 1) h += svgBarres(b.chart, b.chartType === 'v');
+  var tbl = '<table id="' + id + '"><thead><tr>' + b.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    b.rows.map(function (r) { return '<tr>' + r.map(function (c, j) { return '<td' + (j ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  h += b.repli && b.rows.length > 12 ? '<details class="noprint-open"><summary>Tableau détaillé (' + b.rows.length + ' lignes)</summary>' + tbl + '</details>' : tbl;
+  return h + '</div>';
+}
+function selection() {
+  var base = dedupliquer(ETAT.brutes.slice(), opts().toutes);
+  return filtrer(base, lireFiltres());
+}
+function remplirSelect(id, valeurs) {
+  var el = document.getElementById(id), cur = el.value;
+  el.innerHTML = '<option value="">Toutes</option>' + valeurs.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+}
+function majFiltresDisponibles() {
+  var base = dedupliquer(ETAT.brutes.slice(), opts().toutes);
+  function uniq(f) { var m = {}; base.forEach(function (r) { var v = f(r); if (v) m[v] = 1; }); return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'fr'); }); }
+  remplirSelect('f-patho', uniq(function (r) { return r.pathologie; }));
+  remplirSelect('f-tech', uniq(function (r) { return r.technique; }));
+}
+function rendreAnalyses() {
+  var zone = document.getElementById('analyses');
+  if (!ETAT.brutes.length) { zone.innerHTML = '<div class="card hint">Chargez des fiches pour afficher les analyses.</div>'; document.getElementById('n-sel').textContent = ''; return; }
+  var f = lireFiltres(), L = selection(), auj = new Date().toISOString().slice(0, 10);
+  document.getElementById('n-sel').textContent = L.length + ' traitement(s) sélectionné(s) · ' + decrireFiltres(f);
+  document.getElementById('print-head').innerHTML = '<h1>Analyse descriptive — fiches Formulaire_RT</h1><p>Édité le ' + fmtDateFR(auj) + ' · ' + L.length + ' traitement(s) · ' + esc(decrireFiltres(f)) +
+    (opts().toutes ? ' · toutes versions conservées' : '') + '</p><p>Effectifs et pourcentages affichés sans masquage : attention aux petits effectifs avant diffusion.</p>';
+  var html = '', k = 0;
+  THEMES.forEach(function (t) {
+    var blocs = t[2](L, auj);
+    html += '<details class="theme card" id="' + t[0] + '" open><summary>' + t[1] + '</summary>' + blocs.map(function (b) { return blocHTML(b, 'tb' + (k++)); }).join('') + '</details>';
+  });
+  zone.innerHTML = html;
+}
+function copierTableau(id) {
+  var t = document.getElementById(id); if (!t) return;
+  var txt = Array.prototype.map.call(t.rows, function (tr) { return Array.prototype.map.call(tr.cells, function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('\t'); }).join('\r\n');
+  function fb() { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Tableau copié'); } catch (e) { toast('Copie impossible'); } document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('Tableau copié'); }, fb); else fb();
+}
+function imprimer() {
+  if (!ETAT.brutes.length) return;
+  document.querySelectorAll('#analyses details').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : '0'); d.open = true; });
+  window.print();
+  document.querySelectorAll('#analyses details').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; });
+}
+
+// ══════════════════════════════════════════════════════════════
+// INTERFACE
+// ══════════════════════════════════════════════════════════════
+var ETAT = { brutes: [], lus: 0, ignores: 0, erreurs: [], vus: {} };
+
+function opts() {
+  return {
+    pseudo: document.getElementById('opt-pseudo').checked,
+    excel: document.getElementById('opt-excel').checked,
+    toutes: document.getElementById('opt-toutes').checked
+  };
+}
+function toast(msg) {
+  var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, 2200);
+}
+function lireFichier(f) {
+  return new Promise(function (res, rej) {
+    var rd = new FileReader();
+    rd.onload = function () { res(rd.result); };
+    rd.onerror = function () { rej(new Error('erreur de lecture')); };
+    rd.readAsText(f, 'utf-8');
+  });
+}
+function chargerFichiers(liste) {
+  var fs = Array.prototype.filter.call(liste || [], function (f) { return /\.html?$/i.test(f.name); });
+  if (!fs.length) { toast('Aucun fichier HTML sélectionné'); return Promise.resolve(); }
+  var vus = ETAT.vus;
+  return Promise.all(fs.map(function (f) {
+    var sig = f.name + '|' + f.size + '|' + f.lastModified;
+    if (vus[sig]) return null;
+    vus[sig] = 1;
+    return lireFichier(f).then(function (src) {
+      ETAT.lus++;
+      var r = extraire(src, f.webkitRelativePath || f.name, f.lastModified);
+      if (r) { r._sig = sig; ETAT.brutes.push(r); } else ETAT.ignores++;
+    }).catch(function (e) { ETAT.lus++; ETAT.erreurs.push(f.name + ' : ' + e.message); });
+  })).then(rendre);
+}
+function lignesExport() {
+  return formaterLignes(selection(), opts());
+}
+function rendre() {
+  var o = opts();
+  document.getElementById('pseudo-note').style.display = o.pseudo ? 'none' : 'block';
+  var box = document.getElementById('summary');
+  document.getElementById('errs').textContent = ETAT.erreurs.length ? 'Fichiers illisibles :\n' + ETAT.erreurs.join('\n') : '';
+  var has = ETAT.brutes.length > 0;
+  document.getElementById('btn-dl').disabled = !has;
+  document.getElementById('btn-print').disabled = !has;
+  document.getElementById('btn-clear').disabled = !ETAT.lus;
+  document.getElementById('toc').innerHTML = has ? THEMES.map(function (t) { return '<a href="#' + t[0] + '">' + esc(t[1]) + '</a>'; }).join('') : '';
+  majFiltresDisponibles();
+  rendreAnalyses();
+  if (!ETAT.lus) { box.className = 'hint'; box.textContent = 'Aucune fiche chargée.'; return; }
+  var L = dedupliquer(ETAT.brutes.slice(), o.toutes), st = { ok: 0, absent: 0, cible_manquante: 0, cibles_multiples: 0 };
+  L.forEach(function (r) { st[r.cim_statut]++; });
+  function s(n, l, cls) { return '<div class="stat' + (cls && n ? ' ' + cls : '') + '"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+  box.className = '';
+  box.innerHTML = '<div class="stats">' +
+    s(ETAT.lus, 'fichier(s) lu(s)') +
+    s(ETAT.brutes.length, 'fiche(s) Formulaire_RT') +
+    s(ETAT.ignores, 'fichier(s) ignoré(s) (pas une fiche)') +
+    s(L.length, 'traitement(s) retenu(s)') +
+    s(ETAT.brutes.length - L.length, 'version(s) en double écartée(s)') +
+    s(st.ok, 'CIM-10 complet (1 cible)') +
+    s(st.absent, 'CIM-10 absent', 'warn') +
+    s(st.cible_manquante, 'CIM-10 sans cible', 'bad') +
+    s(st.cibles_multiples, 'CIM-10 à plusieurs cibles', 'bad') +
+    '</div>';
+}
+function telecharger() {
+  var L = lignesExport();
+  if (!L.length) { toast('Sélection vide : rien à exporter'); return; }
+  var nom = (document.getElementById('out-name').value || 'stats_rt.csv').trim();
+  if (!/\.csv$/i.test(nom)) nom += '.csv';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([versCSV(L)], { type: 'text/csv;charset=utf-8' }));
+  a.download = nom;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast(L.length + ' traitement(s) exporté(s) : ' + nom);
+}
+
+var drop = document.getElementById('drop'), inp = document.getElementById('files');
+drop.addEventListener('click', function () { inp.click(); });
+drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+inp.addEventListener('change', function () { chargerFichiers(inp.files); inp.value = ''; });
+drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); chargerFichiers(e.dataTransfer.files); });
+['opt-pseudo', 'opt-excel', 'opt-toutes'].forEach(function (id) { document.getElementById(id).addEventListener('change', rendre); });
+['f-du', 'f-au', 'f-patho', 'f-tech', 'f-ped', 'f-meta', 'f-reirr', 'f-cim-portee'].forEach(function (id) { document.getElementById(id).addEventListener('change', rendreAnalyses); });
+document.getElementById('f-cim').addEventListener('input', function () { clearTimeout(rendreAnalyses._t); rendreAnalyses._t = setTimeout(rendreAnalyses, 250); });
+document.getElementById('btn-reset-f').addEventListener('click', function () {
+  ['f-du', 'f-au', 'f-patho', 'f-tech', 'f-ped', 'f-meta', 'f-reirr', 'f-cim'].forEach(function (id) { document.getElementById(id).value = ''; });
+  document.getElementById('f-cim-portee').value = 'cible';
+  rendreAnalyses();
+});
+document.getElementById('btn-dl').addEventListener('click', telecharger);
+document.getElementById('btn-print').addEventListener('click', imprimer);
+document.getElementById('analyses').addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (b) copierTableau(b.getAttribute('data-copy')); });
+document.getElementById('btn-clear').addEventListener('click', function () {
+  ETAT = { brutes: [], lus: 0, ignores: 0, erreurs: [], vus: {} }; rendre();
+});
+rendre();
+</script>
+</body>
+</html>
