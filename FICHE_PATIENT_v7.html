@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v6)</title>
+<title>Fiche Patient — Radiothérapie (v7)</title>
 <style>
   :root {
     --navy:   #0D2137;
@@ -557,7 +557,7 @@ function parseFicheTraitement(htmlText, filename) {
     if (!el) return '';
     if (el.tagName === 'SELECT') {
       var opt = el.querySelector('option[selected]');
-      return opt ? (opt.getAttribute('value') || opt.textContent.trim()) : '';
+      return opt ? (opt.hasAttribute('value') ? opt.getAttribute('value') : opt.textContent.trim()) : '';
     }
     if (el.tagName === 'TEXTAREA') return el.textContent || el.getAttribute('value') || '';
     return el.getAttribute('value') || '';
@@ -663,6 +663,15 @@ function buildFinTttRecap(t) {
   return blocks.join('\n\n');
 }
 
+// Normalisations pour l'identitovigilance : casse, accents, ponctuation et ordre
+// nom/prénom ignorés (« DUPONT Jean » = « Jean Dupont »).
+function normNomId(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
+}
+function normDossier(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+function sigLoc(t) { return normNomId(t.locHR || t.localisation || ''); }
+
 function finishImport(results, errors) {
   if (results.length === 0) {
     alert('Aucune fiche importée.' + (errors.length ? '\n\n' + errors.join('\n') : ''));
@@ -672,22 +681,49 @@ function finishImport(results, errors) {
   var added = 0, updated = 0, j0 = 0;
 
   results.forEach(function(t) {
-    // Identité — remplir si vide, avertir si divergence
-    if (!d.identite.nom) d.identite.nom = t.nom;
-    if (!d.identite.dossier) d.identite.dossier = t.dossier;
-    if (!d.identite.ddn) d.identite.ddn = t.ddn;
-    if (d.identite.dossier && t.dossier && d.identite.dossier !== t.dossier) {
-      if (!confirm('⚠ N° dossier différent :\nFiche patient : ' + d.identite.dossier +
-        '\nFiche importée (' + t.fichierSource + ') : ' + t.dossier + '\n\nImporter quand même ?')) return;
+    // Identitovigilance — comparer n° dossier, nom ET date de naissance AVANT de
+    // compléter l'identité (sinon la 1re fiche importée « valide » n'importe quel patient).
+    var idt = d.identite;
+    var ecarts = [];
+    if (idt.dossier && t.dossier && normDossier(idt.dossier) !== normDossier(t.dossier))
+      ecarts.push('N° dossier : ' + idt.dossier + '  ≠  ' + t.dossier);
+    if (idt.nom && t.nom && normNomId(idt.nom) !== normNomId(t.nom))
+      ecarts.push('Nom : ' + idt.nom + '  ≠  ' + t.nom);
+    if (idt.ddn && t.ddn && idt.ddn !== t.ddn)
+      ecarts.push('Date de naissance : ' + fmtDate(idt.ddn) + '  ≠  ' + fmtDate(t.ddn));
+    if (ecarts.length) {
+      if (!confirm('⛔ IDENTITÉ DIFFÉRENTE — ' + t.fichierSource + '\n\n' + ecarts.join('\n') +
+        '\n\nCette fiche concerne peut-être un AUTRE patient.\nImporter quand même ? (Annuler recommandé)')) {
+        errors.push(t.fichierSource + ' : non importée (identité différente)');
+        return;
+      }
+    } else if (idt.nom && !(idt.dossier && t.dossier) && !(idt.ddn && t.ddn)) {
+      // Rien de discriminant à comparer : seul le nom concorde
+      if (!confirm('⚠ ' + t.fichierSource + ' : ni le n° de dossier ni la date de naissance ne peuvent être comparés' +
+        ' (seul le nom « ' + t.nom + ' » concorde).\n\nConfirmer qu\'il s\'agit bien de ' + idt.nom + ' ?')) {
+        errors.push(t.fichierSource + ' : non importée (identité non vérifiable)');
+        return;
+      }
     }
+    if (!idt.nom) idt.nom = t.nom;
+    if (!idt.dossier) idt.dossier = t.dossier;
+    if (!idt.ddn) idt.ddn = t.ddn;
 
     // Lien fichier construit depuis le dossier réseau fixe
     t.lienFichier = DOSSIER_TRAITES + t.fichierSource;
 
-    // Doublon par date de début
+    // Doublon : même date de début ET même localisation (deux traitements débutés le
+    // même jour sur deux sites ne s'écrasent plus). Sans date de début : même fichier.
     var idx = -1;
     if (t.dateDebut) {
-      idx = d.traitements.findIndex(function(x) { return x.dateDebut === t.dateDebut; });
+      idx = d.traitements.findIndex(function(x) {
+        if (x.dateDebut !== t.dateDebut) return false;
+        if (x.fichierSource && x.fichierSource === t.fichierSource) return true;
+        var a = sigLoc(x), b = sigLoc(t);
+        return !a || !b || a === b;
+      });
+    } else {
+      idx = d.traitements.findIndex(function(x) { return x.fichierSource === t.fichierSource; });
     }
     if (idx >= 0) {
       t.id = d.traitements[idx].id;
@@ -738,7 +774,7 @@ function finishImport(results, errors) {
   var msg = added + ' traitement(s) ajouté(s)';
   if (updated) msg += ', ' + updated + ' mis à jour';
   if (j0) msg += ', ' + j0 + ' entrée(s) J0 créée(s)';
-  if (errors.length) msg += ' — erreurs : ' + errors.join(' ; ');
+  if (errors.length) { alert(msg + '\n\nNon importé / erreurs :\n• ' + errors.join('\n• ')); return; }
   toast(msg);
 }
 
