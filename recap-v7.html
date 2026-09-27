@@ -1936,6 +1936,13 @@ function savePatient() {
 
   if (!p.nom) { alert('Le nom est obligatoire.'); return; }
 
+  // Conserver les champs internes d'import (_sourceFile, _auto, _sourceMtime…) : ils
+  // permettent au prochain import de distinguer une saisie manuelle d'une donnée de la fiche.
+  if (editingId) {
+    const prevI = patients.find(x => x.id === editingId);
+    if (prevI) Object.keys(prevI).forEach(k => { if (k.charAt(0) === '_' && !(k in p)) p[k] = prevI[k]; });
+  }
+
   if (editingId) {
     const idx = patients.findIndex(x => x.id === editingId);
     if (idx >= 0) patients[idx] = p;
@@ -2314,7 +2321,7 @@ function importFichesRT(event) {
     reader.onload = function(e) {
       try {
         var p = parseFicheRT(e.target.result, file.name);
-        if (p) parsed.push(p);
+        if (p) { p._sourceMtime = file.lastModified || 0; parsed.push(p); }
         else errors.push(file.name + ' : données insuffisantes');
       } catch (err) {
         errors.push(file.name + ' : ' + err.message);
@@ -2346,7 +2353,7 @@ function parseFicheRT(htmlText, filename) {
     // Pour les select, lire l'option selected
     if (el.tagName === 'SELECT') {
       var opt = el.querySelector('option[selected]');
-      if (opt) return opt.getAttribute('value') || opt.textContent.trim();
+      if (opt) return opt.hasAttribute('value') ? opt.getAttribute('value') : opt.textContent.trim();
       return '';
     }
     // Pour les textarea, lire textContent (baked) ou value attribute
@@ -2524,6 +2531,8 @@ function parseFicheRT(htmlText, filename) {
     imageCaption: '',
     updatedAt: new Date().toISOString(),
     _sourceFile: filename,
+    _ddn: val('ddn'),
+    _cumul: parseFloat(String(ecCumul || '').replace(',', '.')) || 0,
   };
 }
 
@@ -2541,31 +2550,98 @@ function finishImportRT(parsed, errors) {
     return;
   }
 
-  // Vérifier les doublons (même n° dossier)
-  var updates = 0;
-  var news = 0;
+  // ── Champs alimentés par la fiche RT. Tous les autres (médecin, lieu, alerte,
+  //    image…) sont propres à cet outil et ne sont jamais touchés par un import.
+  var AUTO_FIELDS = ['numero', 'nom', 'type', 'etape', 'traite', 'public', 'interne', 'medext',
+    'dateConsult', 'dateSd', 'dateDebut', 'dateFin', 'step_scanner', 'step_contours',
+    'step_dosimetrie', 'step_traitement', 'transmissions', 'suivi', 'suiviStatut'];
+  var TEXT_FIELDS = ['transmissions', 'suivi'];
 
+  // Identifiant patient : n° de dossier, sinon nom normalisé (+ date de naissance)
+  function normNom(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function cle(p) {
+    if (p.numero && String(p.numero).trim()) return 'D:' + String(p.numero).trim().toLowerCase();
+    return 'N:' + normNom(p.nom) + '|' + (p._ddn || '');
+  }
+  // Fiche la plus récente : date d'enregistrement du fichier, puis dose cumulée
+  function plusRecente(a, b) {
+    if ((a._sourceMtime || 0) !== (b._sourceMtime || 0)) return (a._sourceMtime || 0) > (b._sourceMtime || 0);
+    return (a._cumul || 0) > (b._cumul || 0);
+  }
+  // Comparaison tolérante (la modale supprime les espaces en début/fin de texte)
+  function eq(a, b) { return String(a == null ? '' : a).trim() === String(b == null ? '' : b).trim(); }
+  function snapshot(p) {
+    var s = {};
+    AUTO_FIELDS.forEach(function(f) { if (f in p) s[f] = p[f]; });
+    return s;
+  }
+
+  // 1. Plusieurs versions d'un même patient dans la sélection → garder la plus récente
+  var parCle = {}, ordre = [], ignorees = [];
   parsed.forEach(function(p) {
-    var existIdx = -1;
-    if (p.numero) {
-      existIdx = patients.findIndex(function(x) { return x.numero === p.numero; });
-    }
+    var k = cle(p);
+    if (!parCle[k]) { parCle[k] = p; ordre.push(k); return; }
+    var garde = plusRecente(p, parCle[k]) ? p : parCle[k];
+    var jete  = garde === p ? parCle[k] : p;
+    ignorees.push(jete._sourceFile + ' (version plus ancienne que ' + garde._sourceFile + ')');
+    parCle[k] = garde;
+  });
 
-    if (existIdx >= 0) {
-      // Mettre à jour le patient existant — conserver medecin, lieu, alerte, imageData
-      var existing = patients[existIdx];
-      p.id = existing.id;
-      p.medecin = existing.medecin || p.medecin;
-      p.lieu = existing.lieu || p.lieu;
-      p.alerte = existing.alerte || p.alerte;
-      p.imageData = existing.imageData || p.imageData;
-      p.imageCaption = existing.imageCaption || p.imageCaption;
-      patients[existIdx] = p;
-      updates++;
-    } else {
+  var updates = 0, news = 0, conflits = [];
+  var dateImport = new Date().toLocaleDateString('fr-FR');
+
+  ordre.forEach(function(k) {
+    var p = parCle[k];
+    var existIdx = patients.findIndex(function(x) { return cle(x) === k; });
+
+    if (existIdx < 0) {
+      p._auto = snapshot(p);
       patients.push(p);
       news++;
+      return;
     }
+
+    var existing = patients[existIdx];
+    // 2. Ne jamais remplacer par une fiche plus ancienne que celle déjà importée
+    if (existing._sourceMtime && p._sourceMtime && p._sourceMtime < existing._sourceMtime) {
+      ignorees.push(p._sourceFile + ' (plus ancienne que la version déjà importée : ' + (existing._sourceFile || '?') + ')');
+      return;
+    }
+
+    // 3. Fusion champ par champ : une modification faite à la main dans cet outil
+    //    n'est jamais perdue.
+    var prevAuto = existing._auto;       // valeurs issues du dernier import (absent : ancien import)
+    var merged = Object.assign({}, existing);
+    AUTO_FIELDS.forEach(function(f) {
+      if (!(f in p)) return;
+      var nouveau = p[f], actuel = existing[f];
+      var estTexte = TEXT_FIELDS.indexOf(f) >= 0;
+      var modifManuelle = prevAuto
+        ? (f in prevAuto) && !eq(actuel, prevAuto[f])
+        : estTexte && !!actuel && !eq(actuel, nouveau);   // ancien import : on protège au moins les textes
+      if (!modifManuelle) { merged[f] = nouveau; return; }
+      if (prevAuto && eq(nouveau, prevAuto[f])) return;   // fiche inchangée sur ce champ → garder la saisie manuelle
+      if (estTexte) {
+        // Fiche ET saisie manuelle modifiées : on garde les deux, rien n'est perdu
+        if (String(actuel).indexOf(nouveau) < 0) {
+          merged[f] = actuel + '\n\n── Mise à jour depuis la fiche (' + dateImport + ') ──\n' + nouveau;
+          conflits.push((p.nom || '?') + ' : ' + f);
+        }
+      } else {
+        merged[f] = nouveau;   // dates / étape : la fiche fait foi (elle reflète l'avancement)
+      }
+    });
+    merged._auto = snapshot(p);
+    merged._sourceFile = p._sourceFile;
+    merged._sourceMtime = p._sourceMtime;
+    merged._cumul = p._cumul;
+    merged._ddn = p._ddn || existing._ddn;
+    merged.updatedAt = new Date().toISOString();
+    patients[existIdx] = merged;
+    updates++;
   });
 
   savePatients(patients);
@@ -2576,6 +2652,8 @@ function finishImportRT(parsed, errors) {
   var msg = parsed.length + ' fiche(s) traitée(s) :\n';
   if (news > 0) msg += '  • ' + news + ' nouveau(x) patient(s)\n';
   if (updates > 0) msg += '  • ' + updates + ' mise(s) à jour\n';
+  if (ignorees.length > 0) msg += '\nFiches ignorées :\n  • ' + ignorees.join('\n  • ') + '\n';
+  if (conflits.length > 0) msg += '\nTexte modifié à la main ET dans la fiche (les deux versions sont conservées) :\n  • ' + conflits.join('\n  • ') + '\n';
   if (errors.length > 0) msg += '\nErreurs :\n' + errors.join('\n');
   msg += '\n⚠ Pensez à vérifier les médecins référents et les étapes.';
   alert(msg);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v70)</title>
-<meta name="formulaire-rt-version" content="57">
+<title>Fiche Patient — Radiothérapie (v71)</title>
+<meta name="formulaire-rt-version" content="71">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -7115,7 +7115,13 @@ function buildCSVRow() {
     '',
     g('notes'),
   ];
-  return cols.join(';');
+  // Échappement CSV : un « ; », un guillemet ou un retour à la ligne (notes) ne doit pas décaler les colonnes
+  return cols.map(csvCell).join(';');
+}
+
+function csvCell(v) {
+  v = v == null ? '' : String(v);
+  return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 }
 
 function renderCSV() {
@@ -7142,8 +7148,30 @@ function telechargerCSV() {
 // ── Reset ─────────────────────────────────────────────────────────────────────
 function resetForm() {
   if (!confirm('Effacer tous les champs ?')) return;
-  document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => el.value = '');
+  // Champs texte / cachés. On ne touche NI aux radios (leur .value est leur identité :
+  // la vider casserait « Poursuite : Oui/Non » et le statut métastatique), NI à la
+  // bibliothèque de templates (elle doit survivre d'une fiche à l'autre).
+  document.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea:not(#template-library)').forEach(el => el.value = '');
+  // Listes : option vide si elle existe, sinon 1re option (= valeur par défaut d'origine,
+  // ex. traite=1, oar-mode=auto, imagerie=sans…). Jamais « aucune sélection ».
+  document.querySelectorAll('select').forEach(function(el) {
+    var vide = Array.from(el.options).findIndex(function(o) { return o.value === ''; });
+    el.selectedIndex = vide >= 0 ? vide : (el.options.length ? 0 : -1);
+  });
+  // Radios : 1re option de chaque groupe (meta-statut=non, ec-poursuite=oui, oarm-unit=Gy)
+  var radiosVus = {};
+  document.querySelectorAll('input[type=radio]').forEach(function(el) {
+    el.checked = !radiosVus[el.name];
+    radiosVus[el.name] = true;
+  });
   document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+  // Valeurs par défaut d'origine non vides
+  document.getElementById('mosaic-pm-check').checked = true;
+  document.getElementById('oarm-metric').value = 'Dmax';
+  document.getElementById('reirrm-ab').value = '3';
+  document.getElementById('ec-loc-cumul').value = '[]';
+  syncLibraryField();
+  toggleMosaicPM();
   document.getElementById('tox-history').value = '[]';
   document.getElementById('ctcae-fin-data').value = '[]';
   renderCtf();
@@ -7428,7 +7456,7 @@ function sauvegarderFiche() {
   var cumul = document.getElementById('ec-dose-cumul').value || '';
   var filename = 'Fiche_' + (dos ? dos + '_' : '') + nom + (cumul ? '_' + cumul : '') + '.html';
 
-  var blob = new Blob([src], {type:'text/html;charset=utf-8'});
+  var blob = new Blob(['<!DOCTYPE html>\n' + src], {type:'text/html;charset=utf-8'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
