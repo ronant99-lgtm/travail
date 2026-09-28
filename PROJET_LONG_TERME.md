@@ -1,6 +1,6 @@
 # Projet à long terme — fonctionnement pratique
 
-*Document de travail — version du 27/09/2026. Rien n'est encore codé.*
+*Document de travail — version du 28/09/2026. Rien n'est encore codé.*
 
 ## 0. Faisabilité : validée
 
@@ -28,27 +28,37 @@ Il n'y a plus de téléchargement, plus d'import manuel et plus de données stoc
 M:\patients\
 ├── RT.html                          ← l'application (un seul fichier, ouvert dans Edge)
 ├── Fiche_….html                     ← traitements EN COURS (consultation → fin de traitement)
-├── gérés sans traitement\           ← consultations sans traitement (pour l'instant ou définitivement)
-├── patients traités\                ← traitements CLOS (courrier de fin dicté + ligne Excel faite)
-│   └── <fichier Excel de suivi>     ← 1 ligne par traitement depuis 2013 (~3 500 lignes)
-├── patients\                        ← fiches de suivi (issues de la Fiche patient)
-└── _rt\                             ← fichiers techniques de l'application (voir ci-dessous)
+├── géré sans ttt\                   ← consultations sans traitement (pour l'instant ou définitivement)
+├── fin de ttt faite\                ← traitements CLOS (courrier de fin dicté + ligne Excel faite)
+│   └── post cslt.xlsx               ← 1 ligne par traitement depuis 2013 (~3 500 lignes)
+├── fiches patients\                 ← fiches de suivi (issues de la Fiche patient)
+├── transmissions\                   ← transmissions de vacances (2 anciennes + futurs exports)
+├── images\                          ← vide, inutile avec le choix « image dans la fiche » (§ 6)
+├── outils\                          ← PROPOSÉ : outils annexes et anciennes versions (voir ci-dessous)
+└── _rt\                             ← fichiers techniques de l'application
     ├── index.json                   ← index des fiches déjà lues (vitesse)
-    ├── recap.json                   ← propre au Récap : médecin référent, alertes, notes manuelles
+    ├── recap.json                   ← propre au Récap : médecin référent, alertes, notes, « à revoir »
     ├── templates.json               ← bibliothèque de templates UNIQUE (plus une copie par fiche)
     ├── referentiels.json            ← contraintes OAR datées/versionnées (QUANTEC, HyTEC, PENTEC…)
     ├── reglages.json                ← médecins, correspondants, préférences
     └── sauvegardes\                 ← copies automatiques horodatées
 ```
 
+**Outils à la racine.** Aujourd'hui, la racine mélange fiches patients et outils : trois versions du Formulaire (v68, v70, v71), `CIM10_cotation.html`, `CTCAE_v6_cotation.html`, `COG_LTFU_RadiationLateEffects.html`…
+- L'application distingue sans problème une fiche d'un outil : une fiche a un nom de patient renseigné, un outil vierge n'en a pas.
+- Mais **ouvrir par erreur une ancienne version du Formulaire (v68) pour créer une fiche** est un vrai risque, puisque ses bugs sont connus. Proposition : ne garder à la racine que la dernière version, et ranger les anciennes dans `outils\anciennes versions\`.
+- Les liens internes vers `CTCAE_v6_cotation.html` et `CIM10_cotation.html` supposent qu'ils restent à la racine. On ne les déplace donc qu'au moment de passer à `RT.html`, en mettant les liens à jour en même temps.
+- `COG_LTFU_RadiationLateEffects.html` (recommandations de suivi à long terme du COG) est maintenant dans le dépôt. Son intégration à la vue patient, pour les consultations de surveillance, est un projet plus lointain.
+
 ### Rôle de chaque dossier dans l'application
 
 | Dossier | Contenu | Ce qu'en fait l'application |
 |---|---|---|
 | **Racine** | Traitements en cours | **Récap**, relu à chaque ouverture, avec les colonnes et étapes actuelles (suivi, scanner, dosimétrie, en cours, terminé) |
-| **gérés sans traitement** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date « à revoir le » facultative et un bouton « Réactiver » |
-| **patients traités** | Fiches closes et fichier Excel | **Archives** consultables et recherchables, jamais affichées dans le Récap |
-| **patients** | Fiches de suivi | **Vue patient** : le suivi et tous les traitements retrouvés dans les autres dossiers |
+| **géré sans ttt** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date **« à revoir le »** (voir § 3 bis) et un bouton « Réactiver » |
+| **fin de ttt faite** | 25 à 35 fiches closes en général, et `post cslt.xlsx` | **Archives** consultables et recherchables, jamais affichées dans le Récap |
+| **fiches patients** | Fiches de suivi | **Vue patient** : le suivi et tous les traitements retrouvés dans les autres dossiers |
+| **transmissions** | Anciennes transmissions de vacances | Destination de l'export **« Transmissions »** |
 
 ## 3. Cycle de vie d'un dossier
 
@@ -61,16 +71,25 @@ Consultation ──► RACINE (Récap : suivi → scanner → dosimétrie → en
                                                ☐ ligne Excel faite (bouton « copier la ligne »)
                                                               │
                                                               ▼ « Classer »
-                                                     PATIENTS TRAITÉS
+                                                     FIN DE TTT FAITE
                                                               │
-                                     surveillance ──► PATIENTS (fiche de suivi)
+                              surveillance ──► FICHES PATIENTS (fiche de suivi)
 ```
 
 - **La checklist de clôture** apparaît sur les cartes « terminé ». Elle reprend la règle actuelle : on ne classe qu'après le courrier et la ligne Excel. Une carte terminée depuis plus de X jours sans être classée est signalée.
 - **Le bouton « Classer »** déplace la fiche. Edge 119 ne permet pas un vrai déplacement de fichier, donc l'application recopie la fiche dans le sous-dossier, vérifie que la copie est identique, puis supprime l'original. Au moindre doute, elle laisse l'original en place.
 - **Les déplacements faits à la main** dans l'explorateur Windows restent possibles : ils sont simplement constatés à l'ouverture suivante.
 
-## 4. Le fichier Excel de suivi (depuis 2013)
+## 3 bis. « À revoir le » et rappels
+
+Un dossier « sans suite », ou toute carte du Récap, peut recevoir une date **« à revoir le »** avec un motif court.
+
+- **Rappel dans l'application (toujours actif)** : à l'ouverture, un bandeau **« À revoir cette semaine »** liste les dossiers concernés, et ceux en retard apparaissent en rouge. Ce rappel ne crée aucune donnée hors de M:.
+- **Rappel Outlook (en option, bouton « Ajouter à Outlook »)** : l'application crée un fichier de rendez-vous `.ics`, qu'un double-clic ajoute au calendrier Outlook. Le Formulaire et la Fiche patient savent déjà le faire.
+- **Point de vigilance** : un rendez-vous Outlook est stocké sur le serveur de messagerie, et souvent synchronisé sur un téléphone. On y met donc le **minimum** : n° de dossier et initiales, par exemple « À revoir — D1234 J.D. », sans diagnostic ni nom complet. Le détail reste dans l'application.
+- Le fichier `.ics` doit passer par Téléchargements pour être ouvert par Outlook. L'application pourra le supprimer ensuite, ou rappeler de le faire.
+
+## 4. Le fichier Excel de suivi : `fin de ttt faite\post cslt.xlsx` (depuis 2013)
 
 C'est la donnée la plus précieuse.
 
@@ -80,10 +99,54 @@ C'est la donnée la plus précieuse.
   2. **Historique complet depuis 2013** : en cherchant un patient, on voit aussi les traitements antérieurs aux fiches HTML. C'est utile pour une ré-irradiation (dose et date d'un traitement ancien).
 - **Sauvegarde** : vérifier auprès du service informatique que M: est bien sauvegardé et combien de jours d'historique sont gardés. En complément, faire une copie datée de l'Excel une fois par mois.
 
+### Correspondance entre les colonnes de l'Excel et la ligne produite par le Formulaire
+
+Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne » du Formulaire v71. **Tous les écarts sont corrigés dans le Formulaire v72** (voir la fin de cette section).
+
+| Col. | Excel | Signification | Formulaire v71 aujourd'hui | État |
+|---|---|---|---|---|
+| A | date | date de la consultation | Date de consultation | ✅ |
+| B | nouveau | nouveau patient : 1 = oui | 1 / 0 | ✅ |
+| C | nom | nom, prénom | Nom · Prénom | ✅ |
+| D | num | numéro de dossier | N° dossier | ✅ |
+| E | pathos prim | pathologie : localisation du primitif | Pathologie | ✅ |
+| F | loc M | pathologie : localisation des métastases | Localisations métastatiques | ✅ |
+| G | corres | correspondant qui adresse le patient | Correspondant — institution | ✅ |
+| H | ttt type | type de traitement prévu, technique | Technique | ✅ |
+| I | Ttt fait | traitement fait : 1 = oui | 1 / 0 | ✅ |
+| J | Pedia | pédiatrie : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| K | proton | protonthérapie : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| L | rerth | ré-irradiation : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| M | IRM | date de l'IRM de fusion | Date IRM | ✅ |
+| N | SD | date du **scanner de centrage** | **Date de l'imagerie de référence** (champ « Date scanner » de la section imagerie, qui peut être une TEP ou une IRM) | ❌ il faut « Scanner dosimétrique (SD) » |
+| O | TTT deb | date de début du traitement | Début | ✅ |
+| P | TTT fin | date de fin du traitement | Fin | ✅ |
+| Q | Dose | dose totale | Dose totale | ✅ |
+| R | Nbre | nombre de fractions | Nombre de séances | ✅ |
+| S | suivi prévu | 1 = oui | vide | ⚠️ déductible : 1 si un suivi est planifié (section 6) |
+| T | date suite | date du dernier suivi | **date du 1er suivi planifié** (S1) | ⚠️ sens différent : suivi prévu ≠ suivi fait |
+| U | DC au suivi | décès à la date des dernières nouvelles : 1 = oui | vide | ✅ rempli plus tard |
+| V | constat au suivi | constatation clinique au dernier suivi | **Notes libres du Formulaire** | ⚠️ sens différent |
+
+**Autres points :**
+- **Collage dans Excel** : la ligne copiée est séparée par des « ; ». Collée directement, elle tient dans **une seule cellule**, sauf à passer par « Convertir ». Une ligne **séparée par des tabulations** se répartit seule sur les 22 colonnes. On garde les « ; » pour le fichier .csv téléchargé.
+- **Colonnes S à V = le suivi.** Elles sont mises à jour après chaque consultation de surveillance. La vue patient (étape 4) pourra fournir ces 4 valeurs à jour, prêtes à coller dans la ligne existante, à partir de la dernière consultation enregistrée.
+- **Corrigé dans le Formulaire v72** :
+  - J-K-L en 1 / 0 ;
+  - scanner de centrage (SD) en N ;
+  - S calculé (1 si un suivi est planifié) ;
+  - T, U et V laissés vides à la clôture ;
+  - dose avec virgule décimale ;
+  - copie séparée par des tabulations ;
+  - aperçu colonne par colonne (lettre, intitulé Excel, valeur) avant de coller.
+- **À vérifier dans l'Excel** : les lignes collées avant la v72 peuvent contenir « Oui » / « Non » en J-K-L et une date erronée en N (date de l'imagerie de référence au lieu du scanner de centrage).
+
 ## 5. Vitesse de chargement : l'index
 
 - **Le Récap ne lit que la racine**, soit 1,8 s aujourd'hui pour 34 fiches.
-- **Les sous-dossiers vont grossir**, en particulier `patients traités`. L'application tient donc un **index** dans `_rt\index.json`. La première lecture est longue une seule fois ; ensuite, seules les fiches nouvelles ou modifiées sont relues (repérées par leur date et leur taille).
+- **`fin de ttt faite` n'est pas vidé** : il contient 25 à 35 fiches aujourd'hui, mais il va grossir. Sur la base de l'Excel (environ 3 500 traitements depuis 2013, soit environ 270 par an), il faut compter **environ 270 fiches de plus par an**. Au poids actuel, cela fait 200 Mo et une quinzaine de secondes de lecture par an d'archives. Avec les images compressées, ce serait beaucoup moins.
+- L'**index** (`_rt\index.json`) reste donc nécessaire. La première lecture est longue une seule fois ; ensuite, seules les fiches nouvelles ou modifiées sont relues (repérées par leur date et leur taille).
+- **Faut-il un jour vider ce dossier ?** Ce n'est pas nécessaire avec l'index. Si besoin, un rangement par année (`fin de ttt faite\2026\`) garderait le dossier lisible dans l'explorateur, et l'application lirait les sous-dossiers.
 - Les recherches dans les archives, la vue patient et les statistiques utilisent cet index et restent instantanées.
 
 ## 6. Les images
@@ -103,12 +166,15 @@ C'est la donnée la plus précieuse.
 **Décision proposée : compresser, et garder l'image dans la fiche.**
 - « Un traitement = un fichier » : rien ne se perd lors d'un classement, et aucune image ne reste orpheline.
 - Un sous-dossier d'images ne se justifie que s'il faut ouvrir les images en dehors des outils (explorateur, Word).
-- Compression automatique à l'insertion (1600 px, qualité 0,8), avec un indicateur du poids sous chaque image.
-- Case « qualité originale » par image, pour les captures qui doivent rester nettes au pixel près (petits textes, valeurs lues sur l'image).
-- Point clinique : l'image est un aide-mémoire. L'image de référence reste dans le logiciel de planification ou le PACS.
+- **Toutes les images sont compressées** à l'insertion (1600 px, qualité 0,8), avec un indicateur du poids sous chaque image. **Décision validée :** pas de case « qualité originale », car les images de référence existent en double dans les logiciels dédiés (planification, PACS).
+- Le dossier `images\` (vide) n'est pas nécessaire et peut être supprimé.
 
 **Faisable dès maintenant dans le Formulaire actuel**, avant l'application : suppression du doublon et compression à l'insertion.
-**Fiches existantes** : recompression possible plus tard avec un petit outil, après une copie de sauvegarde, et seulement si le gain de place importe.
+**Fiches existantes : pas de recompression en masse.** Le rapport bénéfice/risque est défavorable :
+- **Bénéfice faible** : une soixantaine de fiches au total (racine et `fin de ttt faite`), soit quelques dizaines de Mo sur M:. La vitesse est déjà assurée par l'index.
+- **Risque réel** : un outil qui réécrit des dossiers patients déjà clos, pour un gain de place seulement.
+- **À la place**, les anciennes fiches sont allégées naturellement. Quand `RT.html` convertit une fiche au nouveau format (étape 2), ses images sont compressées au passage. Cela ne concerne que les fiches qu'on retravaille, pas les archives closes.
+- **Limite** : une ancienne fiche ouverte directement exécute son propre code (v68, v70…). Elle ne profite donc pas des corrections tant qu'elle n'est pas reprise par `RT.html`.
 
 Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fiche)** qui pèsera le plus. C'est l'argument principal pour séparer les données du code (étape 2 ci-dessous).
 
@@ -121,9 +187,9 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 | **Patient connu, nouveau traitement** | Nouvelle fiche, puis import manuel dans la Fiche patient | Recherche du patient. **Les traitements antérieurs** (fiches et lignes Excel depuis 2013) **et leurs OAR** (pour la ré-irradiation) sont visibles d'emblée. L'identité est reprise, pas ressaisie |
 | **Pendant le traitement** | Rouvrir `Fiche_…_40.html`, puis resauvegarder en `Fiche_…_60.html` | Ouvrir la fiche depuis le Récap. **Un seul fichier par traitement**, avec l'historique des toxicités à l'intérieur |
 | **Courriers, Mosaic, CR** | Copier-coller vers les logiciels professionnels | **Inchangé** |
-| **Consultation sans traitement** | Déplacer la fiche vers « gérés sans traitement » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
-| **Fin de traitement** | Courrier, ligne Excel, déplacement vers « patients traités » | Checklist de clôture sur la carte, puis **« Classer »** |
-| **Consultation de surveillance** | Fiche patient : import, saisie, sauvegarde, déplacement | Vue patient, puis **« + Consultation »**. La fiche de suivi est créée ou complétée dans `patients\` |
+| **Consultation sans traitement** | Déplacer la fiche vers « géré sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
+| **Fin de traitement** | Courrier, ligne Excel, déplacement vers « fin de ttt faite » | Checklist de clôture sur la carte, puis **« Classer »** |
+| **Consultation de surveillance** | Fiche patient : import, saisie, sauvegarde, déplacement | Vue patient, puis **« + Consultation »**. La fiche de suivi est créée ou complétée dans `fiches patients\` |
 | **Avant des vacances** | Outil Transmissions séparé, puis import | Récap filtré, puis **« Exporter les transmissions »** : page en lecture seule, avec le **minimum de données** nécessaires |
 | **Statistiques** | Outil séparé, sélection des fichiers | Bouton **« Statistiques »**, à partir de l'index |
 
@@ -146,11 +212,11 @@ Edge, le fonctionnement hors ligne sans serveur ni installation, l'organisation 
 
 Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
-0. **Images, dans le Formulaire actuel** : supprimer le doublon et compresser à l'insertion. Indépendant du reste, faisable tout de suite.
+0. **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
 1. **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
 2. **Enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles.
-3. **Cycle de vie** : onglet « Sans suite », checklist de clôture, bouton « Classer », archives recherchables.
-4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de l'Excel (option).
+3. **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
+4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de `post cslt.xlsx` (option), lien vers les recommandations COG de suivi à long terme.
 5. **Transmissions et Statistiques** deviennent des boutons de l'application.
 6. **Templates et référentiels partagés**, avec des **tests automatiques des calculs** (EQD2, PENTEC, conformité) sur des cas de référence.
 
@@ -162,11 +228,24 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 - **Un seul utilisateur.** M: est réservé, donc pas de gestion d'accès simultanés ; un simple verrou empêche d'ouvrir la même fiche dans deux onglets.
 - **Si le service informatique bloque cette fonction plus tard**, l'application garde un mode de secours : enregistrer ou ouvrir un fichier comme aujourd'hui.
 
-## 12. Questions en suspens
+## 12. Décisions prises
 
-1. Combien de fiches HTML y a-t-il environ dans `patients traités` ?
-2. Fichier Excel : nom exact et format (.xlsx, .xls, .xlsm) ? La ligne collée vient-elle de l'export CSV du Formulaire ? Y a-t-il des colonnes remplies plus tard (suivi) ?
-3. Bouton « Classer », ou déplacement à la main dans l'explorateur ?
-4. Date « à revoir le » pour les consultations sans suite : utile ?
-5. Images : y a-t-il des captures qui doivent rester en qualité originale, et lesquelles ?
-6. Faut-il recompresser les fiches existantes ?
+| Sujet | Décision |
+|---|---|
+| Organisation des dossiers | Conservée telle quelle |
+| Colonnes et étapes du Récap | Inchangées |
+| Données actuelles du Récap | Non reprises (le Récap est très dynamique) |
+| Fichier Excel | `fin de ttt faite\post cslt.xlsx`, jamais modifié par l'application |
+| Clôture | Bouton « Classer », avec checklist |
+| « À revoir le » | Oui, avec bandeau de rappel dans l'application et export Outlook en option (données minimales) |
+| Images | Toutes compressées, conservées dans la fiche ; dossier `images\` inutile |
+| Fiches existantes | Pas de recompression en masse ; allègement au fil des conversions |
+| `fin de ttt faite` | Non vidé ; l'index est donc nécessaire |
+| Colonnes Excel | Connues (22 colonnes, A à V) : voir § 4 |
+| Outil COG | Ajouté au dépôt ; intégration à la vue patient plus tard |
+| Colonnes T-U-V à la clôture | Laissées vides (elles concernent le suivi) |
+| Anciennes versions du Formulaire sur M: | Supprimées de M: (une copie existe ailleurs) |
+
+## 13. Questions en suspens
+
+Aucune pour l'instant.
