@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v71)</title>
-<meta name="formulaire-rt-version" content="71">
+<title>Fiche Patient — Radiothérapie (v72)</title>
+<meta name="formulaire-rt-version" content="72">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -248,15 +248,10 @@
 
   /* ── Export CSV preview ── */
   #csv-preview {
-    background: var(--navy);
-    color: #A8D8F0;
-    border-radius: 8px;
-    padding: 14px 16px;
-    font-family: 'DM Mono', monospace;
-    font-size: 11.5px;
+    font-size: 12.5px;
     overflow-x: auto;
-    white-space: nowrap;
     margin-top: 12px;
+    max-width: 720px;
   }
 
   /* ── Separateur ── */
@@ -1398,8 +1393,8 @@
     <div class="section-head">Export — ligne tableau de suivi</div>
     <div class="section-body">
       <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
-        Copie la ligne ci-dessous et colle-la dans ton tableau Excel (onglet "Tableau de suivi").
-        Colonnes dans l'ordre exact de ton fichier archive.
+        Copie la ligne ci-dessous et colle-la dans <b>post cslt.xlsx</b>.
+        Colonnes A → V dans l'ordre exact du fichier ; vérifier les valeurs dans l'aperçu avant de coller.
       </p>
       <div class="btn-row">
         <button class="btn btn-amber" onclick="copierCSV()">Copier la ligne</button>
@@ -1411,8 +1406,9 @@
   <div class="section">
     <div class="section-head">Instructions collage Excel</div>
     <div class="section-body" style="font-size:13px;color:var(--muted);line-height:1.9">
-      <strong style="color:var(--text)">Option A — Coller texte délimité :</strong><br>
-      Cliquer sur la première cellule vide de la colonne B → Ctrl+V → si Excel propose "Convertir", accepter.<br><br>
+      <strong style="color:var(--text)">Option A — Coller directement (recommandé) :</strong><br>
+      Cliquer sur la première cellule vide de la colonne « date » → Ctrl+V. Les 22 colonnes se remplissent seules (séparateur tabulation).<br>
+      Les colonnes « date suite », « DC au suivi » et « constat au suivi » restent vides : elles se complètent au fil du suivi.<br><br>
       <strong style="color:var(--text)">Option B — Depuis le .csv :</strong><br>
       Données → À partir d'un fichier texte/CSV → sélectionner le fichier → délimiteur = point-virgule.
     </div>
@@ -7089,34 +7085,52 @@ function copierCRbis() {
   navigator.clipboard.writeText(txt).then(function() { toast('CR bis copié !'); });
 }
 
-// ── Export CSV ────────────────────────────────────────────────────────────────
-function buildCSVRow() {
-  const cols = [
-    fmtDate(g('date-consult')),
-    gChk('flag-nouveau') ? '1' : '0',
-    g('nom'),
-    g('dossier'),
-    gResolve('pathologie'),
-    (typeof getMetaLocations === 'function' && metaIsOui()) ? getMetaLocations().join(' / ') : '',
-    g('corresp-nom') + (gResolve('corresp-inst') ? ' — ' + gResolve('corresp-inst') : ''),
-    g('technique'),
-    g('traite'),
-    gChk('flag-pedia')  ? 'Oui' : 'Non',
-    gChk('flag-proton') ? 'Oui' : 'Non',
-    gChk('flag-rerth')  ? 'Oui' : 'Non',
-    fmtDate(g('date-irm')),
-    fmtDate(g('date-scan')),
-    fmtDate(g('date-debut')),
-    fmtDate(g('date-fin')),
-    g('dose-tot'),
-    g('nb-seances'),
-    '',
-    fmtDate(g('s6m')),
-    '',
-    g('notes'),
+// ── Export ligne Excel (post cslt.xlsx) ───────────────────────────────────────
+// Colonnes A→V dans l'ordre exact de post cslt.xlsx. Indicateurs en 1/0.
+// T (date suite), U (DC au suivi), V (constat au suivi) concernent le suivi :
+// laissées vides à la clôture, elles sont complétées plus tard dans l'Excel.
+var EXCEL_COLONNES = ['date','nouveau','nom','num','pathos prim','loc M','corres','ttt type','Ttt fait',
+  'Pedia','proton','rerth','IRM','SD','TTT deb','TTT fin','Dose','Nbre','suivi prévu','date suite','DC au suivi','constat au suivi'];
+
+function excelNombre(v) { return String(v == null ? '' : v).trim().replace('.', ','); }
+
+function buildExcelCols() {
+  var suiviPrevu = ['s6m', 's12m', 'slibre'].some(function(id) { return !!g(id); });
+  return [
+    fmtDate(g('date-consult')),                                   // A date
+    gChk('flag-nouveau') ? '1' : '0',                             // B nouveau
+    g('nom'),                                                     // C nom
+    g('dossier'),                                                 // D num
+    gResolve('pathologie'),                                       // E pathos prim
+    (typeof getMetaLocations === 'function' && metaIsOui()) ? getMetaLocations().join(' / ') : '', // F loc M
+    g('corresp-nom') + (gResolve('corresp-inst') ? ' — ' + gResolve('corresp-inst') : ''),       // G corres
+    g('technique'),                                               // H ttt type
+    g('traite'),                                                  // I Ttt fait (1/0)
+    gChk('flag-pedia')  ? '1' : '0',                              // J Pedia
+    gChk('flag-proton') ? '1' : '0',                              // K proton
+    gChk('flag-rerth')  ? '1' : '0',                              // L rerth
+    fmtDate(g('date-irm')),                                       // M IRM (fusion)
+    fmtDate(g('date-sd')),                                        // N SD = scanner de centrage (dosimétrique)
+    fmtDate(g('date-debut')),                                     // O TTT deb
+    fmtDate(g('date-fin')),                                       // P TTT fin
+    excelNombre(g('dose-tot')),                                   // Q Dose (virgule décimale)
+    excelNombre(g('nb-seances')),                                 // R Nbre
+    suiviPrevu ? '1' : '0',                                       // S suivi prévu
+    '',                                                           // T date suite (suivi)
+    '',                                                           // U DC au suivi (suivi)
+    ''                                                            // V constat au suivi (suivi)
   ];
-  // Échappement CSV : un « ; », un guillemet ou un retour à la ligne (notes) ne doit pas décaler les colonnes
-  return cols.map(csvCell).join(';');
+}
+
+// Ligne pour le presse-papiers : séparée par des tabulations → Excel répartit seul
+// les 22 colonnes au collage. Tabulations / retours à la ligne internes neutralisés.
+function buildCSVRow() {
+  return buildExcelCols().map(function(v) { return String(v).replace(/[\t\r\n]+/g, ' ').trim(); }).join('\t');
+}
+
+// Ligne pour le fichier .csv : séparateur « ; » avec échappement
+function buildCSVFileRow() {
+  return buildExcelCols().map(csvCell).join(';');
 }
 
 function csvCell(v) {
@@ -7124,8 +7138,16 @@ function csvCell(v) {
   return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 }
 
+// Aperçu : une ligne par colonne (lettre, intitulé Excel, valeur) pour vérifier avant collage
 function renderCSV() {
-  document.getElementById('csv-preview').textContent = buildCSVRow();
+  var e = function(x) { return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var vals = buildExcelCols();
+  var html = '<table class="oar-table"><thead><tr><th style="width:40px">Col.</th><th style="width:150px;text-align:left">Excel</th><th style="text-align:left">Valeur</th></tr></thead><tbody>';
+  EXCEL_COLONNES.forEach(function(nom, i) {
+    html += '<tr><td style="text-align:center">' + String.fromCharCode(65 + i) + '</td><td style="text-align:left">' + e(nom)
+      + '</td><td style="text-align:left">' + (vals[i] === '' ? '<span style="color:var(--muted)">—</span>' : e(vals[i])) + '</td></tr>';
+  });
+  document.getElementById('csv-preview').innerHTML = html + '</tbody></table>';
 }
 
 function copierCSV() {
@@ -7134,8 +7156,8 @@ function copierCSV() {
 }
 
 function telechargerCSV() {
-  const headers = 'Date consultation;Nouveau;Nom Prénom;N° dossier;Pathologie;Localisation;Correspondant;Technique;Traité;Pédiatrique;Protonthérapie;Ré-irradiation;Date IRM;Date scanner;Début traitement;Fin traitement;Dose (Gy);Nb séances;Suivi;Date suivi;Décès;Autre';
-  const blob = new Blob(['\ufeff' + headers + '\n' + buildCSVRow()], {type:'text/csv;charset=utf-8'});
+  const headers = EXCEL_COLONNES.join(';');
+  const blob = new Blob(['\ufeff' + headers + '\n' + buildCSVFileRow()], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   const nom = g('nom').replace(/\s+/g,'_') || 'patient';

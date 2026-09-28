@@ -101,7 +101,7 @@ C'est la donnée la plus précieuse.
 
 ### Correspondance entre les colonnes de l'Excel et la ligne produite par le Formulaire
 
-Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne » du Formulaire v71.
+Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne » du Formulaire v71. **Tous les écarts sont corrigés dans le Formulaire v72** (voir la fin de cette section).
 
 | Col. | Excel | Signification | Formulaire v71 aujourd'hui | État |
 |---|---|---|---|---|
@@ -131,7 +131,15 @@ Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne
 **Autres points :**
 - **Collage dans Excel** : la ligne copiée est séparée par des « ; ». Collée directement, elle tient dans **une seule cellule**, sauf à passer par « Convertir ». Une ligne **séparée par des tabulations** se répartit seule sur les 22 colonnes. On garde les « ; » pour le fichier .csv téléchargé.
 - **Colonnes S à V = le suivi.** Elles sont mises à jour après chaque consultation de surveillance. La vue patient (étape 4) pourra fournir ces 4 valeurs à jour, prêtes à coller dans la ligne existante, à partir de la dernière consultation enregistrée.
-- **Correction possible dès maintenant dans le Formulaire** (comme l'étape 0 pour les images) : 1 / 0 pour J-K-L, scanner de centrage en N, S calculé, T et V laissés vides à la clôture, et copie avec tabulations.
+- **Corrigé dans le Formulaire v72** :
+  - J-K-L en 1 / 0 ;
+  - scanner de centrage (SD) en N ;
+  - S calculé (1 si un suivi est planifié) ;
+  - T, U et V laissés vides à la clôture ;
+  - dose avec virgule décimale ;
+  - copie séparée par des tabulations ;
+  - aperçu colonne par colonne (lettre, intitulé Excel, valeur) avant de coller.
+- **À vérifier dans l'Excel** : les lignes collées avant la v72 peuvent contenir « Oui » / « Non » en J-K-L et une date erronée en N (date de l'imagerie de référence au lieu du scanner de centrage).
 
 ## 5. Vitesse de chargement : l'index
 
@@ -235,9 +243,9 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | `fin de ttt faite` | Non vidé ; l'index est donc nécessaire |
 | Colonnes Excel | Connues (22 colonnes, A à V) : voir § 4 |
 | Outil COG | Ajouté au dépôt ; intégration à la vue patient plus tard |
+| Colonnes T-U-V à la clôture | Laissées vides (elles concernent le suivi) |
+| Anciennes versions du Formulaire sur M: | Supprimées de M: (une copie existe ailleurs) |
 
 ## 13. Questions en suspens
 
-1. Peut-on ranger les anciennes versions du Formulaire (v68, v70) dans un sous-dossier, dès maintenant ?
-2. Colonnes T (« date suite ») et V (« constat au suivi ») : à la clôture du traitement, faut-il les laisser vides, ou y mettre la date du 1er suivi prévu et les notes, comme aujourd'hui ?
-3. Faut-il corriger dès maintenant la ligne Excel du Formulaire (J-K-L en 1 / 0, colonne N, copie avec tabulations) ?
+Aucune pour l'instant.
