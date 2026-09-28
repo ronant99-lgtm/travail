@@ -48,7 +48,7 @@ M:\patients\
 - L'application distingue sans problème une fiche d'un outil : une fiche a un nom de patient renseigné, un outil vierge n'en a pas.
 - Mais **ouvrir par erreur une ancienne version du Formulaire (v68) pour créer une fiche** est un vrai risque, puisque ses bugs sont connus. Proposition : ne garder à la racine que la dernière version, et ranger les anciennes dans `outils\anciennes versions\`.
 - Les liens internes vers `CTCAE_v6_cotation.html` et `CIM10_cotation.html` supposent qu'ils restent à la racine. On ne les déplace donc qu'au moment de passer à `RT.html`, en mettant les liens à jour en même temps.
-- `COG_LTFU_RadiationLateEffects.html` (recommandations de suivi à long terme du COG) n'est pas dans le dépôt GitHub. Il aurait naturellement sa place dans la vue patient, pour les consultations de surveillance.
+- `COG_LTFU_RadiationLateEffects.html` (recommandations de suivi à long terme du COG) est maintenant dans le dépôt. Son intégration à la vue patient, pour les consultations de surveillance, est un projet plus lointain.
 
 ### Rôle de chaque dossier dans l'application
 
@@ -99,10 +99,46 @@ C'est la donnée la plus précieuse.
   2. **Historique complet depuis 2013** : en cherchant un patient, on voit aussi les traitements antérieurs aux fiches HTML. C'est utile pour une ré-irradiation (dose et date d'un traitement ancien).
 - **Sauvegarde** : vérifier auprès du service informatique que M: est bien sauvegardé et combien de jours d'historique sont gardés. En complément, faire une copie datée de l'Excel une fois par mois.
 
+### Correspondance entre les colonnes de l'Excel et la ligne produite par le Formulaire
+
+Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne » du Formulaire v71.
+
+| Col. | Excel | Signification | Formulaire v71 aujourd'hui | État |
+|---|---|---|---|---|
+| A | date | date de la consultation | Date de consultation | ✅ |
+| B | nouveau | nouveau patient : 1 = oui | 1 / 0 | ✅ |
+| C | nom | nom, prénom | Nom · Prénom | ✅ |
+| D | num | numéro de dossier | N° dossier | ✅ |
+| E | pathos prim | pathologie : localisation du primitif | Pathologie | ✅ |
+| F | loc M | pathologie : localisation des métastases | Localisations métastatiques | ✅ |
+| G | corres | correspondant qui adresse le patient | Correspondant — institution | ✅ |
+| H | ttt type | type de traitement prévu, technique | Technique | ✅ |
+| I | Ttt fait | traitement fait : 1 = oui | 1 / 0 | ✅ |
+| J | Pedia | pédiatrie : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| K | proton | protonthérapie : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| L | rerth | ré-irradiation : 1 = oui | **« Oui » / « Non »** | ❌ il faut 1 / 0 |
+| M | IRM | date de l'IRM de fusion | Date IRM | ✅ |
+| N | SD | date du **scanner de centrage** | **Date de l'imagerie de référence** (champ « Date scanner » de la section imagerie, qui peut être une TEP ou une IRM) | ❌ il faut « Scanner dosimétrique (SD) » |
+| O | TTT deb | date de début du traitement | Début | ✅ |
+| P | TTT fin | date de fin du traitement | Fin | ✅ |
+| Q | Dose | dose totale | Dose totale | ✅ |
+| R | Nbre | nombre de fractions | Nombre de séances | ✅ |
+| S | suivi prévu | 1 = oui | vide | ⚠️ déductible : 1 si un suivi est planifié (section 6) |
+| T | date suite | date du dernier suivi | **date du 1er suivi planifié** (S1) | ⚠️ sens différent : suivi prévu ≠ suivi fait |
+| U | DC au suivi | décès à la date des dernières nouvelles : 1 = oui | vide | ✅ rempli plus tard |
+| V | constat au suivi | constatation clinique au dernier suivi | **Notes libres du Formulaire** | ⚠️ sens différent |
+
+**Autres points :**
+- **Collage dans Excel** : la ligne copiée est séparée par des « ; ». Collée directement, elle tient dans **une seule cellule**, sauf à passer par « Convertir ». Une ligne **séparée par des tabulations** se répartit seule sur les 22 colonnes. On garde les « ; » pour le fichier .csv téléchargé.
+- **Colonnes S à V = le suivi.** Elles sont mises à jour après chaque consultation de surveillance. La vue patient (étape 4) pourra fournir ces 4 valeurs à jour, prêtes à coller dans la ligne existante, à partir de la dernière consultation enregistrée.
+- **Correction possible dès maintenant dans le Formulaire** (comme l'étape 0 pour les images) : 1 / 0 pour J-K-L, scanner de centrage en N, S calculé, T et V laissés vides à la clôture, et copie avec tabulations.
+
 ## 5. Vitesse de chargement : l'index
 
 - **Le Récap ne lit que la racine**, soit 1,8 s aujourd'hui pour 34 fiches.
-- **Les volumes restent modestes** : 25 à 35 fiches dans `fin de ttt faite`, une dizaine dans `géré sans ttt`. L'**index** (`_rt\index.json`) reste utile, car il évite de relire à chaque ouverture des fiches qui n'ont pas changé : seules les fiches nouvelles ou modifiées sont relues (repérées par leur date et leur taille). Mais il n'est plus critique, et on peut le reporter si l'ouverture reste rapide sans lui.
+- **`fin de ttt faite` n'est pas vidé** : il contient 25 à 35 fiches aujourd'hui, mais il va grossir. Sur la base de l'Excel (environ 3 500 traitements depuis 2013, soit environ 270 par an), il faut compter **environ 270 fiches de plus par an**. Au poids actuel, cela fait 200 Mo et une quinzaine de secondes de lecture par an d'archives. Avec les images compressées, ce serait beaucoup moins.
+- L'**index** (`_rt\index.json`) reste donc nécessaire. La première lecture est longue une seule fois ; ensuite, seules les fiches nouvelles ou modifiées sont relues (repérées par leur date et leur taille).
+- **Faut-il un jour vider ce dossier ?** Ce n'est pas nécessaire avec l'index. Si besoin, un rangement par année (`fin de ttt faite\2026\`) garderait le dossier lisible dans l'explorateur, et l'application lirait les sous-dossiers.
 - Les recherches dans les archives, la vue patient et les statistiques utilisent cet index et restent instantanées.
 
 ## 6. Les images
@@ -196,10 +232,12 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | « À revoir le » | Oui, avec bandeau de rappel dans l'application et export Outlook en option (données minimales) |
 | Images | Toutes compressées, conservées dans la fiche ; dossier `images\` inutile |
 | Fiches existantes | Pas de recompression en masse ; allègement au fil des conversions |
+| `fin de ttt faite` | Non vidé ; l'index est donc nécessaire |
+| Colonnes Excel | Connues (22 colonnes, A à V) : voir § 4 |
+| Outil COG | Ajouté au dépôt ; intégration à la vue patient plus tard |
 
 ## 13. Questions en suspens
 
-1. `fin de ttt faite` contient « 25 à 35 fiches en général » : le dossier est-il vidé régulièrement (après la ligne Excel) ? Si oui, où vont les fiches, et faut-il que l'application sache les retrouver ?
-2. `post cslt.xlsx` : la ligne collée vient-elle de l'export CSV du Formulaire ? Y a-t-il des colonnes remplies plus tard (suivi) ? Une copie des en-têtes de colonnes, **sans aucune ligne patient**, suffira au moment de coder.
-3. Peut-on ranger les anciennes versions du Formulaire (v68, v70) dans un sous-dossier, dès maintenant ?
-4. Faut-il ajouter `COG_LTFU_RadiationLateEffects.html` au dépôt GitHub, pour l'intégrer à la vue patient ?
+1. Peut-on ranger les anciennes versions du Formulaire (v68, v70) dans un sous-dossier, dès maintenant ?
+2. Colonnes T (« date suite ») et V (« constat au suivi ») : à la clôture du traitement, faut-il les laisser vides, ou y mettre la date du 1er suivi prévu et les notes, comme aujourd'hui ?
+3. Faut-il corriger dès maintenant la ligne Excel du Formulaire (J-K-L en 1 / 0, colonne N, copie avec tabulations) ?
