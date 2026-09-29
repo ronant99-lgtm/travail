@@ -28,7 +28,7 @@ Il n'y a plus de téléchargement, plus d'import manuel et plus de données stoc
 M:\patients\
 ├── RT.html                          ← l'application (un seul fichier, ouvert dans Edge)
 ├── Fiche_….html                     ← traitements EN COURS (consultation → fin de traitement)
-├── géré sans ttt\                   ← consultations sans traitement (pour l'instant ou définitivement)
+├── sans ttt\                   ← consultations sans traitement (pour l'instant ou définitivement)
 ├── fin de ttt faite\                ← traitements CLOS (courrier de fin dicté + ligne Excel faite)
 │   └── post cslt.xlsx               ← 1 ligne par traitement depuis 2013 (~3 500 lignes)
 ├── fiches patients\                 ← fiches de suivi (issues de la Fiche patient)
@@ -55,7 +55,7 @@ M:\patients\
 | Dossier | Contenu | Ce qu'en fait l'application |
 |---|---|---|
 | **Racine** | Traitements en cours | **Récap**, relu à chaque ouverture, avec les colonnes et étapes actuelles (suivi, scanner, dosimétrie, en cours, terminé) |
-| **géré sans ttt** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date **« à revoir le »** (voir § 3 bis) et un bouton « Réactiver » |
+| **sans ttt** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date **« à revoir le »** (voir § 3 bis) et un bouton « Réactiver » |
 | **fin de ttt faite** | 25 à 35 fiches closes en général, et `post cslt.xlsx` | **Archives** consultables et recherchables, jamais affichées dans le Récap |
 | **fiches patients** | Fiches de suivi | **Vue patient** : le suivi et tous les traitements retrouvés dans les autres dossiers |
 | **transmissions** | Anciennes transmissions de vacances | Destination de l'export **« Transmissions »** |
@@ -187,7 +187,7 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 | **Patient connu, nouveau traitement** | Nouvelle fiche, puis import manuel dans la Fiche patient | Recherche du patient. **Les traitements antérieurs** (fiches et lignes Excel depuis 2013) **et leurs OAR** (pour la ré-irradiation) sont visibles d'emblée. L'identité est reprise, pas ressaisie |
 | **Pendant le traitement** | Rouvrir `Fiche_…_40.html`, puis resauvegarder en `Fiche_…_60.html` | Ouvrir la fiche depuis le Récap. **Un seul fichier par traitement**, avec l'historique des toxicités à l'intérieur |
 | **Courriers, Mosaic, CR** | Copier-coller vers les logiciels professionnels | **Inchangé** |
-| **Consultation sans traitement** | Déplacer la fiche vers « géré sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
+| **Consultation sans traitement** | Déplacer la fiche vers « sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
 | **Fin de traitement** | Courrier, ligne Excel, déplacement vers « fin de ttt faite » | Checklist de clôture sur la carte, puis **« Classer »** |
 | **Consultation de surveillance** | Fiche patient : import, saisie, sauvegarde, déplacement | Vue patient, puis **« + Consultation »**. La fiche de suivi est créée ou complétée dans `fiches patients\` |
 | **Avant des vacances** | Outil Transmissions séparé, puis import | Récap filtré, puis **« Exporter les transmissions »** : page en lecture seule, avec le **minimum de données** nécessaires |
@@ -212,10 +212,10 @@ Edge, le fonctionnement hors ligne sans serveur ni installation, l'organisation 
 
 Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
-0. **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
-1. ✅ **Livré : `RT.html` (v1), à tester sur M:.** **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
+0. ✅ **Livré : Formulaire v73.** **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
+1. ✅ **Validé sur M: le 29/09/2026 (35 fiches lues et mises à jour) : `RT.html` v1.** **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
 2. **Enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles.
-3. **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
+3. ✅ **Livré : `RT.html` v2, à tester sur M:.** **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
 4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de `post cslt.xlsx` (option), lien vers les recommandations COG de suivi à long terme.
 5. **Transmissions et Statistiques** deviennent des boutons de l'application.
 6. **Templates et référentiels partagés**, avec des **tests automatiques des calculs** (EQD2, PENTEC, conformité) sur des cas de référence.
