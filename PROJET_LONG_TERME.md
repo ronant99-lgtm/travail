@@ -28,7 +28,7 @@ Il n'y a plus de téléchargement, plus d'import manuel et plus de données stoc
 M:\patients\
 ├── RT.html                          ← l'application (un seul fichier, ouvert dans Edge)
 ├── Fiche_….html                     ← traitements EN COURS (consultation → fin de traitement)
-├── géré sans ttt\                   ← consultations sans traitement (pour l'instant ou définitivement)
+├── sans ttt\                   ← consultations sans traitement (pour l'instant ou définitivement)
 ├── fin de ttt faite\                ← traitements CLOS (courrier de fin dicté + ligne Excel faite)
 │   └── post cslt.xlsx               ← 1 ligne par traitement depuis 2013 (~3 500 lignes)
 ├── fiches patients\                 ← fiches de suivi (issues de la Fiche patient)
@@ -55,7 +55,7 @@ M:\patients\
 | Dossier | Contenu | Ce qu'en fait l'application |
 |---|---|---|
 | **Racine** | Traitements en cours | **Récap**, relu à chaque ouverture, avec les colonnes et étapes actuelles (suivi, scanner, dosimétrie, en cours, terminé) |
-| **géré sans ttt** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date **« à revoir le »** (voir § 3 bis) et un bouton « Réactiver » |
+| **sans ttt** | Environ 10 fiches de consultation sans suite | Onglet **« Sans suite »**, hors du Récap, avec une date **« à revoir le »** (voir § 3 bis) et un bouton « Réactiver » |
 | **fin de ttt faite** | 25 à 35 fiches closes en général, et `post cslt.xlsx` | **Archives** consultables et recherchables, jamais affichées dans le Récap |
 | **fiches patients** | Fiches de suivi | **Vue patient** : le suivi et tous les traitements retrouvés dans les autres dossiers |
 | **transmissions** | Anciennes transmissions de vacances | Destination de l'export **« Transmissions »** |
@@ -187,7 +187,7 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 | **Patient connu, nouveau traitement** | Nouvelle fiche, puis import manuel dans la Fiche patient | Recherche du patient. **Les traitements antérieurs** (fiches et lignes Excel depuis 2013) **et leurs OAR** (pour la ré-irradiation) sont visibles d'emblée. L'identité est reprise, pas ressaisie |
 | **Pendant le traitement** | Rouvrir `Fiche_…_40.html`, puis resauvegarder en `Fiche_…_60.html` | Ouvrir la fiche depuis le Récap. **Un seul fichier par traitement**, avec l'historique des toxicités à l'intérieur |
 | **Courriers, Mosaic, CR** | Copier-coller vers les logiciels professionnels | **Inchangé** |
-| **Consultation sans traitement** | Déplacer la fiche vers « géré sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
+| **Consultation sans traitement** | Déplacer la fiche vers « sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
 | **Fin de traitement** | Courrier, ligne Excel, déplacement vers « fin de ttt faite » | Checklist de clôture sur la carte, puis **« Classer »** |
 | **Consultation de surveillance** | Fiche patient : import, saisie, sauvegarde, déplacement | Vue patient, puis **« + Consultation »**. La fiche de suivi est créée ou complétée dans `fiches patients\` |
 | **Avant des vacances** | Outil Transmissions séparé, puis import | Récap filtré, puis **« Exporter les transmissions »** : page en lecture seule, avec le **minimum de données** nécessaires |

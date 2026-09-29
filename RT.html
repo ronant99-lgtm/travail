@@ -907,7 +907,7 @@ body {
     <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
     <button class="btn-danger" onclick="resetAll()">⟲ Repartir à zéro</button>
     <button class="btn-secondary" id="btn-frise" onclick="toggleFriseView()">📅 Frise</button>
-    <button class="btn-secondary" id="btn-sans-suite" onclick="toggleSansSuite()" title="Fiches du dossier « géré sans ttt »">🗂 Sans suite</button>
+    <button class="btn-secondary" id="btn-sans-suite" onclick="toggleSansSuite()" title="Fiches du dossier « sans ttt »">🗂 Sans suite</button>
     <div class="action-spacer"></div>
     <span class="rt-statut" id="rt-statut" onclick="afficherDetailsLecture()" title="Détails de la dernière lecture"></span>
     <input class="search-input" id="search-box" placeholder="Rechercher un patient…" oninput="applyFilters()">
@@ -2951,11 +2951,11 @@ document.addEventListener('visibilitychange', function() {
 // (copie vérifiée octet par octet, puis suppression de l'original).
 // ══════════════════════════════════════════════════════════════
 const DOSSIER_CLOS = 'fin de ttt faite';
-const DOSSIER_SANS_SUITE = 'géré sans ttt';
+const DOSSIER_SANS_SUITE = 'sans ttt';
 const JOURS_AVANT_RAPPEL_CLASSEMENT = 14;   // carte « terminé » non classée depuis plus de N jours → signalée
 const JOURS_BANDEAU_A_REVOIR = 7;           // bandeau : échéances des N prochains jours (et retards)
 
-let SANS_SUITE = [];   // fiches lues dans « géré sans ttt » : [{ fiche, nom }]
+let SANS_SUITE = [];   // fiches lues dans « sans ttt » : [{ fiche, nom }]
 
 function trouverPatient(id) { return patients.find(function(x) { return x.id === id; }); }
 
