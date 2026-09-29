@@ -212,10 +212,10 @@ Edge, le fonctionnement hors ligne sans serveur ni installation, l'organisation 
 
 Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
-0. **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
+0. ✅ **Livré : Formulaire v73.** **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
 1. ✅ **Validé sur M: le 29/09/2026 (35 fiches lues et mises à jour) : `RT.html` v1.** **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
 2. **Enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles.
-3. **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
+3. ✅ **Livré : `RT.html` v2, à tester sur M:.** **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
 4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de `post cslt.xlsx` (option), lien vers les recommandations COG de suivi à long terme.
 5. **Transmissions et Statistiques** deviennent des boutons de l'application.
 6. **Templates et référentiels partagés**, avec des **tests automatiques des calculs** (EQD2, PENTEC, conformité) sur des cas de référence.

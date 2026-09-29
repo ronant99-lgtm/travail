@@ -830,6 +830,29 @@ body {
 .rt-statut.encours::before { content:'● '; color:#9A6010; }
 .rt-statut.erreur { color:#B83232; font-weight:600; }
 .rt-statut.erreur::before { content:'● '; }
+.rt-a-revoir { display:none; background:#FEF8EE; border:1px solid #FAD98A; color:#6B4007; border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:13px; line-height:1.9; }
+.rt-ar { display:inline-block; background:#fff; border:1px solid #FAD98A; border-radius:6px; padding:0 7px; margin:0 4px 0 0; font-size:12.5px; }
+.rt-ar.retard { background:#FEF0F0; border-color:#F5BABA; color:#B83232; font-weight:600; }
+.rt-ar em { color:var(--muted); font-style:normal; font-size:11px; }
+.rt-cloture { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; background:#EEF7F2; border:1px solid #B8E0CB; border-radius:8px; padding:10px 12px; margin-top:10px; font-size:13px; }
+.rt-cloture strong { color:#1A6B42; margin-right:4px; }
+.rt-cloture label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.rt-cloture button { font-size:12.5px; padding:5px 10px; border-radius:6px; border:1px solid #1A6B42; background:#fff; color:#1A6B42; cursor:pointer; }
+.rt-cloture .btn-classer { background:#1A6B42; color:#fff; }
+.rt-cloture .btn-classer:disabled { opacity:.45; cursor:not-allowed; }
+.rt-pill-ar { font-size:11px; background:#FEF8EE; color:#9A6010; border:1px solid #FAD98A; border-radius:10px; padding:1px 7px; }
+.rt-pill-ar.retard { background:#FEF0F0; color:#B83232; border-color:#F5BABA; }
+.rt-pill-classer { font-size:11px; background:#EEF7F2; color:#1A6B42; border:1px solid #B8E0CB; border-radius:10px; padding:1px 7px; }
+.rt-sans-suite { margin-bottom:22px; }
+.rt-table { width:100%; border-collapse:collapse; font-size:13px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; }
+.rt-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--card-border); }
+.rt-table td { padding:8px 10px; border-bottom:1px solid var(--section-border); vertical-align:middle; }
+.rt-actions { white-space:nowrap; text-align:right; }
+.rt-actions button { font-size:12px; margin-left:4px; padding:4px 8px; border-radius:6px; border:1px solid var(--card-border); background:var(--card-bg); cursor:pointer; }
+.rt-vide, .rt-muted { color:var(--muted); font-size:13px; }
+.rt-lab { display:block; font-size:13px; margin:0 0 12px; }
+.rt-lab input { display:block; width:100%; margin-top:4px; padding:7px 9px; border:1px solid var(--input-border); border-radius:6px; font:inherit; }
+.rt-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .rt-bandeau { display:none; background:#FEF0F0; border:1px solid #F5BABA; color:#7A1E1E; border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:13.5px; line-height:1.5; }
 </style>
 </head>
@@ -864,6 +887,7 @@ body {
 
 <main class="main">
   <div class="rt-bandeau" id="rt-bandeau"></div>
+  <div class="rt-a-revoir" id="rt-a-revoir"></div>
 
   <!-- TOOLBAR ÉTAPES -->
   <div class="toolbar" id="toolbar-etape">
@@ -883,12 +907,14 @@ body {
     <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
     <button class="btn-danger" onclick="resetAll()">⟲ Repartir à zéro</button>
     <button class="btn-secondary" id="btn-frise" onclick="toggleFriseView()">📅 Frise</button>
+    <button class="btn-secondary" id="btn-sans-suite" onclick="toggleSansSuite()" title="Fiches du dossier « géré sans ttt »">🗂 Sans suite</button>
     <div class="action-spacer"></div>
     <span class="rt-statut" id="rt-statut" onclick="afficherDetailsLecture()" title="Détails de la dernière lecture"></span>
     <input class="search-input" id="search-box" placeholder="Rechercher un patient…" oninput="applyFilters()">
   </div>
 
   <!-- PATIENT LIST -->
+  <div class="rt-sans-suite" id="rt-sans-suite" style="display:none"></div>
   <div id="patient-list"></div>
 
   <!-- FRISE TEMPORELLE -->
@@ -1136,7 +1162,7 @@ const RT_INDEX = 'index.json';
 const RT_SAUVEGARDES = 'sauvegardes';
 const RT_NB_SAUVEGARDES = 30;
 
-let STORE = { version: 1, patients: [], config: {}, doctors: [], archives: {} };
+let STORE = { version: 1, patients: [], config: {}, doctors: [], archives: {}, sansSuite: {} };
 let DIR = null;               // handle du dossier M:\patients
 let storeMtime = 0;           // date de recap.json à notre dernière lecture/écriture
 let ecritureBloquee = false;  // conflit ou fichier illisible : on n'écrase plus rien
@@ -1613,6 +1639,8 @@ function renderCard(p) {
         ${p.traite === '0' ? '<span class="non-traite-badge">Non traité</span>' : ''}
         <span class="lieu-badge ${lieuClass}">${escHtml(p.lieu || 'Lyon')}</span>
         ${p.alerte ? '<span class="alert-pill">⚠</span>' : ''}
+        ${p._aRevoir ? `<span class="rt-pill-ar ${p._aRevoir < jourISO() ? 'retard' : ''}" title="${escHtml(p._aRevoirMotif || '')}">⏰ ${formatDate(p._aRevoir)}</span>` : ''}
+        ${p.etape === 'termine' && p._sourceFile && p._clotureCourrier && p._clotureExcel ? '<span class="rt-pill-classer">✓ prêt à classer</span>' : ''}
       </div>
       <span class="chevron">▶</span>
     </div>
@@ -1629,10 +1657,19 @@ function renderCard(p) {
         ${suiteHtml}
         ${medextHtml}
         ${imageHtml}
+        ${p.etape === 'termine' && p._sourceFile ? `<div class="rt-cloture">
+          <strong>Clôture</strong>
+          <label><input type="checkbox" ${p._clotureCourrier ? 'checked' : ''} onchange="setCloture('${p.id}','_clotureCourrier',this.checked,this)"> Courrier de fin dicté</label>
+          <label><input type="checkbox" ${p._clotureExcel ? 'checked' : ''} onchange="setCloture('${p.id}','_clotureExcel',this.checked,this)"> Ligne Excel faite</label>
+          <button onclick="copierLigneExcel('${p.id}',this)" title="Ligne pour post cslt.xlsx, recalculée depuis la fiche">📋 Copier la ligne Excel</button>
+          <button class="btn-classer" ${p._clotureCourrier && p._clotureExcel ? '' : 'disabled'} onclick="classerPatient('${p.id}')">📁 Classer → ${escHtml(DOSSIER_CLOS)}</button>
+        </div>` : ''}
       </div>
       <div class="card-actions">
         ${p._sourceFile ? `<button onclick="openFicheRT('${p.id}')" title="${escHtml(p._sourceFile)}">📄 Ouvrir la fiche</button>
         <button onclick="copyFichePath(this,'${p.id}')" title="Copier le chemin complet">🔗 Chemin</button>` : ''}
+        <button onclick="aRevoirCarte('${p.id}')">⏰ À revoir</button>
+        ${p._sourceFile && p.etape !== 'termine' ? `<button onclick="mettreSansSuite('${p.id}')" title="Déplacer la fiche dans « ${escHtml(DOSSIER_SANS_SUITE)} »">🗂 Sans suite</button>` : ''}
         <button onclick="editPatient('${p.id}')">✎ Modifier</button>
         <button onclick="duplicatePatient('${p.id}')">⧉ Dupliquer</button>
         <button class="btn-del" onclick="deletePatient('${p.id}')">✕ Supprimer</button>
@@ -2734,8 +2771,7 @@ async function lireRacine() {
     if (fiche) fiches.push(JSON.parse(JSON.stringify(fiche)));   // copie : l'index n'est jamais modifié par la fusion
     else outils++;
   }
-  Object.keys(INDEX.fichiers).forEach(function(n) { if (!vus[n]) delete INDEX.fichiers[n]; });
-  try { await ecrireFichier(await dossierRT(), RT_INDEX, JSON.stringify(INDEX)); } catch (e) { /* index facultatif */ }
+  Object.keys(INDEX.fichiers).forEach(function(n) { if (n.indexOf('/') < 0 && !vus[n]) delete INDEX.fichiers[n]; });
   return { fiches: fiches, erreurs: erreurs, lues: lues, cache: cache, outils: outils };
 }
 
@@ -2773,6 +2809,10 @@ function synchroniser(lecture) {
   DERNIERE_LECTURE = { date: new Date(), lecture: lecture, bilan: bilan, sortis: sortis, revenus: revenus };
 }
 
+async function ecrireIndex() {
+  try { await ecrireFichier(await dossierRT(), RT_INDEX, JSON.stringify(INDEX)); } catch (e) { /* index facultatif */ }
+}
+
 function resumeLecture() {
   if (!DERNIERE_LECTURE) return '';
   var L = DERNIERE_LECTURE.lecture;
@@ -2799,7 +2839,7 @@ function afficherDetailsLecture() {
 async function relireFiches() {
   if (!DIR) return;
   statut('Lecture des fiches…', 'encours');
-  try { synchroniser(await lireRacine()); statut('À jour · ' + resumeLecture(), 'ok'); }
+  try { synchroniser(await lireRacine()); await lireSansSuite(); await ecrireIndex(); statut('À jour · ' + resumeLecture(), 'ok'); }
   catch (e) { statut('Erreur de lecture', 'erreur'); bandeau('⛔ Lecture de M:\\patients impossible : ' + (e.message || e)); }
 }
 
@@ -2886,6 +2926,9 @@ async function ouvrir(h) {
     boot('Lecture des fiches de M:\\patients…');
     var lecture = await lireRacine();
     synchroniser(lecture);
+    await lireSansSuite();
+    await ecrireIndex();
+    majBandeauARevoir();
     document.getElementById('rt-boot').classList.add('cache');
     if (!f) await ecrireStore();     // première ouverture : crée _rt\recap.json
     else statut('À jour · ' + resumeLecture(), 'ok');
@@ -2901,6 +2944,329 @@ document.addEventListener('visibilitychange', function() {
       && DERNIERE_LECTURE && (Date.now() - DERNIERE_LECTURE.date) > 5000) relireFiches();
 });
 
+
+// ══════════════════════════════════════════════════════════════
+// RT — CYCLE DE VIE : clôture/classement, sans suite, « à revoir le »
+// Les fiches ne sont jamais modifiées : elles sont seulement DÉPLACÉES
+// (copie vérifiée octet par octet, puis suppression de l'original).
+// ══════════════════════════════════════════════════════════════
+const DOSSIER_CLOS = 'fin de ttt faite';
+const DOSSIER_SANS_SUITE = 'géré sans ttt';
+const JOURS_AVANT_RAPPEL_CLASSEMENT = 14;   // carte « terminé » non classée depuis plus de N jours → signalée
+const JOURS_BANDEAU_A_REVOIR = 7;           // bandeau : échéances des N prochains jours (et retards)
+
+let SANS_SUITE = [];   // fiches lues dans « géré sans ttt » : [{ fiche, nom }]
+
+function trouverPatient(id) { return patients.find(function(x) { return x.id === id; }); }
+
+// Toutes les fiches d'un patient présentes à la racine (y compris les anciennes versions)
+function fichiersRacineDuPatient(p) {
+  var k = clePatient(p), noms = [];
+  Object.keys(INDEX.fichiers).forEach(function(n) {
+    var e = INDEX.fichiers[n];
+    if (n.indexOf('/') < 0 && e.fiche && clePatient(e.fiche) === k) noms.push(n);
+  });
+  if (p._sourceFile && noms.indexOf(p._sourceFile) < 0) noms.push(p._sourceFile);
+  return noms;
+}
+
+function memesOctets(a, b) {
+  if (a.byteLength !== b.byteLength) return false;
+  var x = new Uint8Array(a), y = new Uint8Array(b);
+  for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
+
+// Déplace des fichiers entre deux dossiers. Original supprimé seulement si la copie est identique.
+async function deplacerFichiers(noms, srcDir, dstDir) {
+  // Garde-fou : source et destination doivent être deux dossiers distincts,
+  // sinon « copier puis supprimer l'original » supprimerait l'unique copie.
+  if (await srcDir.isSameEntry(dstDir)) throw new Error('dossier source et destination identiques — rien n\'a été déplacé');
+  var faits = [];
+  for (var i = 0; i < noms.length; i++) {
+    var nom = noms[i];
+    var fSrc = await lireFichier(srcDir, nom);
+    if (!fSrc) continue;                               // déjà déplacé à la main
+    var octets = await fSrc.arrayBuffer();
+    var cible = nom, deja = await lireFichier(dstDir, cible);
+    if (deja && !memesOctets(await deja.arrayBuffer(), octets)) {
+      // Un fichier différent porte déjà ce nom : on n'écrase jamais, on renomme la copie
+      var m = nom.match(/^(.*?)(\.[^.]*)?$/), n = 2;
+      do { cible = m[1] + ' (' + n + ')' + (m[2] || ''); n++; } while (await lireFichier(dstDir, cible));
+      deja = null;
+    }
+    if (!deja) await ecrireFichier(dstDir, cible, octets);
+    var verif = await lireFichier(dstDir, cible);
+    if (!verif || !memesOctets(await verif.arrayBuffer(), octets))
+      throw new Error('copie de « ' + nom + ' » non conforme — original conservé');
+    await srcDir.removeEntry(nom);
+    faits.push(cible === nom ? nom : nom + ' → ' + cible);
+  }
+  return faits;
+}
+
+async function sousDossierPatients(nom) {
+  var h;
+  try { h = await DIR.getDirectoryHandle(nom); }
+  catch (e) { throw new Error('dossier « ' + nom + ' » introuvable dans M:\\patients'); }
+  if (await h.isSameEntry(DIR)) throw new Error('le dossier « ' + nom + ' » n\'a pas pu être distingué de M:\\patients');
+  return h;
+}
+
+// ── Clôture : checklist + « Classer » ──
+function setCloture(id, champ, coche, el) {
+  var p = trouverPatient(id); if (!p) return;
+  p[champ] = !!coche;
+  savePatients(patients);
+  var carte = el && el.closest('.patient-card');
+  var btn = carte && carte.querySelector('.btn-classer');
+  if (btn) btn.disabled = !(p._clotureCourrier && p._clotureExcel);
+}
+
+async function classerPatient(id) {
+  var p = trouverPatient(id); if (!p) return;
+  if (!(p._clotureCourrier && p._clotureExcel)) { alert('Cochez d\'abord « Courrier de fin dicté » et « Ligne Excel faite ».'); return; }
+  var noms = fichiersRacineDuPatient(p);
+  if (!confirm('Classer ' + (p.nom || '?') + ' dans « ' + DOSSIER_CLOS + ' » ?\n\nFichier(s) déplacé(s) :\n• ' + noms.join('\n• ')
+    + '\n\nLe patient sortira du Récap (ses notes sont conservées).')) return;
+  try {
+    var faits = await deplacerFichiers(noms, DIR, await sousDossierPatients(DOSSIER_CLOS));
+    statut('Classé : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
+  } catch (e) { alert('⛔ Classement interrompu : ' + (e.message || e) + '\nRien n\'a été perdu : vérifiez le dossier.'); }
+  await relireFiches();
+}
+
+// ── Sans suite ──
+async function mettreSansSuite(id) {
+  var p = trouverPatient(id); if (!p) return;
+  var noms = fichiersRacineDuPatient(p);
+  dialogueARevoir({
+    titre: 'Sans suite — ' + (p.nom || '?'),
+    intro: 'La fiche sera déplacée dans « ' + DOSSIER_SANS_SUITE + ' ». Date « à revoir le » facultative.',
+    date: p._aRevoir || '', motif: p._aRevoirMotif || '', numero: p.numero, nom: p.nom,
+    libelleOk: 'Déplacer en « sans suite »',
+    ok: async function(date, motif) {
+      try {
+        await deplacerFichiers(noms, DIR, await sousDossierPatients(DOSSIER_SANS_SUITE));
+        STORE.sansSuite = STORE.sansSuite || {};
+        STORE.sansSuite[clePatient(p)] = { aRevoir: date, motif: motif };
+      } catch (e) { alert('⛔ Déplacement interrompu : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
+      await relireFiches();
+    }
+  });
+}
+
+async function reactiver(i) {
+  var s = SANS_SUITE[i]; if (!s) return;
+  if (!confirm('Réactiver ' + (s.fiche.nom || '?') + ' ? La fiche revient à la racine et réapparaît dans le Récap.')) return;
+  try {
+    await deplacerFichiers([s.nom], await sousDossierPatients(DOSSIER_SANS_SUITE), DIR);
+    if (STORE.sansSuite) delete STORE.sansSuite[clePatient(s.fiche)];
+  } catch (e) { alert('⛔ Réactivation interrompue : ' + (e.message || e)); }
+  await relireFiches();
+}
+
+async function lireSansSuite() {
+  var dir;
+  try { dir = await sousDossierPatients(DOSSIER_SANS_SUITE); } catch (e) { SANS_SUITE = []; majSansSuite(); return; }
+  var auj = jourISO(), res = [], vus = {}, pref = DOSSIER_SANS_SUITE + '/';
+  for await (var entry of dir.values()) {
+    if (entry.kind !== 'file' || !/\.html?$/i.test(entry.name)) continue;
+    var cleIdx = pref + entry.name; vus[cleIdx] = true;
+    var file = await entry.getFile(), c = INDEX.fichiers[cleIdx], fiche = null;
+    if (c && c.size === file.size && c.mtime === file.lastModified && c.jour === auj) fiche = c.fiche;
+    else {
+      try {
+        var txt = await file.text();
+        if (txt.indexOf('id="page-saisie"') >= 0) fiche = parseFicheRT(txt, entry.name);
+      } catch (e) {}
+      INDEX.fichiers[cleIdx] = { size: file.size, mtime: file.lastModified, jour: auj, fiche: fiche };
+    }
+    if (fiche) res.push({ fiche: fiche, nom: entry.name, mtime: file.lastModified });
+  }
+  Object.keys(INDEX.fichiers).forEach(function(n) { if (n.indexOf(pref) === 0 && !vus[n]) delete INDEX.fichiers[n]; });
+  // Une ligne par patient (version la plus récente)
+  var par = {};
+  res.forEach(function(r) { var k = clePatient(r.fiche); if (!par[k] || r.mtime > par[k].mtime) par[k] = r; });
+  SANS_SUITE = Object.keys(par).map(function(k) { return par[k]; })
+    .sort(function(a, b) { return (b.fiche.dateConsult || '') < (a.fiche.dateConsult || '') ? -1 : 1; });
+  majSansSuite();
+}
+
+function aRevoirSansSuite(i) {
+  var s = SANS_SUITE[i]; if (!s) return;
+  var k = clePatient(s.fiche); STORE.sansSuite = STORE.sansSuite || {};
+  var e = STORE.sansSuite[k] || {};
+  dialogueARevoir({
+    titre: 'À revoir — ' + (s.fiche.nom || '?'), date: e.aRevoir || '', motif: e.motif || '',
+    numero: s.fiche.numero, nom: s.fiche.nom,
+    ok: function(date, motif) {
+      if (date || motif) STORE.sansSuite[k] = { aRevoir: date, motif: motif }; else delete STORE.sansSuite[k];
+      planifierEcriture(); majSansSuite(); majBandeauARevoir();
+    }
+  });
+}
+
+function toggleSansSuite() {
+  var el = document.getElementById('rt-sans-suite');
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function majSansSuite() {
+  var btn = document.getElementById('btn-sans-suite');
+  if (btn) btn.textContent = '🗂 Sans suite (' + SANS_SUITE.length + ')';
+  var el = document.getElementById('rt-sans-suite'); if (!el) return;
+  var auj = jourISO();
+  var h = '<div class="section-title">Gérés sans traitement <span class="sort-hint">dossier « ' + escHtml(DOSSIER_SANS_SUITE) + ' »</span>'
+    + ' <span class="section-count">' + SANS_SUITE.length + '</span></div>';
+  if (!SANS_SUITE.length) h += '<p class="rt-vide">Aucune fiche dans ce dossier.</p>';
+  else {
+    h += '<table class="rt-table"><thead><tr><th>N°</th><th>Patient</th><th>Consultation</th><th>Indication</th><th>À revoir</th><th></th></tr></thead><tbody>';
+    SANS_SUITE.forEach(function(s, i) {
+      var f = s.fiche, e = (STORE.sansSuite || {})[clePatient(f)] || {};
+      var ar = e.aRevoir ? '<span class="rt-ar ' + (e.aRevoir < auj ? 'retard' : '') + '">⏰ ' + formatDate(e.aRevoir) + '</span>'
+        + (e.motif ? ' ' + escHtml(e.motif) : '') : '<span class="rt-muted">—</span>';
+      h += '<tr><td>' + escHtml(f.numero || '—') + '</td><td>' + escHtml(f.nom || '—') + '</td><td>' + (f.dateConsult ? formatDate(f.dateConsult) : '—')
+        + '</td><td>' + escHtml(f.type || '') + '</td><td>' + ar + '</td><td class="rt-actions">'
+        + '<button onclick="window.open(FICHES_BASE_URL + encodeURIComponent(DOSSIER_SANS_SUITE) + \'/\' + encodeURIComponent(SANS_SUITE[' + i + '].nom), \'_blank\')">📄 Fiche</button>'
+        + '<button onclick="aRevoirSansSuite(' + i + ')">⏰ À revoir</button>'
+        + '<button onclick="reactiver(' + i + ')">↩ Réactiver</button></td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  el.innerHTML = h;
+  majBandeauARevoir();
+}
+
+// ── « À revoir le » sur une carte du Récap ──
+function aRevoirCarte(id) {
+  var p = trouverPatient(id); if (!p) return;
+  dialogueARevoir({
+    titre: 'À revoir — ' + (p.nom || '?'), date: p._aRevoir || '', motif: p._aRevoirMotif || '',
+    numero: p.numero, nom: p.nom,
+    ok: function(date, motif) { p._aRevoir = date; p._aRevoirMotif = motif; savePatients(patients); renderAll(); applyFilters(); }
+  });
+}
+
+// ── Boîte de dialogue « à revoir » (date + motif + Outlook) ──
+function dialogueARevoir(o) {
+  var fond = document.createElement('div');
+  fond.className = 'rt-boot';
+  fond.innerHTML = '<div class="rt-boot-card"><h2></h2><p class="rt-intro"></p>'
+    + '<label class="rt-lab">À revoir le <input type="date" class="rt-date"></label>'
+    + '<label class="rt-lab">Motif (court) <input type="text" class="rt-motif" maxlength="120" placeholder="ex : relancer après RCP"></label>'
+    + '<div class="rt-btns"><button class="btn-primary rt-ok"></button>'
+    + '<button class="btn-secondary rt-ics" title="Crée un rendez-vous Outlook (n° de dossier et initiales seulement)">📅 Ajouter à Outlook</button>'
+    + '<button class="btn-secondary rt-annuler">Annuler</button></div></div>';
+  document.body.appendChild(fond);
+  fond.querySelector('h2').textContent = o.titre;
+  var intro = fond.querySelector('.rt-intro'); intro.textContent = o.intro || ''; intro.style.display = o.intro ? '' : 'none';
+  var d = fond.querySelector('.rt-date'), m = fond.querySelector('.rt-motif');
+  d.value = o.date || ''; m.value = o.motif || '';
+  fond.querySelector('.rt-ok').textContent = o.libelleOk || 'Enregistrer';
+  function fermer() { fond.remove(); }
+  fond.querySelector('.rt-annuler').onclick = fermer;
+  fond.querySelector('.rt-ok').onclick = function() { var dv = d.value, mv = m.value.trim(); fermer(); o.ok(dv, mv); };
+  fond.querySelector('.rt-ics').onclick = function() {
+    if (!d.value) { alert('Choisissez d\'abord une date.'); return; }
+    telechargerICS(d.value, o.numero, o.nom);
+  };
+  d.focus();
+}
+
+// Rendez-vous Outlook : MINIMUM de données (n° de dossier + initiales), pas de motif ni diagnostic
+function initiales(nom) {
+  return String(nom || '').split(/[\s-]+/).filter(Boolean).map(function(w) { return w.charAt(0).toUpperCase() + '.'; }).join('');
+}
+function telechargerICS(dateISO, numero, nom) {
+  var j = dateISO.replace(/-/g, ''), lendemain = new Date(dateISO + 'T12:00:00');
+  lendemain.setDate(lendemain.getDate() + 1);
+  var fin = jourISO(lendemain).replace(/-/g, '');
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  var titre = 'À revoir — ' + (numero || '') + ' ' + initiales(nom);
+  var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RT Recap//FR', 'BEGIN:VEVENT',
+    'UID:' + (crypto.randomUUID ? crypto.randomUUID() : stamp) + '@rt-recap', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + j, 'DTEND;VALUE=DATE:' + fin, 'SUMMARY:' + titre.trim(),
+    'DESCRIPTION:Voir le Récap RT (M:\\\\patients\\\\RT.html)', 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + titre.trim(), 'TRIGGER:PT8H', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'a-revoir-' + (numero || 'patient') + '.ics';
+  a.click();
+  statut('Rendez-vous créé : ouvrez le fichier .ics (Téléchargements) pour l\'ajouter à Outlook', 'ok');
+}
+
+// ── Bandeau « À revoir » (Récap + sans suite) ──
+function majBandeauARevoir() {
+  var el = document.getElementById('rt-a-revoir'); if (!el) return;
+  var auj = jourISO(), limite = new Date(); limite.setDate(limite.getDate() + JOURS_BANDEAU_A_REVOIR);
+  var lim = jourISO(limite), items = [];
+  patients.forEach(function(p) {
+    if (p._aRevoir && p._aRevoir <= lim) items.push({ d: p._aRevoir, t: (p.numero || '') + ' ' + (p.nom || ''), m: p._aRevoirMotif, o: 'Récap' });
+  });
+  SANS_SUITE.forEach(function(s) {
+    var e = (STORE.sansSuite || {})[clePatient(s.fiche)];
+    if (e && e.aRevoir && e.aRevoir <= lim) items.push({ d: e.aRevoir, t: (s.fiche.numero || '') + ' ' + (s.fiche.nom || ''), m: e.motif, o: 'Sans suite' });
+  });
+  var aClasser = patients.filter(function(p) {
+    if (p.etape !== 'termine' || !p.dateFin || !p._sourceFile) return false;
+    return (Date.now() - new Date(p.dateFin + 'T12:00:00')) / 86400000 > JOURS_AVANT_RAPPEL_CLASSEMENT;
+  });
+  if (!items.length && !aClasser.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  items.sort(function(a, b) { return a.d < b.d ? -1 : 1; });
+  var h = '';
+  if (items.length) h += '<strong>⏰ À revoir</strong> ' + items.map(function(i) {
+    return '<span class="rt-ar ' + (i.d < auj ? 'retard' : '') + '">' + formatDate(i.d) + ' · ' + escHtml(i.t.trim())
+      + (i.m ? ' — ' + escHtml(i.m) : '') + ' <em>(' + i.o + ')</em></span>';
+  }).join(' ');
+  if (aClasser.length) h += (h ? '<br>' : '') + '<strong>📁 À classer</strong> (terminé depuis plus de ' + JOURS_AVANT_RAPPEL_CLASSEMENT + ' jours) : '
+    + aClasser.map(function(p) { return escHtml((p.numero || '') + ' ' + (p.nom || '')); }).join(' · ');
+  el.innerHTML = h;
+  el.style.display = 'block';
+}
+
+// ── Ligne Excel (post cslt.xlsx) recalculée depuis la fiche, comme le Formulaire v72+ ──
+async function copierLigneExcel(id, btn) {
+  var p = trouverPatient(id); if (!p || !p._sourceFile) return;
+  try {
+    var f = await lireFichier(DIR, p._sourceFile);
+    if (!f) throw new Error('fiche introuvable à la racine');
+    var doc = new DOMParser().parseFromString(await f.text(), 'text/html');
+    var val = function(i) {
+      var el = doc.getElementById(i); if (!el) return '';
+      if (el.tagName === 'SELECT') { var o = el.querySelector('option[selected]'); return o ? (o.hasAttribute('value') ? o.getAttribute('value') : o.textContent.trim()) : ''; }
+      if (el.tagName === 'TEXTAREA') return el.textContent || '';
+      return el.getAttribute('value') || '';
+    };
+    var chk = function(i) { var el = doc.getElementById(i); return !!(el && el.hasAttribute('checked')); };
+    var res = function(i) { var v = val(i); return v === 'Autre' ? (val(i + '-autre').trim() || 'Autre') : v; };
+    var dt = function(s) { if (!s) return ''; var x = s.split('-'); return x.length === 3 ? x[2] + '/' + x[1] + '/' + x[0] : s; };
+    var nb = function(s) { return String(s || '').trim().replace('.', ','); };
+    var meta = doc.querySelector('input[name="meta-statut"][checked]');
+    var locs = [];
+    if (meta && meta.getAttribute('value') === 'oui') {
+      doc.querySelectorAll('.meta-loc[checked]').forEach(function(c) {
+        var v = c.getAttribute('value');
+        if (v === 'Autre') val('meta-loc-autre').split(/[,;]/).forEach(function(x) { x = x.trim(); if (x) locs.push(x); });
+        else locs.push(v);
+      });
+    }
+    var cols = [dt(val('date-consult')), chk('flag-nouveau') ? '1' : '0', val('nom'), val('dossier'), res('pathologie'),
+      locs.join(' / '), val('corresp-nom') + (res('corresp-inst') ? ' — ' + res('corresp-inst') : ''), val('technique'), val('traite'),
+      chk('flag-pedia') ? '1' : '0', chk('flag-proton') ? '1' : '0', chk('flag-rerth') ? '1' : '0',
+      dt(val('date-irm')), dt(val('date-sd')), dt(val('date-debut')), dt(val('date-fin')), nb(val('dose-tot')), nb(val('nb-seances')),
+      (val('s6m') || val('s12m') || val('slibre')) ? '1' : '0', '', '', ''];
+    await navigator.clipboard.writeText(cols.map(function(v) { return String(v).replace(/[\t\r\n]+/g, ' ').trim(); }).join('\t'));
+    if (btn) { var t = btn.textContent; btn.textContent = '✓ Copiée — collez dans post cslt.xlsx'; setTimeout(function() { btn.textContent = t; }, 2500); }
+  } catch (e) { alert('Copie impossible : ' + (e.message || e)); }
+}
+
+// Le bandeau « à revoir » suit chaque rendu du Récap
+(function() {
+  var renderAllOrig = renderAll;
+  renderAll = function() { renderAllOrig(); majBandeauARevoir(); };
+})();
 
 // ══════════════════════════════════════════════════════════════
 // KEYBOARD
