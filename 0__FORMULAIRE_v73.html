@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v72)</title>
-<meta name="formulaire-rt-version" content="72">
+<title>Fiche Patient — Radiothérapie (v73)</title>
+<meta name="formulaire-rt-version" content="73">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -371,6 +371,12 @@
   .img-preview {
     position: relative;
     display: inline-block;
+  }
+  .img-poids {
+    position: absolute; left: 4px; bottom: 4px;
+    background: rgba(0,0,0,.6); color: #fff;
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    pointer-events: none;
   }
   .img-preview img {
     display: block;
@@ -7460,8 +7466,15 @@ function sauvegarderFiche() {
     });
   });
 
+  // Les miniatures (et l'agrandissement) ne sont pas enregistrées : elles sont
+  // reconstruites à l'ouverture depuis les champs cachés → l'image n'est stockée qu'une fois.
+  var miniatures = IMAGE_ZONES.map(function(id) { return document.getElementById('thumb-' + id); })
+    .concat([document.getElementById('img-overlay-img')]);
+  var srcMiniatures = miniatures.map(function(im) { var v = im ? im.getAttribute('src') : null; if (im) im.setAttribute('src', ''); return v; });
+
   // Capture full page — NOTE: split </ + script> to avoid premature script termination
   var src = document.documentElement.outerHTML;
+  miniatures.forEach(function(im, i) { if (im && srcMiniatures[i] != null) im.setAttribute('src', srcMiniatures[i]); });
 
   // Strip any leftover restore blocks using split trick
   var openTag  = '<scr' + 'ipt id="__restore__">';
@@ -7540,16 +7553,52 @@ function zoneDrop(e, inputId, zoneId) {
   }
 }
 
+// Compression systématique : largeur max 1600 px, JPEG qualité 0,8 (les images de
+// référence existent dans les logiciels dédiés ; l'image de la fiche est un aide-mémoire).
+var IMG_MAX_LARGEUR = 1600, IMG_QUALITE = 0.8;
+
+function poidsDataURL(d) { return Math.round((d.length - d.indexOf(',') - 1) * 0.75); }
+function fmtPoids(o) { return o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; }
+
+function compresserImage(dataUrl, callback) {
+  var img = new Image();
+  img.onload = function() {
+    var s = Math.min(1, IMG_MAX_LARGEUR / img.width);
+    var c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   // fond blanc (PNG transparent)
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    var jpg = c.toDataURL('image/jpeg', IMG_QUALITE);
+    callback(poidsDataURL(jpg) < poidsDataURL(dataUrl) ? jpg : dataUrl);   // garder l'original s'il est déjà plus léger
+  };
+  img.onerror = function() { callback(dataUrl); };
+  img.src = dataUrl;
+}
+
+function afficherPoidsImage(key, dataUrl) {
+  var prev = document.getElementById('preview-' + key);
+  if (!prev) return;
+  var b = prev.querySelector('.img-poids');
+  if (!dataUrl) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'img-poids'; prev.appendChild(b); }
+  b.textContent = fmtPoids(poidsDataURL(dataUrl));
+}
+
 function handleImageFile(inputId, zoneId, file) {
   var reader = new FileReader();
   reader.onload = function(ev) {
-    var b64 = ev.target.result;
-    document.getElementById(inputId).value = b64;
-    document.getElementById('thumb-' + zoneId.replace('zone-', '')).src = b64;
-    document.getElementById('hint-' + zoneId.replace('zone-', '')).style.display  = 'none';
-    document.getElementById('preview-' + zoneId.replace('zone-', '')).style.display = 'inline-block';
-    document.getElementById(zoneId).classList.add('has-image');
-    toast('Image chargée ✓');
+    var brut = ev.target.result;
+    compresserImage(brut, function(b64) {
+      var key = zoneId.replace('zone-', '');
+      document.getElementById(inputId).value = b64;
+      document.getElementById('thumb-' + key).src = b64;
+      document.getElementById('hint-' + key).style.display  = 'none';
+      document.getElementById('preview-' + key).style.display = 'inline-block';
+      document.getElementById(zoneId).classList.add('has-image');
+      afficherPoidsImage(key, b64);
+      toast('Image chargée ✓ (' + fmtPoids(file.size) + ' → ' + fmtPoids(poidsDataURL(b64)) + ')');
+    });
   };
   reader.readAsDataURL(file);
 }
@@ -7558,6 +7607,7 @@ function removeImage(inputId, zoneId) {
   document.getElementById(inputId).value = '';
   var key = zoneId.replace('zone-', '');
   document.getElementById('thumb-' + key).src = '';
+  afficherPoidsImage(key, '');
   document.getElementById('hint-' + key).style.display = '';
   document.getElementById('preview-' + key).style.display = 'none';
   document.getElementById(zoneId).classList.remove('has-image');
@@ -7623,6 +7673,7 @@ function restoreImages() {
       document.getElementById('hint-' + key).style.display  = 'none';
       document.getElementById('preview-' + key).style.display = 'inline-block';
       document.getElementById(zoneId).classList.add('has-image');
+      afficherPoidsImage(key, val);
     }
   });
 }
