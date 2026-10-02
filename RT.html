@@ -848,6 +848,7 @@ body {
 .rt-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--card-border); }
 .rt-table td { padding:8px 10px; border-bottom:1px solid var(--section-border); vertical-align:middle; }
 .rt-actions { white-space:nowrap; text-align:right; }
+.rt-actions .rt-btn-suppr { color:#B83232; border-color:#F5BABA; }
 .rt-actions button { font-size:12px; margin-left:4px; padding:4px 8px; border-radius:6px; border:1px solid var(--card-border); background:var(--card-bg); cursor:pointer; }
 .rt-vide, .rt-muted { color:var(--muted); font-size:13px; }
 .rt-lab { display:block; font-size:13px; margin:0 0 12px; }
@@ -3056,6 +3057,30 @@ async function mettreSansSuite(id) {
   });
 }
 
+// « Supprimer » : une page web ne peut pas utiliser la Corbeille de Windows (et sur un
+// lecteur réseau, une suppression est souvent définitive). La fiche est donc DÉPLACÉE
+// dans M:\patients\_rt\corbeille\ : récupérable, jamais effacée par l'application.
+async function supprimerSansSuite(i) {
+  var s = SANS_SUITE[i]; if (!s) return;
+  var k = clePatient(s.fiche), pref = DOSSIER_SANS_SUITE + '/', noms = [];
+  // Toutes les versions de ce patient présentes dans « sans ttt »
+  Object.keys(INDEX.fichiers).forEach(function(n) {
+    var e = INDEX.fichiers[n];
+    if (n.indexOf(pref) === 0 && e.fiche && clePatient(e.fiche) === k) noms.push(n.slice(pref.length));
+  });
+  if (noms.indexOf(s.nom) < 0) noms.push(s.nom);
+  if (!confirm('Supprimer ' + (s.fiche.nom || '?') + (s.fiche.numero ? ' (' + s.fiche.numero + ')' : '') + ' ?\n\n'
+    + 'Fichier(s) déplacé(s) dans la corbeille M:\\patients\\_rt\\corbeille :\n• ' + noms.join('\n• ')
+    + '\n\nRécupérable en le remettant à la main dans « ' + DOSSIER_SANS_SUITE + ' » ou à la racine.')) return;
+  try {
+    await deplacerFichiers(noms, await sousDossierPatients(DOSSIER_SANS_SUITE), await dossierRT('corbeille'));
+    if (STORE.sansSuite) delete STORE.sansSuite[k];
+    planifierEcriture();
+    statut('Mis à la corbeille : ' + (s.fiche.nom || '?'), 'ok');
+  } catch (e) { alert('⛔ Suppression interrompue : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
+  await relireFiches();
+}
+
 async function reactiver(i) {
   var s = SANS_SUITE[i]; if (!s) return;
   if (!confirm('Réactiver ' + (s.fiche.nom || '?') + ' ? La fiche revient à la racine et réapparaît dans le Récap.')) return;
@@ -3130,7 +3155,8 @@ function majSansSuite() {
         + '</td><td>' + escHtml(f.type || '') + '</td><td>' + ar + '</td><td class="rt-actions">'
         + '<button onclick="window.open(FICHES_BASE_URL + encodeURIComponent(DOSSIER_SANS_SUITE) + \'/\' + encodeURIComponent(SANS_SUITE[' + i + '].nom), \'_blank\')">📄 Fiche</button>'
         + '<button onclick="aRevoirSansSuite(' + i + ')">⏰ À revoir</button>'
-        + '<button onclick="reactiver(' + i + ')">↩ Réactiver</button></td></tr>';
+        + '<button onclick="reactiver(' + i + ')">↩ Réactiver</button>'
+        + '<button class="rt-btn-suppr" onclick="supprimerSansSuite(' + i + ')" title="Déplacer dans la corbeille de l\'application (_rt\\corbeille), récupérable">🗑 Supprimer</button></td></tr>';
     });
     h += '</tbody></table>';
   }
