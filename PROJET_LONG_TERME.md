@@ -178,6 +178,33 @@ Comparaison des 22 colonnes de `post cslt.xlsx` avec l'export « Copier la ligne
 
 Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fiche)** qui pèsera le plus. C'est l'argument principal pour séparer les données du code (étape 2 ci-dessous).
 
+## 6 bis. Les templates : mise à jour et vérification
+
+**Aujourd'hui**, la bibliothèque existe dans le code du Formulaire (version « d'usine ») et en copie dans chaque fiche sauvegardée. La version de référence est celle de la dernière fiche sauvegardée.
+
+**Après l'étape 2 (C)**, il n'y aura plus qu'**un seul fichier, `_rt\templates.json`**. Toutes les fiches l'utilisent, l'éditeur l'écrit directement, et une sauvegarde datée est faite à chaque modification.
+
+| Type de modification | Exemples | Qui la fait |
+|---|---|---|
+| **Contenu** | Textes des blocs du courrier, schéma, technique, région OAR, nouveau template, famille | Vous, avec l'éditeur |
+| **Structure** | Nouveau bloc du courrier, nouveau champ, nouvelle région OAR, mise en page du courrier | Aller-retour avec Claude (le code change) |
+
+**L'aller-retour :**
+1. Exporter la bibliothèque (bouton « Exporter » de l'éditeur) et la déposer dans le dépôt GitHub. Elle ne contient aucune donnée patient, et le vérificateur contrôle qu'aucune ne s'y est glissée.
+2. **Vérification automatique** avec `outils/verifier_templates.js`. Chaque template est appliqué dans le vrai Formulaire avec un patient **fictif**, puis on contrôle :
+   - la cohérence : schéma, technique, région OAR, pathologie, localisation, familles, doublons ;
+   - la rédaction : parenthèses et guillemets non fermés, « DOI » sans numéro, texte de travail resté, dates ou civilités égarées ;
+   - le résultat : courrier généré et tableau OAR chargé (région, mode, nombre d'OAR).
+3. Le résultat est un **rapport lisible sur GitHub, `rapport_templates.md`** : une synthèse, puis le détail de chaque template avec l'aperçu de son courrier. Il est livré dans une PR avec les corrections éventuelles.
+4. Vous relisez les aperçus, fusionnez la PR, puis recopiez les fichiers sur M:.
+
+**Garde-fous prévus avec `RT.html` et `templates.json`** :
+- chaque fiche note l'identifiant et la version du template utilisé ;
+- l'éditeur contrôle chaque enregistrement et montre un aperçu du courrier ;
+- un template supprimé reste lisible dans les anciennes fiches.
+
+**Passage à `templates.json`** : les bibliothèques présentes dans les fiches existantes sont regroupées. Pour un même template, la version la plus récente est gardée et les différences sont signalées pour arbitrage.
+
 ## 7. Une journée type
 
 | Moment | Aujourd'hui | Demain |
@@ -245,6 +272,16 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Outil COG | Ajouté au dépôt ; intégration à la vue patient plus tard |
 | Colonnes T-U-V à la clôture | Laissées vides (elles concernent le suivi) |
 | Anciennes versions du Formulaire sur M: | Supprimées de M: (une copie existe ailleurs) |
+
+### Décisions du 04/10/2026 (templates et gradient)
+
+| Sujet | Décision |
+|---|---|
+| Templates « Méta osseuse (hors rachis) » | La région OAR « rachis » est gardée ; elle est ajustée à la main au cas par cas |
+| Template DOSIS (rachis SBRT, 10 fr) | Inchangé : il ouvre un tableau spécifique qui fonctionne bien |
+| Mise en page du courrier (« le patient / la patiente », etc.) | À reprendre plus tard |
+| Référence interne du GI de Paddick | Établie sur des plans DCAT, propre au service ; validité étendue au VMAT (Formulaire v76, gradient v3) |
+| Calcul de la référence GI | Exige le V100 ; plus d'approximation par le volume PTV |
 
 ## 13. Questions en suspens
 

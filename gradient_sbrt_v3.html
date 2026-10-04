@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="gradient-sbrt-version" content="2">
-<title>Gradient SBRT pulmonaire — RTOG/VALOR + référence interne DCAT (v2)</title>
+<meta name="gradient-sbrt-version" content="3">
+<title>Gradient SBRT pulmonaire — RTOG/VALOR + référence interne (v3)</title>
 <style>
   :root {
     --navy:#0D2137; --blue:#1F4E79; --mid:#2E6FA3; --light:#D6E4F0; --pale:#EBF4FC;
@@ -80,7 +80,7 @@
 </head>
 <body>
 <header>
-  <div class="logo">Gradient SBRT pulmonaire · RTOG/VALOR + réf. interne DCAT</div>
+  <div class="logo">Gradient SBRT pulmonaire · RTOG/VALOR + réf. interne ILB</div>
   <div class="ver">v2 · outil local, aucune donnée transmise</div>
 </header>
 <main>
@@ -118,7 +118,7 @@
         <div class="chart"><h3>R50% selon le volume du PTV — RTOG 0813/0915 · VALOR</h3>
           <div class="legend"><span><i style="background:var(--green)"></i>seuil conforme</span><span><i style="background:var(--amber)"></i>seuil déviation mineure</span><span><i style="background:var(--navy);height:8px;width:8px;border-radius:50%"></i>plan</span></div>
           <svg id="ch-r50" viewBox="0 0 460 300" role="img" aria-label="Graphique R50% en fonction du volume PTV"></svg></div>
-        <div class="chart"><h3>GI de Paddick selon V100 — référence interne DCAT</h3>
+        <div class="chart"><h3>GI de Paddick selon V100 — référence interne (établie en DCAT)</h3>
           <div class="legend"><span><i style="background:#9DB7CF;height:6px;width:6px;border-radius:50%"></i>plans du service (n = 151)</span><span><i style="background:var(--green)"></i>médiane</span><span><i style="background:var(--amber)"></i>P75</span><span><i style="background:var(--red)"></i>P90</span><span><i style="background:var(--navy);height:8px;width:8px;border-radius:50%"></i>plan</span></div>
           <svg id="ch-gi" viewBox="0 0 460 300" role="img" aria-label="Graphique GI de Paddick en fonction de V100"></svg></div>
       </div>
@@ -143,7 +143,7 @@
         <div class="src">
           <p>Référence interne ILB, GI de Paddick = V50 / V100 (Paddick &amp; Lippitz, J Neurosurg 2006), série de 151 plans DCAT du service (oct. 2026).</p>
           <p>Ajustement log-log : GI = 12,832 × V100<sup>−0,2625</sup> (r = −0,67). Dispersion homogène en log ; percentiles issus des quantiles empiriques des résidus : médiane = 12,411 × V100<sup>−0,2625</sup>, P75 = médiane × 1,170, P90 = médiane × 1,404. Contrôle : 25 % des plans au-dessus de P75, 10 % au-dessus de P90.</p>
-          <p>Domaine observé : V100 3 à 145 cc (13 plans &lt; 10 cc, 6 plans &gt; 90 cc : incertitude plus large aux extrémités). Référence de cohérence de pratique, non liée aux résultats cliniques. Valable pour la technique DCAT uniquement.</p>
+          <p>Domaine observé : V100 3 à 145 cc (13 plans &lt; 10 cc, 6 plans &gt; 90 cc : incertitude plus large aux extrémités). Référence de cohérence de pratique, non liée aux résultats cliniques. Établie sur des plans DCAT, validité étendue au VMAT : référence propre au service.</p>
           <p>Le GI de Paddick (V50 / V100) n'est pas le « modified gradient index » du UK SABR Consortium (V50 / PTV V100%) : ne pas les comparer.</p>
         </div>
       </div>
@@ -162,7 +162,7 @@ var RTOG_R50 = [
   [50.0,4.0,5.0],[70.0,3.5,4.8],[95.0,3.3,4.4],[126.0,3.1,4.0],[163.0,2.9,3.7]
 ];
 var RTOG_REF = 'RTOG 0813/0915 · VALOR';
-var GI_ILB = { a:12.411, b:-0.2625, k75:1.1702, k90:1.4037, vmin:3, vmax:145, ref:'Réf. interne ILB DCAT (n = 151)' };
+var GI_ILB = { a:12.411, b:-0.2625, k75:1.1702, k90:1.4037, vmin:3, vmax:145, ref:'Réf. interne ILB, GI Paddick établi en DCAT (n = 151) — DCAT et VMAT' };
 // Série du service : [V100 (cc), GI de Paddick]
 var DCAT_PTS = [[27.13,4.8],[21.94,4.16],[37.8,5.02],[9.4,5.7],[17.19,6.4],[13.51,7.7],[20.79,8.32],[36.4,4.61],[12.3,7.67],[25.34,4.72],[14.34,5.49],[37.12,4.3],[17.84,5.3],[14.86,4.61],[11.26,5.96],[18.15,6.04],[45.72,4.34],[8.6,6.63],[21.71,5.37],[14.05,7.32],[143.71,5.59],[23.46,4.16],[89.26,3.66],[10.12,6.82],[12.6,7.8],[11.73,5.89],[13.7,5.39],[19.81,4.66],[75.68,4.3],[4.91,11.17],[10.8,6.03],[18.74,3.97],[8.59,6.6],[32.7,4.07],[27.76,4.97],[21.8,8.05],[32.64,5.25],[81.16,3.44],[53.2,4.42],[89.51,4.6],[11.77,5.22],[46.61,5.31],[18.24,8.24],[46.97,4.16],[14.96,6.77],[25.28,5.14],[31.39,4.54],[22.36,8.23],[10.16,7.33],[25.9,6.97],[20.93,8.29],[16.49,5.95],[43.2,4.71],[67.2,4.72],[31.14,5.18],[43.14,4.44],[14.16,5.3],[17.41,6.05],[19.7,5.99],[25.98,6.89],[15.1,8.36],[13.22,8.84],[17.29,5.42],[25.65,5.96],[30.44,7.68],[17.4,5.11],[10.93,5.62],[16.18,4.83],[35.37,5.45],[43.6,4.23],[98.93,3.57],[22.37,4.07],[60.06,4.75],[12.2,6.62],[11.82,5.3],[13.23,7.2],[11.21,9.23],[6.42,7.13],[41.7,4.25],[25.38,5.66],[56.53,4.71],[21.41,5.23],[6.38,8.83],[23.76,7.29],[14.97,5.55],[12.06,7.42],[29.09,5.44],[16.03,5.04],[16.42,5.85],[9.39,7.92],[16.41,6.2],[15.93,7.68],[23.12,4.0],[15.47,4.87],[21.04,6.52],[26.9,7.71],[42.7,3.82],[28.03,4.73],[27.98,6.09],[19.65,4.74],[115.37,3.55],[13.14,6.44],[17.03,11.17],[16.18,8.05],[16.18,6.06],[26.92,4.63],[120.89,3.93],[50.24,4.01],[30.24,4.65],[40.65,4.36],[26.0,5.11],[16.54,7.31],[9.92,10.41],[20.4,6.64],[14.94,5.93],[18.44,6.46],[5.52,6.9],[17.1,8.02],[11.16,9.74],[32.09,4.2],[23.18,7.23],[8.4,11.0],[91.83,3.9],[3.03,9.49],[36.82,6.76],[43.14,6.62],[92.8,4.46],[7.49,11.18],[19.74,6.0],[24.74,5.04],[40.31,3.43],[7.72,6.34],[15.76,4.69],[75.15,3.81],[52.63,4.27],[34.41,4.02],[18.59,5.89],[63.96,4.16],[33.88,4.11],[26.2,5.81],[83.73,3.81],[16.63,4.25],[70.93,5.85],[43.84,5.15],[12.58,5.91],[13.53,4.62],[10.92,8.58],[25.25,4.28],[12.72,5.72],[14.72,5.98],[14.23,5.98]];
 
@@ -266,7 +266,7 @@ function renderCards(e) {
   if (e.giCalc !== null) giNotes += '<div class="note">calculé V50 / V100' + (e.giTps ? ' (TPS : ' + f(e.giTps) + ')' : '') + '</div>';
   else if (e.giTps) giNotes += '<div class="note">valeur TPS (V50 non saisi)</div>';
   if (e.giGap !== null && e.giGap > 0.05) giNotes += '<div class="warn">Écart de ' + Math.round(e.giGap*100) + ' % entre le GI du TPS et V50/V100 : vérifier la définition utilisée par le TPS.</div>';
-  if (e.tech !== 'DCAT' && e.ref) giNotes += '<div class="warn">Référence établie sur des plans DCAT : comparaison indicative pour la technique ' + e.tech + '.</div>';
+  if (e.tech === 'autre' && e.ref) giNotes += '<div class="warn">Référence établie en DCAT, applicable DCAT et VMAT : comparaison indicative pour une autre technique.</div>';
   document.getElementById('res-gi').innerHTML =
     '<div class="k">GI de Paddick = V50 / V100</div><div class="v">' + (e.gi !== null ? f(e.gi) : '—') + '</div>'
     + badge(GI_LBL, e.sgi)
@@ -282,7 +282,7 @@ function summaryText(e) {
   if (e.giRtog) L.push('Conformité / gradient — GI attendu (RTOG/VALOR) : ' + giRtogText(e, ' ; ') + (e.sgiRtog ? ' — GI du plan ' + f(e.gi) + ' : ' + RTOG_LBL[e.sgiRtog][2] : '') + ' [' + RTOG_REF + ']');
   if (e.gi !== null) {
     var g = 'Conformité / gradient — GI Paddick : ' + f(e.gi) + (e.giCalc !== null ? ' [calculé V50/V100]' : '');
-    if (e.sgi) g += ' — ' + GI_LBL[e.sgi][2] + ' (' + giRefText(e, ' ; ') + ') [' + GI_ILB.ref + ']' + (e.tech !== 'DCAT' ? ' [technique ' + e.tech + ' : indicatif]' : '');
+    if (e.sgi) g += ' — ' + GI_LBL[e.sgi][2] + ' (' + giRefText(e, ' ; ') + ') [' + GI_ILB.ref + ']' + (e.tech === 'autre' ? ' [autre technique : indicatif]' : '');
     else g += ' (info)';
     L.push(g);
   }

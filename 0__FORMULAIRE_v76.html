@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v75)</title>
-<meta name="formulaire-rt-version" content="75">
+<title>Fiche Patient — Radiothérapie (v76)</title>
+<meta name="formulaire-rt-version" content="76">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -4836,9 +4836,10 @@ var CONFORM_NAME = 'Conformité / gradient';
 // = quantiles empiriques des résidus (×0,9671 / ×1,1318 / ×1,3576). D'où :
 // médiane = a × V100^b (a = 12,411) ; P75 = médiane × k75 ; P90 = médiane × k90.
 // Classement : ≤ P75 pratique du service ; ≤ P90 au-dessus de l'habitude ; > P90 atypique.
-// Domaine observé : V100 3–145 cc (hors domaine : extrapolé, indicatif). Valable pour DCAT.
+// Domaine observé : V100 3–145 cc (hors domaine : extrapolé, indicatif).
+// Établie sur des plans DCAT ; validité étendue au VMAT. Référence propre au service.
 var GI_ILB = { a: 12.411, b: -0.2625, k75: 1.1702, k90: 1.4037, vmin: 3, vmax: 145,
-               ref: 'Réf. interne ILB DCAT (n = 151)' };
+               ref: 'Réf. interne ILB, GI Paddick établi en DCAT (n = 151) — DCAT et VMAT' };
 function giIlbRef(v100) {
   if (!(v100 > 0)) return null;
   var p50 = GI_ILB.a * Math.pow(v100, GI_ILB.b);
@@ -5003,7 +5004,7 @@ function conformNotes(r, e) {
     if (e.giGap !== null && e.giGap > 0.05) t += ' — écart ' + Math.round(e.giGap * 100) + ' % avec la valeur TPS';
     out.push(t);
   }
-  if (r._conform === 'gi' && e.giRef) out.push('référence valable pour les plans DCAT uniquement');
+  if (r._conform === 'gi' && e.giRef) out.push('référence propre au service, issue du GI de Paddick de plans DCAT (applicable DCAT et VMAT)');
   if (r._conform === 'gi_rtog' && e.giRtog) out.push(e.giRtog.mode === 'reel'
     ? 'équivalent exact du seuil R50% (GI du plan comparé)'
     : 'fourchette tant que V100 n\'est pas saisi (R100% inconnu)');
@@ -5050,9 +5051,9 @@ function conformObjectiveLine(r, e) {
     return go + ' [' + CONFORM_REF + ' · VALOR]';
   }
   if (r._conform === 'gi') {
-    var rf = giIlbRef(e.v100 !== null ? e.v100 : e.ptv);
+    var rf = giIlbRef(e.v100);   // la référence exige le V100 (pas d'approximation par le PTV)
     return 'GI Paddick (V50%/V100%) : '
-      + (rf ? 'médiane ' + conformFmt(rf.p50) + ', ≤ ' + conformFmt(rf.p75) + ' (P75)' : 'selon volume (à renseigner)')
+      + (rf ? 'médiane ' + conformFmt(rf.p50) + ', ≤ ' + conformFmt(rf.p75) + ' (P75) pour V100 ' + conformFmt(e.v100, 1) + ' cc' : 'selon V100 (à saisir)')
       + ' [' + GI_ILB.ref + ']';
   }
   return null;
