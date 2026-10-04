@@ -1,0 +1,780 @@
+{
+  "templates": {
+    "poan": {
+      "label": "POAN",
+      "contexte": "primitif",
+      "pathologie": "POAN",
+      "schema": "7|1|7",
+      "technique": "VMAT",
+      "oarRegion": "pelvis",
+      "courrier": {
+        "justification": "Selon consensus S2e de la DEGRO, « Radiotherapy of benign diseases – Part IV: Symptomatic functional disorders » (Reinartz, Eich, Pohl, Strahlenther Onkol 2015 ; doi:10.1007/s00066-014-0789-8) (niveau de preuve LoE 1-2 et le grade de recommandation A-B).\nElle retient la fraction unique et un schéma fractionné 5×3,5 Gy réservé aux très hauts risques.\nla revue systématique de l'ASTRO (selon PubMed : Bang et al., Pract Radiat Oncol 2025;15(3):228-247 ; DOI): bénéfice cliniquement pertinent mais non statistiquement significatif.",
+        "efficacite": "DEGRO : prévention efficace chez 85-95 % des patients à haut risque, en pré- comme en postopératoire, avec réduction surtout des grades élevés (Brooker III-IV).\nASTRO : réduction d'environ un facteur 2 du risque d'OH au suivi, preuve statistique fragile.\nDéterminant majeur d'efficacité : le timing (fenêtre <24 h préop ou <72 h postop).",
+        "tolerance": "PRO : aucun sur-risque documenté dans les essais poolés. C'est l'argument de sécurité central.\nretard de cicatrisation / pseudarthrose trochantérienne (non augmentés dans les séries à fraction unique). \nEt le sarcome radio-induit : risque théorique, incidence rapportée de l'ordre de 0,06 % (série ORIF de Mourad, ~1724 patients à 7 Gy, un seul cas d'ostéosarcome décrit) surtout pertinent chez le sujet jeune.",
+        "suivi": "Ni DEGRO ni PRO n'imposent de suivi RT-spécifique lourd (dose faible, monofraction). Surveillance à 1 an en radiothérapie."
+      }
+    },
+    "gbm_6030": {
+      "label": "GBM — Stupp 60 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "GBM",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Glioblastome IDH-wildtype, radiothérapie 60 Gy en 30 fractions de 2 Gy avec témozolomide concomitant puis adjuvant selon le protocole Stupp, conformément au référentiel RecoRad 2025 / ANOCEF. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.",
+        "efficacite": "Survie globale médiane ≈ >16 mois avec RT-TMZ vs ≈ 12 mois avec RT seule. SSP médiane ≈ 7 mois. (Stupp et al., NEJM 2005 ; bénéfice majoré si MGMT méthylé.)",
+        "tolerance": "Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées et nausées transitoires (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.",
+        "suivi": "1 mois : IRM + consultation oncologue (attention pseudo-progression).\nTous les 3 mois : IRM + consultation oncologue pendant le TMZ adjuvant."
+      }
+    },
+    "gbm_4015": {
+      "label": "GBM sujet âgé — 40 Gy / 15 fr",
+      "contexte": "primitif",
+      "pathologie": "GBM",
+      "schema": "40|15|2.67",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Schéma hypofractionné 40 Gy / 15 fractions, non inférieur à 60/30 chez le sujet âgé (Roa 2004), associé au témozolomide concomitant et adjuvant selon Perry (NEJM 2017) si état général compatible, conformément au référentiel RecoRad 2025. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.",
+        "efficacite": "Survie médiane ≈ 9 mois avec RT-TMZ vs ≈ 7,5 mois RT seule (Perry 2017). Bénéfice net si MGMT méthylé.",
+        "tolerance": "Profil comparable au 60/30, avec exposition raccourcie. Mêmes contraintes OAR.",
+        "suivi": "Identique au schéma 60/30 : IRM + consultation à 1 mois, puis tous les 2–3 mois."
+      }
+    },
+    "meta_cer_srs_18": {
+      "label": "Méta cérébrale — SRS 18 Gy / 1 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "schema": "18|1|18",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "encephale",
+      "metaLoc": "Cérébrale",
+      "courrier": {
+        "justification": "Métastase cérébrale unique ou en nombre limité, radiochirurgie en dose unique adaptée au diamètre selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.",
+        "efficacite": "Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.",
+        "tolerance": "Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.",
+        "suivi": "6–8 semaines : IRM + consultation.\nTous les 3 mois : IRM + consultation."
+      }
+    },
+    "meta_cer_srt_27": {
+      "label": "Méta cérébrale — SRT 27 Gy / 3 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "schema": "27|3|9",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "encephale",
+      "metaLoc": "Cérébrale",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique hypofractionnée (27 Gy / 3 fr) pour lésion volumineuse ou à proximité d'un OAR critique, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.",
+        "efficacite": "Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.",
+        "tolerance": "Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.",
+        "suivi": "6–8 semaines : IRM + consultation.\nTous les 3 mois : IRM + consultation."
+      }
+    },
+    "meta_cer_srt_30": {
+      "label": "Méta cérébrale — SRT 30 Gy / 5 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "schema": "30|5|6",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "encephale",
+      "metaLoc": "Cérébrale",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique hypofractionnée (30 Gy / 5 fr) pour très gros volume ou OAR très contraignant, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.",
+        "efficacite": "Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.",
+        "tolerance": "Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.",
+        "suivi": "6–8 semaines : IRM + consultation.\nTous les 3 mois : IRM + consultation."
+      }
+    },
+    "m01_rachis_pall_8_1": {
+      "label": "Méta rachis — palliatif 8 Gy / 1 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "8|1|8",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Métastase rachidienne non compliquée (pas de compression médullaire, pas d'instabilité, pas d'atteinte des parties molles), à visée antalgique : 8 Gy en fraction unique, équivalent aux schémas multifractionnés pour le contrôle de la douleur, conformément aux recommandations ASTRO 2024 et à la revue systématique ESTRO 2022.",
+        "efficacite": "Réponse antalgique globale ≈ 60-70 % des patients. Nécessité de retraitement plus fréquente qu'après schéma multifractionné (≈ 20 % vs ≈ 8 %).",
+        "tolerance": "Précoce : recrudescence douloureuse transitoire (pain flare, prévention par corticoïdes courts), selon le site nausées/œsophagite/diarrhée de faible grade. Tardive : rare aux doses palliatives.",
+        "suivi": "Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes."
+      }
+    },
+    "m02_rachis_pall_compl_8_1": {
+      "label": "Méta rachis compliquée — palliatif 8 Gy / 1 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "8|1|8",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Métastase rachidienne compliquée (extension aux parties molles, fracture menaçante, ré-irradiation ou pronostic limité), visée antalgique en fraction unique 8 Gy. La fraction unique reste une option validée dans ce contexte selon ASTRO 2024 et la revue ESTRO 2022, au prix d'un retraitement plus fréquent.",
+        "efficacite": "Mêmes ordres de grandeur que le schéma non compliqué (réponse antalgique ≈ 60 %, retraitement plus fréquent).",
+        "tolerance": "Précoce : pain flare, selon le site nausées/œsophagite/diarrhée de faible grade. Attention au risque de fracture sur lésion lytique volumineuse. Tardive : rare aux doses palliatives.",
+        "suivi": "Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes."
+      }
+    },
+    "m03_rachis_compression_30_10": {
+      "label": "Méta rachis — compression 30 Gy / 10 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "30|10|3",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Compression médullaire métastatique (MSCC) chez un patient de bon pronostic, schéma long-cours 30 Gy / 10 fr privilégié à la fraction unique pour maximiser le contrôle local et la récupération neurologique, selon ASTRO 2024 (Alcorn) et Loblaw 2012.",
+        "efficacite": "Maintien de la marche ≈ 70 % si traitement précoce (statut ambulatoire initial déterminant, Patchell 2005). Contrôle local rachidien supérieur à la fraction unique chez les patients de bon pronostic (Rades 2022).",
+        "tolerance": "Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique rare si contraintes moelle respectées.",
+        "suivi": "Consultation + évaluation neurologique à 1 mois, puis selon évolution ; IRM en cas de signe neurologique nouveau."
+      }
+    },
+    "m04_rachis_dosis_485_10": {
+      "label": "Méta rachis SBRT — DOSIS 48,5/30 Gy / 10 fr (SIB)",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "48.5|10|4.85",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr — le CTV_BR 30/10 en SIB est à ajouter à la main), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.",
+        "efficacite": "Contrôle local > 95 % à 1 an. Amélioration significative des douleurs (> 50 %) à 1 an.",
+        "tolerance": "Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare. Jeu de contraintes OAR dédié « DOSIS » (10 fr) à charger.",
+        "suivi": "IRM rachidienne + consultation à 3 mois, puis /3–4 mois la 1re année."
+      }
+    },
+    "m05_rachis_sc24_24_2": {
+      "label": "Méta rachis SBRT — SC24 24 Gy / 2 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "24|2|12",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique rachidienne 24 Gy / 2 fr, supérieure au fractionnement conventionnel pour la réponse antalgique complète chez des patients sélectionnés (rachis stable, sans compression), selon l'essai SC24 (Sahgal, Lancet Oncol 2021) et le consensus ASTRO 2024.",
+        "efficacite": "Réponse antalgique complète à 6 mois supérieure au conventionnel (≈ 35 % vs ≈ 14 %). Contrôle local > 80 % à 2 ans.",
+        "tolerance": "Précoce : pain flare (prophylaxie cortico). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.",
+        "suivi": "IRM + consultation à 3 mois, puis /3 mois la 1re année."
+      }
+    },
+    "m06_rachis_sbrt_35_5": {
+      "label": "Méta rachis SBRT — 35 Gy / 5 fr (CyberKnife)",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "35|5|7",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Schéma stéréotaxique fractionné en 5 séances, réservé aux situations à risque médullaire (lésion épidurale/au contact de la moelle, ré-irradiation), le fractionnement abaissant le risque de myélopathie, selon le consensus ESTRO 2024.",
+        "efficacite": "Contrôle local élevé > 80 % à 2 ans ; alternative aux schémas 1–2 fr quand les contraintes moelle l'imposent.",
+        "tolerance": "Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (10-15 %), myélopathie rare.",
+        "suivi": "IRM + consultation à 3 mois, puis /3–4 mois."
+      }
+    },
+    "m07_os_pall_8_1": {
+      "label": "Méta osseuse (hors rachis) — palliatif 8 Gy / 1 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "8|1|8",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Métastase osseuse extra-rachidienne à visée antalgique, 8 Gy en fraction unique, standard palliatif selon RecoRad 2025.",
+        "efficacite": "Réponse antalgique globale ≈ 60-70 % ; retraitement plus fréquent qu'après multifractionné.",
+        "tolerance": "Précoce : pain flare, réaction locale de faible grade. Tardive : rare.",
+        "suivi": "Évaluation antalgique à 4–6 semaines ; imagerie à la demande."
+      }
+    },
+    "m08_os_postop_30_10": {
+      "label": "Méta osseuse — prophylactique / post-op 30 Gy / 10 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "30|10|3",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Irradiation 30 Gy / 10 fr d'une lésion osseuse à risque fracturaire ou en post-opératoire (après ostéosynthèse/prothèse), visant la consolidation et le contrôle local, selon RecoRad 2025 et Willeumier 2016.",
+        "efficacite": "Amélioration du contrôle local, du statut fonctionnel et de la reminéralisation. Réduction du risque d'événement osseux ultérieur en contexte prophylactique/post-op.",
+        "tolerance": "Précoce : réaction locale, selon site nausées/diarrhée de faible grade, pain flare. Tardive : rare.",
+        "suivi": "Consultation à 1 mois ; imagerie de contrôle selon site et symptômes."
+      }
+    },
+    "m09_os_sbrt_27_3": {
+      "label": "Méta osseuse — SBRT 27 Gy / 3 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "27|3|9",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique osseuse 27 Gy / 3 fr en situation oligométastatique ou de contrôle local durable, selon le guideline ISRS 2025.",
+        "efficacite": "Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.",
+        "tolerance": "Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.",
+        "suivi": "Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année."
+      }
+    },
+    "m10_os_sbrt_30_5": {
+      "label": "Méta osseuse — SBRT 30 Gy / 5 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Osseuse",
+      "schema": "30|5|6",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Schéma stéréotaxique osseux en 5 fractions pour lésion volumineuse ou proche d'un OAR critique, le fractionnement sécurisant les OAR de voisinage, selon ISRS 2025.",
+        "efficacite": "Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.",
+        "tolerance": "Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.",
+        "suivi": "Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année."
+      }
+    },
+    "m11_gg_pelv_35_5": {
+      "label": "Méta ganglionnaire pelvienne — SBRT 35 Gy / 5 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Ganglionnaire",
+      "schema": "35|5|7",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "pelvis",
+      "courrier": {
+        "justification": "Traitement stéréotaxique d'une adénopathie pelvienne oligométastatique (fréquemment d'origine prostatique), visant à retarder le traitement systémique et prolonger la survie sans progression, selon les essais STOMP (Ost 2018) et ORIOLE (Phillips 2020), l'essai RADIOSA (association à l'hormonothérapie) et les recommandations EAU-ESTRO 2026.",
+        "efficacite": "Allongement de la survie sans progression et de l'intervalle sans traitement systémique (STOMP, ORIOLE). Bénéfice renforcé en association à l'hormonothérapie (RADIOSA).",
+        "tolerance": "Précoce : troubles digestifs/urinaires de faible grade selon topographie. Tardive : toxicité digestive/urinaire tardive rare si contraintes respectées.",
+        "suivi": "Imagerie (TEP/TDM selon primitif) + PSA si prostate, consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "m12_surrenale_50_5": {
+      "label": "Méta surrénalienne — SBRT 50 Gy / 5 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Surrénalienne",
+      "schema": "50|5|10",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "abdomen",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique d'une métastase surrénalienne en situation oligométastatique, schéma 50 Gy / 5 fr à visée de contrôle local ablatif, selon le guideline ISRS 2025.",
+        "efficacite": "Contrôle local élevé : > 80 % à 1 an et > 70 % à 2 ans.",
+        "tolerance": "Précoce : nausées, asthénie, gastrite/douleur épigastrique. Tardive : ulcération gastro-duodénale, atteinte rénale — contraintes digestives et rénales déterminantes. Absence de toxicité de grade 3-4 décrite dans la littérature.",
+        "suivi": "Imagerie + consultation à 3 mois, puis /3–4 mois."
+      }
+    },
+    "m13_iet_30_10": {
+      "label": "Méta cérébrales — IET 30 Gy / 10 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Cérébrale",
+      "schema": "30|10|3",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Irradiation encéphalique totale 30 Gy / 10 fr pour métastases cérébrales multiples non accessibles à la radiochirurgie, ou en situation palliative, selon RecoRad 2025. Discuter la préservation hippocampique ± mémantine selon le pronostic ; en cas de pronostic très défavorable, la question du bénéfice de l'IET vs soins de support se pose.",
+        "efficacite": "Contrôle symptomatique et amélioration de la qualité de vie ; contrôle intracrânien dépendant du type histologique à moyen terme.",
+        "tolerance": "Précoce : asthénie, alopécie, céphalées/nausées (œdème — corticoïdes), otite séreuse. Tardive : troubles cognitifs / mnésiques, alopécie définitive possible.",
+        "suivi": "Consultation à 1 mois ; IRM encéphalique selon évolution clinique."
+      }
+    },
+    "m14_pulm_30_1": {
+      "label": "Méta pulmonaire — SBRT 30 Gy / 1 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Pulmonaire",
+      "schema": "30|1|30",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "Radiothérapie stéréotaxique en dose unique 30 Gy d'une métastase pulmonaire périphérique oligométastatique, non inférieure au schéma multifractionné pour le contrôle local dans l'essai SAFRON II (JAMA Oncol 2021), cohérente avec RTOG 0915 (Videtic 2019) et RecoRad 2025.",
+        "efficacite": "Contrôle local ≈ 90 % à 1 an.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "m15_pulm_495_3": {
+      "label": "Méta pulmonaire — SBRT 49,5 Gy / 3 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Pulmonaire",
+      "schema": "49.5|3|16.5",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "Schéma stéréotaxique 49,5 Gy / 3 fr pour métastase pulmonaire périphérique, standard de dose ablative selon les recommandations ESTRO-ACROP 2017 et RecoRad 2025.",
+        "efficacite": "Contrôle local ≈ 90 % à 1 an.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "m16_pulm_50_5": {
+      "label": "Méta pulmonaire — SBRT 50 Gy / 5 fr",
+      "contexte": "meta",
+      "pathologie": "",
+      "metaLoc": "Pulmonaire",
+      "schema": "50|5|10",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "Schéma stéréotaxique en 5 fractions pour lésion centrale ou proche d'un OAR critique (paroi, bronche, œsophage, plexus), le fractionnement sécurisant les OAR, préféré en situation centrale, selon ESTRO-ACROP 2017 et RecoRad 2025.",
+        "efficacite": "Contrôle local ≈ 90 % à 1 an.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p01_gliome_g1_54_30": {
+      "label": "Gliome adulte grade 1 — 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "LGG",
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Tumeur gliale de bas grade circonscrite (grade 1) de l'adulte, radiothérapie 54 Gy / 30 fr en cas de résidu évolutif ou de forme non résécable, selon le guideline EANO-EURACAN-SNO 2022 (Rudà).",
+        "efficacite": "Contrôle local > 70 % après chirurgie non complète.",
+        "tolerance": "Précoce : asthénie, alopécie en regard, céphalées/nausées transitoires. Tardive : troubles cognitifs, troubles endocriniens selon topographie, radionécrose rare, alopécie définitive rare.",
+        "suivi": "IRM + consultation à 3 mois, puis /6 mois selon évolution."
+      }
+    },
+    "p02_gliome_g2_54_30": {
+      "label": "Gliome adulte grade 2 — 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "LGG",
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Gliome diffus de l'adulte grade 2, radiothérapie 54 Gy / 30 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).",
+        "efficacite": "Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).",
+        "tolerance": "Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.",
+        "suivi": "IRM + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p02b_gliome_g3_594_33": {
+      "label": "Gliome adulte grade 3 — 59,4 Gy / 33 fr",
+      "contexte": "primitif",
+      "pathologie": "HGG",
+      "schema": "59.4|33|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Gliome diffus de l'adulte grade 3, radiothérapie 59,4 Gy / 33 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).",
+        "efficacite": "Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).",
+        "tolerance": "Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.",
+        "suivi": "IRM + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p03_lgg_enfant_504_28": {
+      "label": "LGG enfant — 50,4 Gy / 28 fr",
+      "contexte": "primitif",
+      "pathologie": "LGG",
+      "pedia": true,
+      "schema": "50.4|28|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Gliome de bas grade de l'enfant, radiothérapie 50,4 Gy / 28 fr en 2e/3e ligne (après échec chirurgie/chimiothérapie ou progression), selon le guideline SIOPE 2024 (Roka). Protonthérapie à privilégier si disponible pour l'épargne des OAR.",
+        "efficacite": "Contrôle local élevé à long terme ; survie globale favorable.",
+        "tolerance": "Précoce : asthénie, alopécie, réactions cutanées. Tardive : troubles endocriniens, cognitifs, vasculaires ; risque de second cancer.",
+        "suivi": "IRM + consultation à 3 mois, puis /6 mois ; suivi endocrinien et neurocognitif au long cours."
+      }
+    },
+    "p04_hgg_enfant_54_30": {
+      "label": "HGG enfant — 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "HGG",
+      "pedia": true,
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Gliome de haut grade de l'enfant, radiothérapie 54 Gy / 30 fr sur lit tumoral, selon le guideline SIOPE 2025.",
+        "efficacite": "Pronostic réservé ; la radiothérapie prolonge le contrôle local et la survie sans être curative dans la majorité des cas.",
+        "tolerance": "Précoce : asthénie, alopécie, céphalées/nausées transitoires. Tardive : troubles cognitifs et endocriniens, radionécrose rare.",
+        "suivi": "IRM + consultation à 1–3 mois (attention pseudo-progression), puis /2–3 mois."
+      }
+    },
+    "p05_dipg_54_30": {
+      "label": "DIPG — 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "DIPG",
+      "pedia": true,
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Gliome infiltrant du tronc cérébral (DIPG), radiothérapie 54 Gy / 30 fr — traitement de référence à visée de contrôle symptomatique, selon le protocole BIOMEDE 2.",
+        "efficacite": "Amélioration symptomatique chez la majorité des enfants ; survie globale médiane ≈ 10–12 mois — pronostic très défavorable.",
+        "tolerance": "Précoce : asthénie, alopécie, aggravation transitoire possible (œdème — corticoïdes). Tardive : peu documentée du fait du pronostic.",
+        "suivi": "IRM + consultation à 1 mois (attention pseudo-progression), puis rapproché selon clinique."
+      }
+    },
+    "p06_craniopharyngiome_54_30": {
+      "label": "Craniopharyngiome — 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "Craniopharyngiome",
+      "schema": "54|30|1.8",
+      "technique": "Protonthérapie",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Craniopharyngiome (adulte ou enfant), radiothérapie 54 Gy / 30 fr après chirurgie (résiduel ou récidive), selon les recommandations SFCE 2024 et, chez l'enfant, le guideline UK (Gan 2023). Protonthérapie privilégiée chez l'enfant pour l'épargne hypothalamo-hypophysaire, optique et des lobes temporaux (séquelles cognitives).",
+        "efficacite": "Contrôle local excellent (≈ 90 % et plus à long terme).",
+        "tolerance": "Précoce : asthénie, céphalées, pseudo-progression jusqu'à un an après le traitement. Tardive : troubles endocriniens (panhypopituitarisme), troubles visuels, atteinte hypothalamique (troubles pondéraux/comportementaux), troubles cognitifs, atteinte vasculaire.",
+        "suivi": "IRM + consultation à 3 mois, puis /6–12 mois ; suivi endocrinien et ophtalmologique au long cours."
+      }
+    },
+    "p07_medullo_ics_234": {
+      "label": "Médulloblastome — ICS 23,4 Gy (+ boost)",
+      "contexte": "primitif",
+      "pathologie": "Médulloblastome",
+      "pedia": true,
+      "schema": "23.4|13|1.8",
+      "technique": "VMAT",
+      "oarRegion": "medullo",
+      "courrier": {
+        "justification": "Médulloblastome de l'enfant à risque standard, irradiation cranio-spinale (ICS) 23,4 Gy suivie d'un boost sur la fosse postérieure / le lit tumoral (à ajouter), selon le guideline SIOPE 2025 (Bailey) ; contourage selon Ajithkumar 2018.",
+        "efficacite": "Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).",
+        "tolerance": "Précoce : hématotoxicité (association chimio), asthénie, alopécie, nausées, œsophagite/mucite selon niveau. Tardive : troubles neurocognitifs, endocriniens, de croissance (rachis), ototoxicité, risque cardiaque/gonadique, second cancer.",
+        "suivi": "IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours."
+      }
+    },
+    "p08_medullo_ics_36": {
+      "label": "Médulloblastome — ICS 36 Gy (+ boost)",
+      "contexte": "primitif",
+      "pathologie": "Médulloblastome",
+      "pedia": true,
+      "schema": "36|20|1.8",
+      "technique": "VMAT",
+      "oarRegion": "medullo",
+      "courrier": {
+        "justification": "Médulloblastome de l'enfant à haut risque, ICS 36 Gy suivie d'un boost (à ajouter), selon SIOPE 2025 (Bailey) ; contourage Ajithkumar 2018.",
+        "efficacite": "Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).",
+        "tolerance": "Mêmes principes que le risque standard, avec une toxicité tardive potentiellement majorée par la dose ICS plus élevée (neurocognitif, endocrinien, croissance rachidienne).",
+        "suivi": "IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours."
+      }
+    },
+    "p09_nsclc_i_30_1": {
+      "label": "NSCLC stade I — SBRT 30 Gy / 1 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "30|1|30",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC de stade précoce périphérique, inopérable ou refus chirurgical, radiothérapie stéréotaxique en dose unique 30 Gy, selon RTOG 0915 (Videtic 2019) et les recommandations ESTRO-ACROP 2017.",
+        "efficacite": "Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p10_nsclc_i_54_3": {
+      "label": "NSCLC stade I — SBRT 54 Gy / 3 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "54|3|18",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC de stade précoce périphérique, schéma ablatif 54 Gy / 3 fr (BED élevée), standard pour lésion périphérique éloignée de la paroi et des OAR centraux, selon ESTRO-ACROP 2017.",
+        "efficacite": "Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p11_nsclc_i_50_5": {
+      "label": "NSCLC stade I — SBRT 50 Gy / 5 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "50|5|10",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC de stade précoce, schéma 50 Gy / 5 fr adapté aux lésions proches de la paroi ou modérément centrales, selon ESTRO-ACROP 2017.",
+        "efficacite": "Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.",
+        "tolerance": "Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.",
+        "suivi": "TDM thoracique + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p12_nsclc_central_50_5": {
+      "label": "NSCLC central — SBRT 5 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "50|5|10",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC de stade précoce central, schéma stéréotaxique en 5 fractions (fractionnement de sécurité pour bronche/œsophage/gros vaisseaux), selon ESTRO-ACROP 2017.",
+        "efficacite": "Contrôle local élevé.",
+        "tolerance": "Vigilance toxicité centrale (hémoptysie, sténose bronchique, œsophagite) — contraintes des structures centrales déterminantes.",
+        "suivi": "TDM + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p13_nsclc_ultracentral_60_15": {
+      "label": "NSCLC ultra-central — 15 fr (VMAT)",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|15|4",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC ultra-central (au contact de l'arbre bronchique proximal/œsophage), schéma hypofractionné modéré en 15 fractions privilégié à la stéréotaxie hypofractionnée pour limiter la toxicité sévère, selon l'essai LUSTRE (JAMA Oncol 2024).",
+        "efficacite": "Contrôle local > 80 % à 3 ans avec profil de toxicité amélioré en ultra-central vs SBRT (LUSTRE).",
+        "tolerance": "Précoce : œsophagite, toux, pneumopathie radique ; toux grade 1-2 : 20 % ; dyspnée grade 1-2 : 20 % ; fatigue grade 1-2 : 11 % ; pas de toxicité de grade 3. Tardive : sténose bronchique, hémoptysie (moindre qu'en SBRT ultra-central).",
+        "suivi": "TDM + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p14_nsclc_la_pacific_60_30": {
+      "label": "NSCLC LA — RCC + durvalumab (PACIFIC) 60 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC localement avancé non résécable (stade III), radiochimiothérapie concomitante 60 Gy / 30 fr suivie de consolidation par durvalumab (immunothérapie), selon l'essai PACIFIC — standard actuel.",
+        "efficacite": "Gain en survie sans progression et en survie globale apporté par le durvalumab en consolidation (PACIFIC) ; 42 % de survie à 5 ans.",
+        "tolerance": "Précoce : œsophagite (souvent grade 2–3), pneumopathie radique, asthénie, hématotoxicité (chimio). Tardive/immuno : pneumopathie (radique + immuno-induite) 30 % de grade 1-2 (radiologique), 15 % de grade > 2 (clinique), toxicités immunes (thyroïde, etc.).",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois ; surveillance de la tolérance au durvalumab."
+      }
+    },
+    "p15_nsclc_la_rcc_60_30": {
+      "label": "NSCLC LA — RCC concomitante 60 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC localement avancé, radiochimiothérapie concomitante 60 Gy / 30 fr (sans immunothérapie de consolidation, si contre-indication/non-indication), la dose de 60 Gy restant le standard (pas de bénéfice de l'escalade à 74 Gy), selon RTOG 0617.",
+        "efficacite": "60 Gy = standard ; l'escalade de dose à 74 Gy n'améliore pas la survie (et l'aggrave) — RTOG 0617.",
+        "tolerance": "Précoce : œsophagite (18 % grade 2-3), pneumopathie radique (< 10 %), asthénie, hématotoxicité. Tardive : fibrose, toxicité cardiaque.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois."
+      }
+    },
+    "p16_nsclc_la_pacific6_60_30": {
+      "label": "NSCLC LA — RCC séquentielle + durvalumab (PACIFIC-6) 60 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC localement avancé non éligible à la concomitance, radiochimiothérapie séquentielle puis consolidation par durvalumab, selon l'essai PACIFIC-6.",
+        "efficacite": "Consolidation par durvalumab faisable et active après RCC séquentielle (profil bénéfice/tolérance favorable — PACIFIC-6) ; 56 % de survie globale à 3 ans.",
+        "tolerance": "Proche de la RCC concomitante ; pneumopathie (radique + immuno) 37 % tout grade et 5 % clinique ; toxicités immunes.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois ; surveillance durvalumab."
+      }
+    },
+    "p17_nsclc_la_excl_60_15": {
+      "label": "NSCLC LA — RT exclusive 60 Gy / 15 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|15|4",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC localement avancé chez un patient non candidat à une chimiothérapie, radiothérapie exclusive hypofractionnée 60 Gy / 15 fr, schéma raccourci à visée de contrôle local, selon Iyengar 2021.",
+        "efficacite": "Contrôle local et survie acceptables en l'absence d'option de RCC ; schéma pragmatique.",
+        "tolerance": "Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose ; vigilance dose-volume accrue du fait de la dose/fraction élevée.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois."
+      }
+    },
+    "p18_nsclc_la_excl_60_30": {
+      "label": "NSCLC LA — RT exclusive 60 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "NSCLC localement avancé, radiothérapie exclusive normofractionnée 60 Gy / 30 fr quand la chimiothérapie n'est pas réalisable mais qu'un fractionnement standard est préféré, selon Iyengar 2021 et RTOG 0617 (60 Gy = dose de référence).",
+        "efficacite": "Contrôle local et survie acceptables en l'absence d'option de RCC ; profil de tolérance de fractionnement standard.",
+        "tolerance": "Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose, toxicité cardiaque.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois."
+      }
+    },
+    "p19_nsclc_la_port_54_30": {
+      "label": "NSCLC LA — adjuvant (PORT) 54 Gy / 30 fr",
+      "contexte": "primitif",
+      "pathologie": "NSCLC",
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "Radiothérapie post-opératoire (PORT) 54 Gy / 30 fr pour NSCLC réséqué pN2, indication à poser au cas par cas : l'essai Lung ART n'a pas montré de bénéfice en survie sans maladie et impose une sélection prudente (rapport bénéfice/toxicité, notamment cardiaque).",
+        "efficacite": "Pas de bénéfice démontré en survie sans maladie en pN2 tout-venant (Lung ART) → indication restreinte / discutée en RCP.",
+        "tolerance": "Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : toxicité cardiaque et pulmonaire.",
+        "suivi": "TDM + consultation à 3 mois, puis /3–6 mois."
+      }
+    },
+    "p20_sclc_la_bifrac_45_30": {
+      "label": "SCLC LA — RCC bifractionnée 45 Gy / 30 fr (BID) + durvalumab (ADRIATIC)",
+      "contexte": "primitif",
+      "pathologie": "SCLC",
+      "schema": "45|30|1.5",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "CBPC localisé (limited-stage), radiochimiothérapie concomitante bifractionnée 45 Gy / 30 fr (1,5 Gy × 2/j sur ~15 jours — schéma de Turrisi) suivie d'une consolidation par durvalumab, selon l'essai ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux). NB : bifractionné (2 séances/j) — vérifier nb séances / EQD2 ; jeu de contraintes OAR dédié « SCLC bifrac » à charger.",
+        "efficacite": "Gain de survie globale et sans progression, médiane de survie 56 mois, apporté par le durvalumab en consolidation (ADRIATIC).",
+        "tolerance": "Précoce : œsophagite (souvent marquée en bifractionné), pneumopathie radique (3 % de grade 3-4 et 38 % tout grade), hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP (irradiation cérébrale prophylactique) ; surveillance durvalumab."
+      }
+    },
+    "p21_sclc_la_rcc_60_30": {
+      "label": "SCLC LA — RCC concomitante 60 Gy / 30 fr + durvalumab (ADRIATIC)",
+      "contexte": "primitif",
+      "pathologie": "SCLC",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "thorax",
+      "courrier": {
+        "justification": "CBPC localisé, radiochimiothérapie concomitante normofractionnée 60 Gy / 30 fr (alternative au bifractionné) suivie de consolidation par durvalumab, selon ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux).",
+        "efficacite": "Gain de survie globale et sans progression apporté par le durvalumab en consolidation (ADRIATIC).",
+        "tolerance": "Précoce : œsophagite (en principe moindre qu'en bifractionné), pneumopathie radique, hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.",
+        "suivi": "TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP ; surveillance durvalumab."
+      }
+    },
+    "meningiome_g1": {
+      "label": "Méningiome G1",
+      "contexte": "primitif",
+      "pathologie": "Méningiome",
+      "schema": "54|30|1.8",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Le méningiome G1 est bénin ; la stratégie est hiérarchisée (EANO 2021, NCCN). \nPetite lésion asymptomatique (< 3 cm) → surveillance. \nAprès exérèse, la RT n'est pas systématique :\n- le bras bas risque de RTOG 0539 (G1 réséqué, GTR ou STR) est observé sans RT. \n- La RT (adjuvante ou exclusive) est retenue pour : lésion inopérable/symptomatique/évolutive (RT exclusive), résidu significatif ou lésion en site à risque, et récidive.",
+        "efficacite": "Radiochirurgie (SRS) — schéma de réf. : 12-16 Gy en fraction unique (petite lésion, à distance des voies optiques). \nContrôle local 5 ans 86-100 %, 10 ans > 90 % ; série dédiée G1 : CL 5/10 ans 97 %/95 % (dose médiane 15 Gy). \nRT fractionnée / SRT — schéma de réf. : 50,4-54 Gy en 28-30 fractions de 1,8 Gy (ESTRO-ACROP : 45-60 Gy / 25-33 fr). Contrôle local 5 ans 90-95 %. Préférée pour lésions volumineuses ou proches des voies optiques/tronc. \nOption hypofractionnée SRT (ex. 25 Gy/5 fr) selon plateau.\nRécidive G1 → RT 54 Gy/30 fr (bras intermédiaire RTOG 0539) : SSP 3 ans 96 %, échec local 2 %.",
+        "tolerance": "SRS : œdème péritumoral radio-induit (≈ 20-25 %, le plus souvent transitoire/pauci-symptomatique, plus fréquent ≥ 14 Gy) ; radionécrose rare ; neuropathie crânienne selon site (voies optiques, sinus caverneux).\n\nRT fractionnée (RTOG 0539, IMRT/3D 54 Gy) : effets grade 1-2, aucun grade 3 lié au protocole ; rares effets tardifs (ex. baisse auditive subjective). \nPoints de vigilance selon localisation : neuropathie optique (favorise le fractionnement en périoptique), hypopituitarisme (sellaire/parasellaire), audition.\n\nRisques tardifs : compte tenu de la longue espérance de vie en pathologie bénigne, minimiser la dose intégrale (conformation, stéréotaxie) — risque faible mais non nul de neoplasie radio-induite et d'effets neurocognitifs.",
+        "suivi": "IRM : EANO — tous les 12 mois, puis après 5 ans tous les 2 ans ; \nNCCN — à 3, 6, 12 mois, puis tous les 6-12 mois pendant 5 ans, puis tous les 1-3 ans.\nÉvaluation de réponse : critères RANO méningiome.\nSurveillance RT-spécifique : œdème/radionécrose (IRM ± perfusion), bilan endocrinien si champ sellaire, ophtalmologique (acuité/champ visuel) si périoptique."
+      }
+    },
+    "meningiome_g2": {
+      "label": "Méningiome G2",
+      "contexte": "primitif",
+      "pathologie": "Méningiome",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Le G2 récidive dans ≈ 30-58 % à 5 ans après chirurgie seule (protocole ROAM). \nConsensus EANO/NCCN : RT adjuvante recommandée après résection subtotale (STR) et pour toute récidive. \nAprès résection complète (GTR, Simpson I-III), la RT adjuvante reste débattue : EANO présente surveillance et RT comme deux options sans trancher pour le cas individuel.",
+        "efficacite": "GTR + RT 54 Gy/30 fr (RTOG 0539, bras intermédiaire, IMRT/3D) : SSP 3 ans 96 %, échec local 2 %.\nRésection complète + RT 60 Gy/30 fr (EORTC 22042) : SSP 3 ans 88,7 % (vs 70 % attendu → supériorité au contrôle historique) ; récidive 14,3 % à 3 ans.\nLong terme (RTOG 0539, cohorte intermédiaire mixte G1réc/G2) : SSP 10 ans 72,2 %, SG 84,7 %.\nSchéma RT de référence : \nGTR → 54-60 Gy ; \nSTR → 60 Gy ; 30 fractions de 1,8-2 Gy. \nTechnique IMRT/VMAT (± SIB 60/54 Gy), 3D-CRT acceptable ; protons en option (base du crâne, sujet jeune) sans gain de contrôle démontré.\nSignal vs preuve : bénéfice sur le contrôle local solide ; bénéfice de survie non démontré et gain après GTR non tranché (attente phases III).",
+        "tolerance": "RT 60 Gy (EORTC 22042) : \ntoxicité tardive grade 3-4 ≈ 9-14 % (crise comitiale, névrite/rétinopathie optique, ischémie cérébrale) \nRT 54 Gy (RTOG 0539) : effets grade 1-2, toxicité sévère minime \nPoints de vigilance : voies optiques, tronc, cognition (volume cérébral irradié).",
+        "suivi": "IRM : EANO — tous les 6 mois, après 5 ans tous les 12 mois / NCCN — à 3/6/12 mois puis tous les 6-12 mois (5 ans) puis 1-3 ans.\nRéponse : critères RANO méningiome.\nSurveillance RT-spécifique : \nradionécrose/œdème, bilan visuel si périoptique, endocrinien si sellaire, neurocognitif si large volume."
+      }
+    },
+    "meningiome_g3": {
+      "label": "Méningiome G3",
+      "contexte": "primitif",
+      "pathologie": "Méningiome",
+      "schema": "60|30|2",
+      "technique": "VMAT",
+      "oarRegion": "encephale",
+      "courrier": {
+        "justification": "Le G3 est malin, à fort risque de récidive locale et de décès. \nConsensus EANO/NCCN : RT adjuvante recommandée pour tout G3, quelle que soit l'étendue de résection (GTR ou STR). C'est l'indication de RT la moins controversée des trois grades. \n⚠️ Preuve = phase II (RTOG 0539 haut risque, EORTC 22042) et rétrospectives.",
+        "efficacite": "RTOG 0539 haut risque (majorité G3 ± G2 STR/récidivant, RT 60 Gy/30 fr) : long terme SSP 10 ans 42,5 %, SG 51,1 % — traduit le pronostic sévère malgré la RT.\nEORTC 22042 haut risque : IMRT SIB 60 Gy (haute dose) / 54 Gy (basse dose) en 30 fr ; strate G3 de moins bon pronostic que G2.\nSchéma RT de référence : 59,4-60 Gy en 30-33 fractions de 1,8-2 Gy, marges CTV plus larges qu'en bas grade (risque infiltrant). \nIMRT/VMAT ± SIB ; protons en option. RT précoce postopératoire.\nSignal vs preuve : RT = standard de fait, mais contrôle et survie restent limités ; pas de bénéfice de survie établi par essai randomisé.",
+        "tolerance": "RT haute dose (60 Gy) : toxicité tardive grade 3-4 ≈ 9-14 % (EORTC 22042 : névrite/rétinopathie optique, comitialité, ischémie), majorée par volumes larges et OAR proches.",
+        "suivi": "IRM rapprochée : EANO — rythme selon l'évolution clinique (soutenu) ; NCCN — tous les 2-4 mois les 3 premières années, puis tous les 3-6 mois.\nSurveillance RT-spécifique : radionécrose vs récidive (IRM multimodale, ± TEP-DOTATOC), toxicité visuelle/endocrinienne/cognitive selon site."
+      }
+    }
+  },
+  "groups": [
+    {
+      "label": "Primitifs — Neuro",
+      "ids": [
+        "gbm_6030",
+        "gbm_4015",
+        "p01_gliome_g1_54_30",
+        "p02_gliome_g2_54_30",
+        "p02b_gliome_g3_594_33",
+        "p03_lgg_enfant_504_28",
+        "p04_hgg_enfant_54_30",
+        "p05_dipg_54_30",
+        "p06_craniopharyngiome_54_30",
+        "p07_medullo_ics_234",
+        "p08_medullo_ics_36",
+        "meningiome_g1",
+        "meningiome_g2",
+        "meningiome_g3"
+      ]
+    },
+    {
+      "label": "Primitifs — Poumon",
+      "ids": [
+        "p09_nsclc_i_30_1",
+        "p10_nsclc_i_54_3",
+        "p11_nsclc_i_50_5",
+        "p12_nsclc_central_50_5",
+        "p13_nsclc_ultracentral_60_15",
+        "p14_nsclc_la_pacific_60_30",
+        "p15_nsclc_la_rcc_60_30",
+        "p16_nsclc_la_pacific6_60_30",
+        "p17_nsclc_la_excl_60_15",
+        "p18_nsclc_la_excl_60_30",
+        "p19_nsclc_la_port_54_30",
+        "p20_sclc_la_bifrac_45_30",
+        "p21_sclc_la_rcc_60_30"
+      ]
+    },
+    {
+      "label": "Primitifs — Os",
+      "ids": [
+        "poan"
+      ]
+    },
+    {
+      "label": "Métastases — Cérébrales / IET",
+      "ids": [
+        "meta_cer_srs_18",
+        "meta_cer_srt_27",
+        "meta_cer_srt_30",
+        "m13_iet_30_10"
+      ]
+    },
+    {
+      "label": "Métastases — Rachis",
+      "ids": [
+        "m01_rachis_pall_8_1",
+        "m02_rachis_pall_compl_8_1",
+        "m03_rachis_compression_30_10",
+        "m04_rachis_dosis_485_10",
+        "m05_rachis_sc24_24_2",
+        "m06_rachis_sbrt_35_5"
+      ]
+    },
+    {
+      "label": "Métastases — Os (hors rachis)",
+      "ids": [
+        "m07_os_pall_8_1",
+        "m08_os_postop_30_10",
+        "m09_os_sbrt_27_3",
+        "m10_os_sbrt_30_5"
+      ]
+    },
+    {
+      "label": "Métastases — Ganglionnaire",
+      "ids": [
+        "m11_gg_pelv_35_5"
+      ]
+    },
+    {
+      "label": "Métastases — Surrénale",
+      "ids": [
+        "m12_surrenale_50_5"
+      ]
+    },
+    {
+      "label": "Métastases — Pulmonaire",
+      "ids": [
+        "m14_pulm_30_1",
+        "m15_pulm_495_3",
+        "m16_pulm_50_5"
+      ]
+    }
+  ]
+}
