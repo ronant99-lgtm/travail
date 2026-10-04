@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 04/10/2026 18:46:22 — templates_bibliotheque.json sur 0__FORMULAIRE_v75.html. Patient **fictif** pour les aperçus.*
+*Généré le 04/10/2026 18:55:46 — templates_bibliotheque.json sur 0__FORMULAIRE_v76.html. Patient **fictif** pour les aperçus.*
 
 **47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 4 remarque(s) ℹ️.
 

@@ -273,6 +273,16 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Colonnes T-U-V à la clôture | Laissées vides (elles concernent le suivi) |
 | Anciennes versions du Formulaire sur M: | Supprimées de M: (une copie existe ailleurs) |
 
+### Décisions du 04/10/2026 (templates et gradient)
+
+| Sujet | Décision |
+|---|---|
+| Templates « Méta osseuse (hors rachis) » | La région OAR « rachis » est gardée ; elle est ajustée à la main au cas par cas |
+| Template DOSIS (rachis SBRT, 10 fr) | Inchangé : il ouvre un tableau spécifique qui fonctionne bien |
+| Mise en page du courrier (« le patient / la patiente », etc.) | À reprendre plus tard |
+| Référence interne du GI de Paddick | Établie sur des plans DCAT, propre au service ; validité étendue au VMAT (Formulaire v76, gradient v3) |
+| Calcul de la référence GI | Exige le V100 ; plus d'approximation par le volume PTV |
+
 ## 13. Questions en suspens
 
 Aucune pour l'instant.
