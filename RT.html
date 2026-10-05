@@ -404,6 +404,9 @@ body {
 }
 .step-card.fait       { background: var(--fait-bg); border-color: var(--fait-border); }
 .step-card.en-attente { background: var(--attente-bg); border-color: var(--attente-border); }
+.step-card.non-fait   { background: var(--attente-bg); border-color: var(--attente-border); }
+.step-card.cliquable  { cursor: pointer; }
+.step-card.cliquable:hover { box-shadow: 0 0 0 2px var(--attente-border); }
 .step-card.urgent     { background: var(--urgent-bg); border-color: var(--urgent-border); }
 .step-card.na         { background: var(--na-bg); border-color: var(--na-border); opacity: .6; }
 .step-card.info       { background: var(--info-bg); border-color: var(--info-border); }
@@ -418,6 +421,7 @@ body {
 }
 .step-card.fait       .step-title { color: var(--fait-fg); }
 .step-card.en-attente .step-title { color: var(--attente-fg); }
+.step-card.non-fait   .step-title { color: var(--attente-fg); }
 .step-card.urgent     .step-title { color: var(--urgent-fg); }
 .step-card.na         .step-title { color: var(--na-fg); }
 .step-card.info       .step-title { color: var(--info-fg); }
@@ -438,6 +442,7 @@ body {
 }
 .step-card.fait       .step-badge { background: var(--fait-badge-bg); color: var(--fait-badge-fg); }
 .step-card.en-attente .step-badge { background: var(--attente-badge-bg); color: var(--attente-badge-fg); }
+.step-card.non-fait   .step-badge { background: var(--attente-badge-bg); color: var(--attente-badge-fg); }
 .step-card.urgent     .step-badge { background: var(--urgent-badge-bg); color: var(--urgent-badge-fg); }
 .step-card.na         .step-badge { background: var(--na-border); color: var(--badge-fg); }
 .step-card.info       .step-badge { background: var(--info-badge-bg); color: var(--info-badge-fg); }
@@ -1052,6 +1057,7 @@ body {
           <select id="f-step-scanner">
             <option value="na">N/A</option>
             <option value="en-attente">En attente</option>
+            <option value="non-fait">Non fait</option>
             <option value="fait">Fait</option>
             <option value="nr">Non renseigné</option>
           </select>
@@ -1061,6 +1067,7 @@ body {
           <select id="f-step-contours">
             <option value="na">N/A</option>
             <option value="en-attente">En attente</option>
+            <option value="non-fait">Non fait</option>
             <option value="fait">Fait</option>
             <option value="nr">Non renseigné</option>
           </select>
@@ -1072,6 +1079,7 @@ body {
           <select id="f-step-dosimetrie">
             <option value="na">N/A</option>
             <option value="en-attente">En attente</option>
+            <option value="non-fait">Non fait</option>
             <option value="fait">Fait</option>
             <option value="urgent">Urgent</option>
             <option value="nr">Non renseigné</option>
@@ -1587,9 +1595,24 @@ function formatDate(d) {
 }
 
 const STEP_LABEL = {
-  'na': 'N/A', 'en-attente': 'En attente', 'fait': 'Fait',
+  'na': 'N/A', 'en-attente': 'En attente', 'non-fait': 'Non fait', 'fait': 'Fait',
   'urgent': 'Urgent', 'nr': 'Non renseigné', 'info': 'En cours'
 };
+
+// Validation manuelle d'une étape (fait ↔ non fait) directement sur la carte.
+// La saisie est conservée aux relectures tant que la fiche ne change pas l'étape
+// (fusion champ par champ : une modification manuelle n'est jamais écrasée).
+function basculerEtape(id, key, el) {
+  const p = patients.find(x => x.id === id); if (!p) return;
+  const champ = 'step_' + key;
+  p[champ] = p[champ] === 'fait' ? 'non-fait' : 'fait';
+  savePatients(patients);
+  if (el) {
+    el.className = 'step-card ' + p[champ] + ' cliquable';
+    el.querySelector('.step-instruction').textContent = STEP_LABEL[p[champ]];
+    el.querySelector('.step-badge').textContent = STEP_LABEL[p[champ]];
+  }
+}
 
 function copyDossier(el) {
   const text = el.textContent.trim();
@@ -1613,7 +1636,8 @@ function renderCard(p) {
 
   const stepsHtml = ['scanner','contours','dosimetrie','traitement'].map(key => {
     const val = p['step_' + key] || 'na';
-    return `<div class="step-card ${val}">
+    const clic = key !== 'traitement' && val !== 'na';
+    return `<div class="step-card ${val}${clic ? ' cliquable' : ''}"${clic ? ` onclick="basculerEtape('${p.id}','${key}',this)" title="Cliquer : fait ↔ non fait"` : ''}>
       <div class="step-title">${key.charAt(0).toUpperCase() + key.slice(1)}</div>
       <div class="step-owner">${p.medecin || '—'}</div>
       <div class="step-instruction">${val === 'na' ? '—' : (STEP_LABEL[val] || val)}</div>
@@ -2112,7 +2136,7 @@ function exportHTML() {
 
       const stepsArr = ['scanner','contours','dosimetrie','traitement'].map(sk => {
         const v = p['step_' + sk] || 'na';
-        const lab = ({'na':'N/A','en-attente':'En attente','fait':'Fait','urgent':'Urgent','nr':'Non renseigné','info':'En cours'})[v] || v;
+        const lab = ({'na':'N/A','en-attente':'En attente','non-fait':'Non fait','fait':'Fait','urgent':'Urgent','nr':'Non renseigné','info':'En cours'})[v] || v;
         return `<div class="step-card ${v}"><div class="step-title">${sk.charAt(0).toUpperCase()+sk.slice(1)}</div><div class="step-owner">${esc(p.medecin||'—')}</div><div class="step-instruction">${v==='na'?'—':lab}</div><span class="step-badge">${lab}</span></div>`;
       }).join('');
 
@@ -2454,18 +2478,15 @@ function parseFicheRT(htmlText, filename) {
   var stepDosimetrie = 'na';
   var stepTraitement = 'na';
 
-  if (dateSD || dateDebut) stepScanner = 'fait';  // si on a un SD ou un début, scanner fait
-  if (dateDebut) {
-    stepContours = 'fait';
-    stepDosimetrie = 'fait';
-  }
-  if (dateDebut && !dateFin) {
-    stepTraitement = 'info'; // en cours
-  }
-  if (dateFin) {
-    var finD = new Date(dateFin);
-    if (finD <= new Date()) stepTraitement = 'fait';
-    else stepTraitement = 'info';
+  if (etape === 'scanner') {
+    // Scanner programmé, non encore passé : scanner, contours, dosimétrie non faits
+    stepScanner = 'non-fait'; stepContours = 'non-fait'; stepDosimetrie = 'non-fait';
+  } else if (etape === 'dosimetrie') {
+    // Date du scanner passée : scanner fait ; contours et dosimétrie à valider à la main
+    stepScanner = 'fait'; stepContours = 'non-fait'; stepDosimetrie = 'non-fait';
+  } else if (etape === 'encours' || etape === 'termine') {
+    stepScanner = 'fait'; stepContours = 'fait'; stepDosimetrie = 'fait';
+    stepTraitement = etape === 'termine' ? 'fait' : 'info';
   }
 
   // ── Suivi ──
@@ -2737,7 +2758,8 @@ async function ecrireStore() {
 }
 
 // ── Lecture des fiches de la racine (avec index : une fiche inchangée n'est pas relue) ──
-let INDEX = { version: 1, fichiers: {} };
+const RT_INDEX_VERSION = 2;   // à incrémenter quand la lecture des fiches change
+let INDEX = { version: RT_INDEX_VERSION, fichiers: {} };
 let DERNIERE_LECTURE = null;
 
 function clePatient(p) {
@@ -2921,7 +2943,7 @@ async function ouvrir(h) {
       storeMtime = f.lastModified;
     }
     var fi = await lireFichier(rt, RT_INDEX);
-    if (fi) { try { INDEX = JSON.parse(await fi.text()); if (!INDEX.fichiers) throw 0; } catch (e) { INDEX = { version: 1, fichiers: {} }; } }
+    if (fi) { try { INDEX = JSON.parse(await fi.text()); if (!INDEX.fichiers || INDEX.version !== RT_INDEX_VERSION) throw 0; } catch (e) { INDEX = { version: RT_INDEX_VERSION, fichiers: {} }; } }
     patients = STORE.patients;
     initConfig();
     boot('Lecture des fiches de M:\\patients…');
