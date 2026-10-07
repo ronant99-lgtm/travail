@@ -1,0 +1,57 @@
+# CLAUDE.md — outils de gestion des patients en radiothérapie
+
+## Contexte
+- Outils HTML **autonomes** (un fichier = un outil, sans serveur ni installation), utilisés par un radiothérapeute sous **Microsoft Edge 119**. Edge n'est pas mis à jour à l'hôpital : n'utiliser que des fonctions disponibles dans Chromium 119.
+- Les vrais fichiers de travail sont sur **`M:\patients`**, un lecteur réseau personnel à accès exclusif. **Ce dépôt GitHub ne sert que de dépôt pour les outils** : l'utilisateur fusionne les PR, puis recopie lui-même les fichiers sur M:.
+- Échanges **en français**, avec un médecin et non un développeur : expliquer simplement, sans jargon.
+- La feuille de route, les décisions prises et l'organisation cible sont dans **`PROJET_LONG_TERME.md`**. Le lire avant toute évolution de fond, et le tenir à jour (étapes livrées et décisions).
+
+## Les fichiers
+| Fichier | Rôle |
+|---|---|
+| `0__FORMULAIRE_vNN.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Chaque patient = une copie complète de ce fichier** (`Fiche_….html`), données comprises. |
+| `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
+| `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
+| `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
+| `extraire_stats.html` | Statistiques et export CSV à partir des fiches. |
+| `CTCAE_v6_cotation.html`, `CIM10_cotation.html` | Outils de cotation, liés depuis le Formulaire et la Fiche patient (chemins `file:///M:/patients/…`). |
+| `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick. |
+| `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
+| `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
+| `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
+
+## Organisation de M:\patients
+- **Racine** : fiches des traitements en cours, plus les outils.
+- **`fin de ttt faite\`** : traitements clos. Contient aussi **`post cslt.xlsx`**, une ligne par traitement depuis 2013, colonnes A à V.
+- **`sans ttt\`** : consultations sans traitement. Nom **sans accent**, volontairement.
+- **`fiches patients\`** : fiches de suivi.
+- **`transmissions\`** : transmissions de vacances.
+- **`_rt\`** : fichiers de `RT.html` : `recap.json`, `index.json`, `sauvegardes\`, `exports\`, `corbeille\`.
+
+## Règles impératives
+- **Aucune donnée patient dans le dépôt.** Ne jamais committer une fiche remplie, un `recap.json` ou un Excel. Les tests utilisent des patients **fictifs**.
+- **`RT.html` ne modifie jamais une fiche.** Il les lit, et les **déplace** seulement : copie vérifiée octet par octet, puis suppression de l'original. Garde-fous `isSameEntry` : un sous-dossier ne doit pas pouvoir être confondu avec la racine, ni la source avec la destination. Il n'efface jamais rien : « Supprimer » déplace dans `_rt\corbeille`.
+- **Contrat implicite entre outils** : `RT.html`, la Fiche patient, `extraire_stats` et les Transmissions lisent les fiches par les **`id` HTML du Formulaire** (`nom`, `dossier`, `ddn`, `date-sd`, `date-debut`, `dose-tot`, `tox-history`, `cim10-data`…). Ne jamais renommer un `id` sans adapter tous les lecteurs.
+- **Numéros de version** : nouvelle version = nouveau nom de fichier (`git mv` vNN → vNN+1), et mise à jour du `<title>` et, pour le Formulaire, de `<meta name="formulaire-rt-version">`. L'utilisateur peut demander de **ne pas changer la version** pour une petite évolution.
+- **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 22 colonnes A→V de `post cslt.xlsx`, séparées par des tabulations ; indicateurs en 1/0 ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
+- **Images** : compressées à l'insertion (1600 px, JPEG 0,8) et stockées une seule fois dans la fiche.
+
+## Points techniques de `RT.html`
+- Les données manuelles du Récap sont dans `STORE`, écrit dans `_rt\recap.json`, avec une sauvegarde quotidienne. En cas de conflit (deux onglets) ou de fichier illisible, rien n'est écrasé.
+- Fusion fiche ↔ saisie manuelle (`finishImportRT`) : `AUTO_FIELDS` avec un instantané `_auto`. Une modification manuelle n'est jamais écrasée tant que la fiche ne change pas ce champ. Les champs préfixés `_` (`_aRevoir`, `_clotureCourrier`…) sont propres à `RT.html` et conservés.
+- **Toute modification de la lecture des fiches (`parseFicheRT`) impose d'incrémenter `RT_INDEX_VERSION`**, sinon l'index du jour garde l'ancienne lecture.
+- Étapes : en attente scanner → scanner, contours et dosimétrie « Non fait » ; en dosimétrie → scanner « Fait », contours et dosimétrie validés au clic ; en cours ou terminé → tout « Fait ».
+
+## Méthode de travail
+- Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
+- **Tester avant chaque PR**, dans Chromium headless (`playwright-core` dans le scratchpad, exécutable `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`) :
+  - générer de vraies fiches avec le Formulaire (remplir les champs, puis `sauvegarderFiche()` et récupérer le téléchargement) ;
+  - pour `RT.html` : servir les fichiers en `http://127.0.0.1`, et remplacer `showDirectoryPicker` par un dossier OPFS (`navigator.storage.getDirectory()`). **Attention** : dans ce bac à sable OPFS, un nom de dossier **accentué** renvoie le dossier parent. Tester avec des noms sans accent ;
+  - vérifier l'absence d'erreur JavaScript et regarder une capture d'écran.
+- **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
+
+## Idées en attente (voir aussi PROJET_LONG_TERME.md)
+- Étape suivante de la feuille de route : **enregistrement direct dans M:** (étape 2 « C ») — une fiche par traitement, données séparées du code, `templates.json` unique.
+- Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
+- Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
+- Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.
