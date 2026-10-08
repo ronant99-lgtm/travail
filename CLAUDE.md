@@ -41,6 +41,7 @@
 - Fusion fiche ↔ saisie manuelle (`finishImportRT`) : `AUTO_FIELDS` avec un instantané `_auto`. Une modification manuelle n'est jamais écrasée tant que la fiche ne change pas ce champ. Les champs préfixés `_` (`_aRevoir`, `_clotureCourrier`…) sont propres à `RT.html` et conservés.
 - **Toute modification de la lecture des fiches (`parseFicheRT`) impose d'incrémenter `RT_INDEX_VERSION`**, sinon l'index du jour garde l'ancienne lecture.
 - Étapes : en attente scanner → scanner, contours et dosimétrie « Non fait » ; en dosimétrie → scanner « Fait », contours et dosimétrie validés au clic ; en cours ou terminé → tout « Fait ».
+- Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
