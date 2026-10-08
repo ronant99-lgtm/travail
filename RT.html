@@ -902,6 +902,7 @@ body {
     <button class="filter-btn" data-filter="suivi">Dossiers à suivre <span class="count-badge" id="cnt-suivi">0</span></button>
     <button class="filter-btn" data-filter="scanner">En attente scanner <span class="count-badge" id="cnt-scanner">0</span></button>
     <button class="filter-btn" data-filter="dosimetrie">En dosimétrie <span class="count-badge" id="cnt-dosimetrie">0</span></button>
+    <button class="filter-btn" data-filter="attente">En attente ttt <span class="count-badge" id="cnt-attente">0</span></button>
     <button class="filter-btn" data-filter="encours">En cours <span class="count-badge" id="cnt-encours">0</span></button>
     <button class="filter-btn" data-filter="termine">Traitement terminé <span class="count-badge" id="cnt-termine">0</span></button>
   </div>
@@ -1320,7 +1321,7 @@ function applyFilters() {
 
 function updateCounts() {
   const cards = document.querySelectorAll('.patient-card');
-  const counts = { all:0, suivi:0, scanner:0, dosimetrie:0, encours:0, termine:0 };
+  const counts = { all:0, suivi:0, scanner:0, dosimetrie:0, attente:0, encours:0, termine:0 };
   cards.forEach(card => {
     counts.all++;
     const e = card.dataset.etape;
@@ -1330,6 +1331,7 @@ function updateCounts() {
   document.getElementById('cnt-encours').textContent = counts.encours;
   document.getElementById('cnt-scanner').textContent = counts.scanner;
   document.getElementById('cnt-dosimetrie').textContent = counts.dosimetrie;
+  document.getElementById('cnt-attente').textContent = counts.attente;
   document.getElementById('cnt-suivi').textContent = counts.suivi;
   document.getElementById('cnt-termine').textContent = counts.termine;
   const countEl = document.getElementById('patient-count');
@@ -1521,11 +1523,16 @@ function localIsoToday() {
 }
 let friseAnchorIso = localIsoToday();
 
-const FRISE_ETAPES = ['suivi', 'scanner', 'dosimetrie', 'encours', 'termine'];
+// Groupe d'affichage : « En attente ttt » = en dosimétrie avec l'étape dosimétrie validée.
+// L'étape enregistrée reste « dosimetrie » (déduite des dates de la fiche) : seul l'affichage change.
+function groupeAffichage(p) {
+  return (p.etape === 'dosimetrie' && p.step_dosimetrie === 'fait') ? 'attente' : p.etape;
+}
+const FRISE_ETAPES = ['suivi', 'scanner', 'dosimetrie', 'attente', 'encours', 'termine'];
 function friseVisiblePatients() {
   const term = (document.getElementById('search-box').value || '').toLowerCase();
   return patients.filter(p => {
-    const etape = FRISE_ETAPES.includes(p.etape) ? p.etape : 'encours';
+    const etape = FRISE_ETAPES.includes(groupeAffichage(p)) ? groupeAffichage(p) : 'encours';
     if (activeEtape !== 'all' && etape !== activeEtape) return false;
     if (term) {
       const hay = [p.nom, p.numero, p.type, p.medecin, p.medext, p.lieu].filter(Boolean).join(' ').toLowerCase();
@@ -1607,6 +1614,12 @@ function basculerEtape(id, key, el) {
   const champ = 'step_' + key;
   p[champ] = p[champ] === 'fait' ? 'non-fait' : 'fait';
   savePatients(patients);
+  if (key === 'dosimetrie' && p.etape === 'dosimetrie') {
+    renderAll(); applyFilters();
+    const carte = document.querySelector('.patient-card[data-id="' + id + '"] .patient-header');
+    if (carte) toggleCard(carte);
+    return;
+  }
   if (el) {
     el.className = 'step-card ' + p[champ] + ' cliquable';
     el.querySelector('.step-instruction').textContent = STEP_LABEL[p[champ]];
@@ -1654,7 +1667,7 @@ function renderCard(p) {
     ${p.imageCaption ? `<div class="img-caption">${escHtml(p.imageCaption)}</div>` : ''}
   </div>` : '';
 
-  return `<div class="patient-card" data-id="${p.id}" data-etape="${p.etape}">
+  return `<div class="patient-card" data-id="${p.id}" data-etape="${groupeAffichage(p)}">
     <div class="patient-header" onclick="toggleCard(this)">
       <span class="dossier-id" onclick="event.stopPropagation();copyDossier(this)" title="Cliquer pour copier">${escHtml(p.numero || '—')}</span>
       <span class="patient-name">${escHtml(p.nom || '—')}</span>
@@ -1725,12 +1738,13 @@ function renderAll() {
     suivi:      { label: 'Dossiers à suivre', sortField: 'dateConsult', sortHint: '↑ consultation', items: [] },
     scanner:    { label: 'En attente scanner', sortField: 'dateSd', sortHint: '↑ date scanner', items: [] },
     dosimetrie: { label: 'En dosimétrie', sortField: 'dateDebut', sortHint: '↑ début ttt', items: [] },
+    attente:    { label: 'En attente ttt', sortField: 'dateDebut', sortHint: '↑ début ttt', items: [] },
     encours:    { label: 'En cours', sortField: 'dateFin',     sortHint: '↑ fin ttt', items: [] },
     termine:    { label: 'Traitement terminé', sortField: 'dateFin', sortHint: '↑ fin ttt', items: [] },
   };
 
   patients.forEach(p => {
-    if (groups[p.etape]) groups[p.etape].items.push(p);
+    if (groups[groupeAffichage(p)]) groups[groupeAffichage(p)].items.push(p);
     else groups.encours.items.push(p);
   });
 
@@ -2103,11 +2117,12 @@ function exportHTML() {
     suivi:      { label:'Dossiers à suivre',    sortField:'dateConsult', hint:'↑ consultation', items:[] },
     scanner:    { label:'En attente scanner',   sortField:'dateSd',      hint:'↑ date scanner', items:[] },
     dosimetrie: { label:'En dosimétrie',        sortField:'dateDebut',   hint:'↑ début ttt',    items:[] },
+    attente:    { label:'En attente ttt',       sortField:'dateDebut',   hint:'↑ début ttt',    items:[] },
     encours:    { label:'En cours',             sortField:'dateFin',     hint:'↑ fin ttt',      items:[] },
     termine:    { label:'Traitement terminé',   sortField:'dateFin',     hint:'↑ fin ttt',      items:[] },
   };
   patients.forEach(p => {
-    if (groupDef[p.etape]) groupDef[p.etape].items.push(p);
+    if (groupDef[groupeAffichage(p)]) groupDef[groupeAffichage(p)].items.push(p);
     else groupDef.encours.items.push(p);
   });
 
@@ -2154,7 +2169,7 @@ function exportHTML() {
       if (p.medext) innerHtml += `<div class="suite-box"><span class="suite-label">Médecin extérieur</span>${esc(p.medext)}</div>`;
       if (p.imageData) innerHtml += `<div class="img-thumbnail" onclick="openLightbox(this.querySelector('img').src)"><img src="${p.imageData}" alt="Image" loading="lazy">${p.imageCaption?`<div class="img-caption">${esc(p.imageCaption)}</div>`:''}</div>`;
 
-      cardsHtml += `<div class="patient-card" data-etape="${p.etape}">
+      cardsHtml += `<div class="patient-card" data-etape="${groupeAffichage(p)}">
   <div class="patient-header" onclick="toggleCard(this)">
     <span class="dossier-id" onclick="event.stopPropagation();copyDossier(this)" title="Cliquer pour copier">${esc(p.numero||'—')}</span>
     <span class="patient-name">${esc(p.nom||'—')}</span>
@@ -2179,6 +2194,7 @@ function exportHTML() {
     suivi: groupDef.suivi.items.length,
     scanner: groupDef.scanner.items.length,
     dosimetrie: groupDef.dosimetrie.items.length,
+    attente: groupDef.attente.items.length,
     encours: groupDef.encours.items.length,
     termine: groupDef.termine.items.length,
   };
@@ -2189,7 +2205,7 @@ function exportHTML() {
   // Données minimales pour la frise figée (déjà présentes en clair dans les cartes)
   const friseData = patients.map(p => ({
     id: p.id, nom: p.nom || '', numero: p.numero || '', type: p.type || '',
-    etape: p.etape || '', medecin: p.medecin || '', lieu: p.lieu || '',
+    etape: groupeAffichage(p) || '', medecin: p.medecin || '', lieu: p.lieu || '',
     dateConsult: p.dateConsult || '', dateSd: p.dateSd || '',
     dateDebut: p.dateDebut || '', dateFin: p.dateFin || ''
   }));
@@ -2224,6 +2240,7 @@ function exportHTML() {
     <button class="filter-btn" data-filter="suivi">Dossiers à suivre <span class="count-badge">${etapeCounts.suivi}</span></button>
     <button class="filter-btn" data-filter="scanner">En attente scanner <span class="count-badge">${etapeCounts.scanner}</span></button>
     <button class="filter-btn" data-filter="dosimetrie">En dosimétrie <span class="count-badge">${etapeCounts.dosimetrie}</span></button>
+    <button class="filter-btn" data-filter="attente">En attente ttt <span class="count-badge">${etapeCounts.attente}</span></button>
     <button class="filter-btn" data-filter="encours">En cours <span class="count-badge">${etapeCounts.encours}</span></button>
     <button class="filter-btn" data-filter="termine">Traitement terminé <span class="count-badge">${etapeCounts.termine}</span></button>
     <span style="flex:1"></span>
@@ -2285,7 +2302,7 @@ var buildFriseHTML=${buildFriseHTML.toString()};
 var friseActive=false,friseMode='week';
 function localIsoToday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 var friseAnchorIso=localIsoToday();
-var FRISE_ETAPES=['suivi','scanner','dosimetrie','encours','termine'];
+var FRISE_ETAPES=['suivi','scanner','dosimetrie','attente','encours','termine'];
 function friseVisible(){
   return FRISE_DATA.filter(function(p){
     var e=FRISE_ETAPES.indexOf(p.etape)>=0?p.etape:'encours';
