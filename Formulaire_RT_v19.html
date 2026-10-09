@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Patient — Radiothérapie</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy:   #0D2137;
+    --blue:   #1F4E79;
+    --mid:    #2E6FA3;
+    --light:  #D6E4F0;
+    --pale:   #EBF4FC;
+    --amber:  #B8560B;
+    --amber-bg: #FFF3E0;
+    --green:  #1B6B3A;
+    --green-bg: #E8F5EE;
+    --red:    #991B1B;
+    --border: #C8DCF0;
+    --text:   #0D1F2D;
+    --muted:  #5A7A96;
+    --bg:     #F4F8FC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .9;
+  }
+  header .tabs {
+    display: flex;
+    gap: 4px;
+  }
+  header .tab {
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: rgba(255,255,255,.6);
+    transition: all .15s;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+  }
+  header .tab:hover { color: white; background: rgba(255,255,255,.08); }
+  header .tab.active { color: white; background: rgba(255,255,255,.16); }
+
+  /* ── Layout ── */
+  .page { display: none; padding: 28px 32px; max-width: 900px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── Section ── */
+  .section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .section-head {
+    background: var(--blue);
+    color: white;
+    padding: 9px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .section-body { padding: 16px 18px; }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 20px; }
+  .span-2 { grid-column: span 2; }
+  .span-3 { grid-column: span 3; }
+
+  /* ── Fields ── */
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .field input, .field select, .field textarea {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--pale);
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--mid);
+    box-shadow: 0 0 0 3px rgba(46,111,163,.12);
+    background: white;
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field .calc {
+    background: #EBF4FC;
+    color: var(--blue);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    border-color: var(--light);
+    cursor: default;
+  }
+
+  /* ── Flags row ── */
+  .flags { display: flex; gap: 10px; flex-wrap: wrap; }
+  .flag-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .flag-check input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; }
+  .flag-check span { font-size: 13px; }
+
+  /* ── Suivi rows ── */
+  .suivi-grid {
+    display: grid;
+    grid-template-columns: 105px 148px 1fr 152px 92px;
+    gap: 8px;
+    align-items: start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pale);
+  }
+  .suivi-grid:last-child { border-bottom: none; padding-bottom: 0; }
+  .suivi-head { align-items: center; padding-bottom: 6px; }
+  .suivi-label { font-size: 13px; font-weight: 500; color: var(--blue); }
+  .suivi-grid input, .suivi-grid select {
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--pale);
+    width: 100%;
+  }
+  .suivi-cell { display: flex; flex-direction: column; gap: 4px; }
+  .suivi-interlocuteur-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 2px 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  /* ── Bouton ICS ── */
+  .ics-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--pale);
+    color: var(--mid);
+    font-size: 11px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    margin-top: 4px;
+  }
+  .ics-btn:hover {
+    background: var(--light);
+    border-color: var(--mid);
+    color: var(--blue);
+  }
+  .ics-btn svg {
+    flex-shrink: 0;
+  }
+
+  .suivi-grid input[type=date].auto {
+    background: var(--amber-bg);
+    border-color: #F5CBA7;
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-secondary { background: white; color: var(--blue); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--pale); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #145230; }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-amber:hover { background: #8B4009; }
+
+  /* ── Aperçu CR ── */
+  #apercu-content {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  #apercu-content .cr-title { font-weight: 600; font-size: 15px; }
+  #apercu-content .cr-section {
+    font-weight: 600;
+    color: var(--blue);
+    border-bottom: 2px solid var(--light);
+    padding-bottom: 3px;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  #apercu-content .field-missing { color: var(--amber); font-style: italic; }
+
+  /* ── Export CSV preview ── */
+  #csv-preview {
+    background: var(--navy);
+    color: #A8D8F0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 12px;
+  }
+
+  /* ── Separateur ── */
+  .sep { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--navy);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── OAR Table ── */
+  .oar-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  .oar-table th {
+    text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); padding: 6px 8px;
+    border-bottom: 2px solid var(--border); white-space: nowrap;
+  }
+  .oar-table td { padding: 5px 8px; border-bottom: 1px solid var(--pale); vertical-align: middle; }
+  .oar-table tr:last-child td { border-bottom: none; }
+  .oar-table .oar-name { font-weight: 500; color: var(--blue); min-width: 120px; }
+  .oar-table .oar-metric { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .oar-table .oar-constraint { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); }
+  .oar-table input.oar-val {
+    font-family: 'DM Mono', monospace; font-size: 12px; width: 80px;
+    padding: 4px 7px; border: 1px solid var(--border); border-radius: 5px;
+    background: white; color: var(--text); outline: none;
+  }
+  .oar-table input.oar-val:focus { border-color: var(--blue); }
+  .oar-table .oar-status {
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+    display: inline-block; min-width: 24px; text-align: center;
+  }
+  .oar-ok   { background: #E8F5EE; color: #1B6B3A; }
+  .oar-over { background: #FEF0F0; color: #991B1B; }
+  .oar-empty { background: var(--pale); color: var(--muted); }
+  .oar-region-label {
+    font-size: 11px; font-weight: 500; color: var(--blue);
+    background: var(--pale); padding: 4px 10px; border-radius: 6px;
+    display: inline-block; margin-bottom: 8px;
+  }
+  .oar-add-row {
+    font-size: 11px; color: var(--blue); background: none; border: 1px dashed var(--border);
+    border-radius: 6px; padding: 5px 14px; cursor: pointer; margin-top: 8px;
+  }
+  .oar-add-row:hover { border-color: var(--blue); background: var(--pale); }
+  .oar-remove {
+    background: none; border: none; color: var(--red); cursor: pointer; font-size: 13px;
+    padding: 2px 5px; opacity: .5;
+  }
+  .oar-remove:hover { opacity: 1; }
+
+  /* ── Zones image ── */
+  .img-zone-wrap {
+    margin-top: 10px;
+  }
+  .img-zone-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .img-drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    background: var(--pale);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    position: relative;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .img-drop-zone:hover, .img-drop-zone.drag-over {
+    border-color: var(--mid);
+    background: #E3F0FA;
+  }
+  .img-drop-zone.has-image {
+    border-style: solid;
+    border-color: var(--light);
+    background: white;
+    min-height: unset;
+    display: block;
+    padding: 6px;
+  }
+  .img-drop-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    pointer-events: none;
+    padding: 10px 16px;
+    text-align: center;
+  }
+  .img-drop-hint span {
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .img-preview {
+    position: relative;
+    display: inline-block;
+  }
+  .img-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 5px;
+    cursor: zoom-in;
+    object-fit: contain;
+  }
+  .img-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(0,0,0,.55);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .img-remove:hover { background: var(--red); }
+
+  /* ── Overlay plein écran ── */
+  #img-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.82);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+  #img-overlay.open { display: flex; }
+  #img-overlay img {
+    max-width: 92vw;
+    max-height: 92vh;
+    border-radius: 6px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+    cursor: default;
+  }
+  #img-overlay-close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+    opacity: .8;
+  }
+  #img-overlay-close:hover { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Radiothérapie — Fiche Patient</div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('saisie',this)">Saisie</button>
+    <button class="tab" onclick="showPage('mosaic',this);genereMosaic()">Mosaic</button>
+    <button class="tab" onclick="showPage('encours',this)">CR en cours</button>
+    <button class="tab" onclick="showPage('apercu',this)">CR fin de ttt</button>
+    <button class="tab" onclick="showPage('export',this)">Export</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════ SAISIE -->
+<div class="page active" id="page-saisie">
+
+  <div class="section">
+    <div class="section-head">1 — Identité &amp; correspondant</div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field"><label>Nom · Prénom</label><input id="nom" type="text" placeholder="Dupont Jean"></div>
+        <div class="field"><label>N° dossier</label><input id="dossier" type="text" placeholder="RT-2026-001"></div>
+        <div class="field"><label>Date de naissance</label><input id="ddn" type="date"></div>
+        <div class="field"><label>Date de consultation</label><input id="date-consult" type="date"></div>
+        <div class="field"><label>Correspondant — nom</label><input id="corresp-nom" type="text" placeholder="Dr Martin" oninput="refreshSuiviHints()"></div>
+        <div class="field"><label>Correspondant — institution</label>
+          <select id="corresp-inst">
+            <option value="">— Sélectionner —</option>
+            <option>CLB</option><option>HCL</option><option>IDH</option>
+            <option>IHOPe</option><option>CHUGA</option><option>St-Étienne</option>
+            <option>SLSJ</option><option>Annemasse</option><option>Clermont-Ferrand</option>
+            <option>Annecy</option><option>Chambéry</option><option>Bourgoin</option>
+            <option>Villefranche</option><option>Contamine</option><option>Grenoble</option>
+            <option>Vienne</option><option>Bourg-en-Bresse</option><option>Mâcon</option>
+            <option>Roanne</option><option>Annonay</option><option>Paris</option>
+            <option>International</option><option>Autre</option>
+          </select>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="flags">
+        <label class="flag-check"><input type="checkbox" id="flag-pedia"><span>Pédiatrique</span></label>
+        <label class="flag-check"><input type="checkbox" id="flag-proton"><span>Protonthérapie</span></label>
+        <label class="flag-check"><input type="checkbox" id="flag-rerth"><span>Ré-irradiation</span></label>
+        <label class="flag-check"><input type="checkbox" id="flag-nouveau"><span>Nouveau patient</span></label>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Antécédent de radiothérapie <span style="font-weight:400;color:var(--muted)">(une ligne par traitement — laisser vide si aucun)</span></label>
+        <textarea id="atcd-rth" placeholder="Ex : C3C7, 30Gy/10 fractions du 01/02/2025 au 10/02/2025" style="min-height:52px;font-size:13px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">2 — Indication</div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field"><label>Pathologie</label>
+          <select id="pathologie">
+            <option value="">— Sélectionner —</option>
+            <option>ATRT</option><option>DIPG</option><option>GBM</option>
+            <option>HGG</option><option>LGG</option><option>LH</option><option>LNH</option>
+            <option>NSCLC</option><option>SCLC</option><option>ORL</option>
+            <option>Prostate</option><option>Sein</option><option>Rectum</option>
+            <option>Sigmoïde</option><option>Côlon</option><option>Œsophage</option>
+            <option>Estomac</option><option>Pancréas</option><option>Cardia</option>
+            <option>Foie</option><option>Hémangioblastome</option><option>Rein</option>
+            <option>Vessie</option><option>Endomètre</option><option>Ovaire</option>
+            <option>Thyroïde</option><option>Thymome</option><option>Mésotheliome</option>
+            <option>Méningiome</option><option>Craniopharyngiome</option>
+            <option>Épendymome</option><option>Médulloblastome</option>
+            <option>Germinome</option><option>Neuroblastome</option>
+            <option>Neurocytome</option><option>Schwannome</option>
+            <option>Chordome</option><option>Chondrosarcome</option>
+            <option>Ostéosarcome</option><option>RMS</option>
+            <option>Synovialosarcome</option><option>Léiomyosarcome</option>
+            <option>Mélanome</option><option>Mélanome choroïde</option>
+            <option>Myélome</option><option>Pinéaloblastome</option>
+            <option>Peau</option><option>Autre</option>
+          </select>
+        </div>
+        <div class="field"><label>Localisation mét.</label>
+          <select id="localisation">
+            <option value="">— Sélectionner —</option>
+            <option>Cérébrale</option><option>Tronc</option><option>Cérébelleuse</option>
+            <option>Méningée</option><option>Moelle</option><option>Pulmonaire</option>
+            <option>Pleurale</option><option>Ganglionnaire</option><option>Médiastinale</option>
+            <option>Sus-claviculaire</option><option>Cervicale</option>
+            <option>Hépatique</option><option>Pancréatique</option>
+            <option>Surrénalienne</option><option>Rénale</option>
+            <option>Osseuse</option><option>Cutanée</option>
+            <option>Musculaire</option><option>Autre</option>
+          </select>
+        </div>
+        <div class="field span-2"><label>Résumé indication</label>
+          <textarea id="indication" placeholder="Ex : GBM temporal gauche — irradiation encéphalique focale"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">3 — Imagerie de planification</div>
+    <div class="section-body">
+
+      <!-- IRM de fusion -->
+      <div style="margin-bottom:14px">
+        <label class="flag-check" style="margin-bottom:8px">
+          <input type="checkbox" id="flag-irm" onchange="toggleIRM()">
+          <span style="font-weight:600;color:var(--blue)">IRM de fusion</span>
+        </label>
+        <div id="irm-details" style="display:none;margin-top:8px">
+          <div class="grid-3">
+            <div class="field"><label>Date IRM</label><input id="date-irm" type="date"></div>
+            <div class="field"><label>Séquence IRM</label><input id="irm-sequence" type="text" placeholder="Ex : T1 Gado, FLAIR"></div>
+            <div class="field"><label>Série · Image</label><input id="irm-serie-image" type="text" placeholder="Ex : Se3 Im48"></div>
+          </div>
+          <div class="img-zone-wrap">
+            <span class="img-zone-label">Image IRM de fusion (optionnel)</span>
+            <div class="img-drop-zone" id="zone-img-irm"
+                 onclick="zoneClick('img-irm','zone-img-irm')"
+                 ondragover="zoneDragOver(event,'zone-img-irm')"
+                 ondragleave="zoneDragLeave(event,'zone-img-irm')"
+                 ondrop="zoneDrop(event,'img-irm','zone-img-irm')">
+              <div class="img-drop-hint" id="hint-img-irm">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Glisser une image ici<br>ou cliquer · Ctrl+V après capture</span>
+              </div>
+              <div class="img-preview" id="preview-img-irm" style="display:none">
+                <img id="thumb-img-irm" src="" alt="IRM fusion" onclick="event.stopPropagation();openOverlay(this.src)">
+                <button class="img-remove" onclick="event.stopPropagation();removeImage('img-irm','zone-img-irm')">✕</button>
+              </div>
+            </div>
+            <input type="hidden" id="img-irm" value="">
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Scanner de référence -->
+      <div>
+        <label class="flag-check" style="margin-bottom:8px">
+          <input type="checkbox" id="flag-scan" onchange="toggleScan()">
+          <span style="font-weight:600;color:var(--blue)">Scanner de référence</span>
+        </label>
+        <div id="scan-details" style="display:none;margin-top:8px">
+          <div class="grid-3">
+            <div class="field"><label>Date scanner</label><input id="date-scan" type="date"></div>
+            <div class="field"><label>Série · Image</label><input id="scan-serie-image" type="text" placeholder="Ex : Se5 Im120"></div>
+            <div class="field"></div>
+          </div>
+          <div class="img-zone-wrap">
+            <span class="img-zone-label">Image scanner de référence (optionnel)</span>
+            <div class="img-drop-zone" id="zone-img-scan"
+                 onclick="zoneClick('img-scan','zone-img-scan')"
+                 ondragover="zoneDragOver(event,'zone-img-scan')"
+                 ondragleave="zoneDragLeave(event,'zone-img-scan')"
+                 ondrop="zoneDrop(event,'img-scan','zone-img-scan')">
+              <div class="img-drop-hint" id="hint-img-scan">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Glisser une image ici<br>ou cliquer · Ctrl+V après capture</span>
+              </div>
+              <div class="img-preview" id="preview-img-scan" style="display:none">
+                <img id="thumb-img-scan" src="" alt="Scanner référence" onclick="event.stopPropagation();openOverlay(this.src)">
+                <button class="img-remove" onclick="event.stopPropagation();removeImage('img-scan','zone-img-scan')">✕</button>
+              </div>
+            </div>
+            <input type="hidden" id="img-scan" value="">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">4 — Traitement réalisé</div>
+    <div class="section-body">
+      <!-- Scanner dosimétrique (SD) -->
+      <div class="grid-3" style="margin-bottom:12px">
+        <div class="field">
+          <label>Scanner dosimétrique (SD)</label>
+          <input id="date-sd" type="date">
+          <button class="ics-btn" onclick="exportICS('date-sd','Scanner dosimétrique','Scanner dosimétrique (planification RT)')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+        <div class="field"></div>
+        <div class="field"></div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid-3">
+        <div class="field"><label>Technique</label>
+          <select id="technique">
+            <option value="">— Sélectionner —</option>
+            <option>Stéréotaxie CyberKnife</option>
+            <option>Stéréotaxie VersaHD</option>
+            <option>VMAT</option><option>RC3D</option><option>Tomotherapy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date début</label>
+          <input id="date-debut" type="date">
+          <button class="ics-btn" onclick="exportICS('date-debut','Début radiothérapie','Début du traitement de radiothérapie')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+        <div class="field">
+          <label>Date fin</label>
+          <input id="date-fin" type="date" oninput="calcSuivi()">
+          <button class="ics-btn" onclick="exportICS('date-fin','Fin radiothérapie','Fin du traitement de radiothérapie')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid-3">
+        <div class="field"><label>Schéma dose</label>
+          <select id="schema-dose" onchange="applySchema()">
+            <option value="">— Sélectionner —</option>
+            <option value="50|5|10">50 Gy / 5 fx = 10 Gy/fx</option>
+            <option value="54|30|1.8">54 Gy / 30 fx = 1.8 Gy/fx</option>
+            <option value="30|5|6">30 Gy / 5 fx = 6 Gy/fx</option>
+            <option value="8|1|8">8 Gy / 1 fx = 8 Gy/fx</option>
+            <option value="18|1|18">18 Gy / 1 fx = 18 Gy/fx</option>
+            <option value="27|3|9">27 Gy / 3 fx = 9 Gy/fx</option>
+            <option value="35|5|7">35 Gy / 5 fx = 7 Gy/fx</option>
+            <option value="60|30|2">60 Gy / 30 fx = 2 Gy/fx</option>
+            <option value="50.4|28|1.8">50.4 Gy / 28 fx = 1.8 Gy/fx</option>
+            <option value="25|5|5">25 Gy / 5 fx = 5 Gy/fx</option>
+            <option value="50|25|2">50 Gy / 25 fx = 2 Gy/fx</option>
+            <option value="20|5|4">20 Gy / 5 fx = 4 Gy/fx</option>
+            <option value="45|3|15">45 Gy / 3 fx = 15 Gy/fx</option>
+            <option value="40|5|8">40 Gy / 5 fx = 8 Gy/fx</option>
+            <option value="60|15|4">60 Gy / 15 fx = 4 Gy/fx</option>
+            <option value="45|25|1.8">45 Gy / 25 fx = 1.8 Gy/fx</option>
+            <option value="24|2|12">24 Gy / 2 fx = 12 Gy/fx</option>
+            <option value="54|3|18">54 Gy / 3 fx = 18 Gy/fx</option>
+            <option value="49.5|3|16.5">49.5 Gy / 3 fx = 16.5 Gy/fx</option>
+            <option value="21|3|7">21 Gy / 3 fx = 7 Gy/fx</option>
+            <option value="45|15|3">45 Gy / 15 fx = 3 Gy/fx</option>
+            <option value="30|1|30">30 Gy / 1 fx = 30 Gy/fx</option>
+            <option value="40|10|4">40 Gy / 10 fx = 4 Gy/fx</option>
+            <option value="60|20|3">60 Gy / 20 fx = 3 Gy/fx</option>
+            <option value="25|10|2.5">25 Gy / 10 fx = 2.5 Gy/fx</option>
+            <option value="55|20|2.75">55 Gy / 20 fx = 2.75 Gy/fx</option>
+            <option value="40|15|2.67">40 Gy / 15 fx = 2.67 Gy/fx</option>
+            <option value="30|10|3">30 Gy / 10 fx = 3 Gy/fx</option>
+            <option value="59.4|33|1.8">59.4 Gy / 33 fx = 1.8 Gy/fx</option>
+            <option value="27|9|3">27 Gy / 9 fx = 3 Gy/fx</option>
+            <option value="24|3|8">24 Gy / 3 fx = 8 Gy/fx</option>
+            <option value="20|10|2">20 Gy / 10 fx = 2 Gy/fx</option>
+          </select>
+        </div>
+        <div class="field"><label>Dose totale (Gy)</label>
+          <input id="dose-tot" type="number" step="0.1" oninput="calcFrac()">
+        </div>
+        <div class="field"><label>Nb séances</label>
+          <input id="nb-seances" type="number" oninput="calcFrac()">
+        </div>
+        <div class="field"><label>Dose / fraction (Gy)</label>
+          <input id="dose-frac" class="calc" readonly>
+        </div>
+        <div class="field"><label>Traité</label>
+          <select id="traite"><option value="1">Oui</option><option value="0">Non</option></select>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="field"><label>Toxicités notables</label>
+        <textarea id="toxicites" placeholder="Ex : cystite G2 semaine 6 — résolution spontanée"></textarea>
+      </div>
+      <!-- Historique cumulé des toxicités (JSON sérialisé) -->
+      <input type="hidden" id="tox-history" value="[]">
+      <div id="tox-history-display" style="margin-top:10px;display:none">
+        <label style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase">Historique toxicités par dose</label>
+        <div id="tox-history-list" style="margin-top:6px;font-size:13px;line-height:1.8;color:var(--text);background:var(--pale);border:1px solid var(--border);border-radius:8px;padding:10px 14px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">5 — OAR / Dosimétrie</div>
+    <div class="section-body">
+
+      <!-- Mode contraintes -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Contraintes</label>
+        <select id="oar-mode" onchange="onOARModeChange()" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;background:var(--pale)">
+          <option value="auto">Auto (selon nb séances)</option>
+          <option value="quantec">QUANTEC (normofractionné)</option>
+          <option value="timmerman">Timmerman (stéréotaxie)</option>
+        </select>
+        <span id="oar-mode-display" style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:10px;background:var(--pale);color:var(--muted)">—</span>
+      </div>
+
+      <!-- Région OAR -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+        <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Région OAR</label>
+        <select id="oar-region" onchange="loadOARRegion()" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;background:var(--pale)">
+          <option value="">— Auto (selon localisation) —</option>
+          <option value="encephale">Encéphale / SNC</option>
+          <option value="orl">ORL / Tête et cou</option>
+          <option value="thorax">Thorax</option>
+          <option value="abdomen">Abdomen</option>
+          <option value="pelvis">Pelvis</option>
+          <option value="rachis">Rachis / Moelle</option>
+        </select>
+        <span class="oar-region-label" id="oar-region-display">—</span>
+      </div>
+
+      <div id="oar-table-container"></div>
+
+      <button class="oar-add-row" onclick="addCustomOAR()">＋ Ajouter un OAR</button>
+
+      <div class="sep"></div>
+      <div class="field">
+        <label>Contraintes dosimétriques / réirradiation (optionnel)</label>
+        <textarea id="oar" placeholder="Contraintes dosimétriques particulières, cumul de dose en réirradiation, BED, commentaires…" oninput="genereMosaic()"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="img-zone-wrap">
+          <span class="img-zone-label">Image 1 — DVH / isodoses (dosi propre)</span>
+          <div class="img-drop-zone" id="zone-img-dose"
+               onclick="zoneClick('img-dose','zone-img-dose')"
+               ondragover="zoneDragOver(event,'zone-img-dose')"
+               ondragleave="zoneDragLeave(event,'zone-img-dose')"
+               ondrop="zoneDrop(event,'img-dose','zone-img-dose')">
+            <div class="img-drop-hint" id="hint-img-dose">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Glisser une image ici<br>ou cliquer · Ctrl+V après capture</span>
+            </div>
+            <div class="img-preview" id="preview-img-dose" style="display:none">
+              <img id="thumb-img-dose" src="" alt="Dosimétrie" onclick="event.stopPropagation();openOverlay(this.src)">
+              <button class="img-remove" onclick="event.stopPropagation();removeImage('img-dose','zone-img-dose')">✕</button>
+            </div>
+          </div>
+          <input type="hidden" id="img-dose" value="">
+        </div>
+        <div class="img-zone-wrap">
+          <span class="img-zone-label">Image 2 — dosi cumulée / tableau contraintes</span>
+          <div class="img-drop-zone" id="zone-img-dose2"
+               onclick="zoneClick('img-dose2','zone-img-dose2')"
+               ondragover="zoneDragOver(event,'zone-img-dose2')"
+               ondragleave="zoneDragLeave(event,'zone-img-dose2')"
+               ondrop="zoneDrop(event,'img-dose2','zone-img-dose2')">
+            <div class="img-drop-hint" id="hint-img-dose2">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Glisser une image ici<br>ou cliquer · Ctrl+V après capture</span>
+            </div>
+            <div class="img-preview" id="preview-img-dose2" style="display:none">
+              <img id="thumb-img-dose2" src="" alt="Dosimétrie cumulée" onclick="event.stopPropagation();openOverlay(this.src)">
+              <button class="img-remove" onclick="event.stopPropagation();removeImage('img-dose2','zone-img-dose2')">✕</button>
+            </div>
+          </div>
+          <input type="hidden" id="img-dose2" value="">
+        </div>
+      </div>
+      <!-- Données OAR sérialisées pour sauvegarde -->
+      <input type="hidden" id="oar-data" value="[]">
+      <input type="hidden" id="oar-mode-saved" value="auto">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">6 — Organisation du suivi</div>
+    <div class="section-body">
+      <!-- En-tête colonnes -->
+      <div class="suivi-grid suivi-head" style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">
+        <span>Délai</span><span>Date prévue</span><span>Interlocuteur</span><span>Imagerie</span><span>Statut</span>
+      </div>
+
+      <!-- Suivi 1 -->
+      <div class="suivi-grid">
+        <div class="suivi-cell">
+          <select id="s1-delai" onchange="calcSuivi()">
+            <option value="">— mois</option>
+            <option value="1">1 mois</option>
+            <option value="2">2 mois</option>
+            <option value="3">3 mois</option>
+            <option value="4">4 mois</option>
+            <option value="5">5 mois</option>
+            <option value="6">6 mois</option>
+          </select>
+        </div>
+        <div class="suivi-cell">
+          <input type="date" id="s6m" class="auto">
+          <button class="ics-btn" onclick="exportICS('s6m','Consultation suivi RT — S1','Consultation de suivi en radiothérapie')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+        <div class="suivi-cell">
+          <select id="s1-interlocuteur" onchange="refreshSuiviHints()">
+            <option value="radiotherapie">Radiothérapie</option>
+            <option value="correspondant">Correspondant</option>
+            <option value="autre">Autre</option>
+          </select>
+          <span class="suivi-interlocuteur-hint" id="s1-hint"></span>
+        </div>
+        <select id="s1-imagerie">
+          <option value="sans">Sans imagerie</option>
+          <option value="scanner">Avec scanner</option>
+          <option value="irm">Avec IRM</option>
+        </select>
+        <select id="st6m"><option>Planifié</option><option>Fait</option><option>Annulé</option></select>
+      </div>
+
+      <!-- Suivi 2 -->
+      <div class="suivi-grid">
+        <div class="suivi-cell">
+          <select id="s2-delai" onchange="calcSuivi()">
+            <option value="">— mois</option>
+            <option value="1">1 mois</option>
+            <option value="2">2 mois</option>
+            <option value="3">3 mois</option>
+            <option value="4">4 mois</option>
+            <option value="5">5 mois</option>
+            <option value="6">6 mois</option>
+          </select>
+        </div>
+        <div class="suivi-cell">
+          <input type="date" id="s12m" class="auto">
+          <button class="ics-btn" onclick="exportICS('s12m','Consultation suivi RT — S2','Consultation de suivi en radiothérapie')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+        <div class="suivi-cell">
+          <select id="s2-interlocuteur" onchange="refreshSuiviHints()">
+            <option value="radiotherapie">Radiothérapie</option>
+            <option value="correspondant">Correspondant</option>
+            <option value="autre">Autre</option>
+          </select>
+          <span class="suivi-interlocuteur-hint" id="s2-hint"></span>
+        </div>
+        <select id="s2-imagerie">
+          <option value="sans">Sans imagerie</option>
+          <option value="scanner">Avec scanner</option>
+          <option value="irm">Avec IRM</option>
+        </select>
+        <select id="st12m"><option>Planifié</option><option>Fait</option><option>Annulé</option></select>
+      </div>
+
+      <!-- Suivi 3 -->
+      <div class="suivi-grid">
+        <div class="suivi-cell">
+          <select id="s3-delai" onchange="calcSuivi()">
+            <option value="">— mois</option>
+            <option value="1">1 mois</option>
+            <option value="2">2 mois</option>
+            <option value="3">3 mois</option>
+            <option value="4">4 mois</option>
+            <option value="5">5 mois</option>
+            <option value="6">6 mois</option>
+          </select>
+        </div>
+        <div class="suivi-cell">
+          <input type="date" id="slibre" class="auto">
+          <button class="ics-btn" onclick="exportICS('slibre','Consultation suivi RT — S3','Consultation de suivi en radiothérapie')">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Alerte Outlook
+          </button>
+        </div>
+        <div class="suivi-cell">
+          <select id="s3-interlocuteur" onchange="refreshSuiviHints()">
+            <option value="radiotherapie">Radiothérapie</option>
+            <option value="correspondant">Correspondant</option>
+            <option value="autre">Autre</option>
+          </select>
+          <span class="suivi-interlocuteur-hint" id="s3-hint"></span>
+        </div>
+        <select id="s3-imagerie">
+          <option value="sans">Sans imagerie</option>
+          <option value="scanner">Avec scanner</option>
+          <option value="irm">Avec IRM</option>
+        </select>
+        <select id="stlibre"><option>Planifié</option><option>Fait</option><option>Annulé</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">7 — Notes libres</div>
+    <div class="section-body">
+      <div class="field"><textarea id="notes" placeholder="Remarques, contacts, contexte particulier… (ex : À présenter en RCP)" style="min-height:70px"></textarea></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <label style="font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500;">Échéance planifiée</label>
+        <input id="notes-date" type="date" style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;">
+        <button class="ics-btn" onclick="exportICS('notes-date','Échéance planifiée RT','Échéance planifiée (Radiothérapie — Notes libres)')">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Alerte Outlook
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="showPage('mosaic', document.querySelectorAll('.tab')[1]);genereMosaic()">
+      Mosaic →
+    </button>
+    <button class="btn btn-primary" onclick="showPage('apercu', document.querySelectorAll('.tab')[3])" style="background:var(--blue)">
+      CR fin de ttt →
+    </button>
+    <button class="btn btn-secondary" onclick="showPage('export', document.querySelectorAll('.tab')[4])">
+      Export tableau →
+    </button>
+    <button class="btn btn-green" onclick="sauvegarderFiche()">&#8595; Sauvegarder la fiche</button>
+    <button class="btn btn-secondary" onclick="resetForm()">Nouvelle fiche</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ MOSAIC -->
+<div class="page" id="page-mosaic">
+  <div class="section">
+    <div class="section-head">Résumé Mosaic</div>
+    <div class="section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+        Texte généré depuis la fiche pour coller dans Mosaic. Compléter les options ci-dessous si nécessaire.
+      </p>
+
+      <!-- Options PM / ATCD -->
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Pacemaker / PM</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="mosaic-pm-check" checked onchange="toggleMosaicPM();genereMosaic()">
+            <span>Pas de PM</span>
+          </label>
+          <div id="mosaic-pm-detail-wrap" style="display:none">
+            <input id="mosaic-pm-detail" type="text" placeholder="Précisions PM…"
+              style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;width:220px;"
+              oninput="genereMosaic()">
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">ATCD de radiothérapie</label>
+          <span style="font-size:12px;color:var(--muted);font-style:italic">Lu depuis la section 1 — Identité</span>
+        </div>
+      </div>
+
+      <!-- Texte généré -->
+      <div style="margin-bottom:10px">
+        <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:6px">Texte Mosaic</label>
+        <textarea id="mosaic-output" readonly
+          style="width:100%;font-family:'DM Mono',monospace;font-size:13px;line-height:1.85;color:var(--text);background:var(--pale);border:1px solid var(--border);border-radius:8px;padding:14px 16px;resize:vertical;min-height:140px;outline:none;cursor:text"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="copierMosaic()">Copier le texte</button>
+        <button class="btn btn-secondary" onclick="genereMosaic()">↺ Régénérer</button>
+        <button class="btn btn-secondary" onclick="showPage('saisie', document.querySelectorAll('.tab')[0])">← Retour saisie</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ APERÇU CR (CR FIN DE TTT) -->
+<div class="page" id="page-apercu">
+  <div class="btn-row" style="margin-bottom:16px">
+    <button class="btn btn-green" onclick="copierCR()">Copier le texte</button>
+    <button class="btn btn-secondary" onclick="showPage('saisie', document.querySelectorAll('.tab')[0])">← Retour saisie</button>
+  </div>
+  <div id="apercu-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ EXPORT -->
+<div class="page" id="page-export">
+  <div class="section">
+    <div class="section-head">Export — ligne tableau de suivi</div>
+    <div class="section-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+        Copie la ligne ci-dessous et colle-la dans ton tableau Excel (onglet "Tableau de suivi").
+        Colonnes dans l'ordre exact de ton fichier archive.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="copierCSV()">Copier la ligne</button>
+        <button class="btn btn-secondary" onclick="telechargerCSV()">Télécharger .csv</button>
+      </div>
+      <div id="csv-preview"></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head">Instructions collage Excel</div>
+    <div class="section-body" style="font-size:13px;color:var(--muted);line-height:1.9">
+      <strong style="color:var(--text)">Option A — Coller texte délimité :</strong><br>
+      Cliquer sur la première cellule vide de la colonne B → Ctrl+V → si Excel propose "Convertir", accepter.<br><br>
+      <strong style="color:var(--text)">Option B — Depuis le .csv :</strong><br>
+      Données → À partir d'un fichier texte/CSV → sélectionner le fichier → délimiteur = point-virgule.
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ CR EN COURS -->
+<div class="page" id="page-encours">
+
+  <div class="section">
+    <div class="section-head">CR en cours de traitement</div>
+    <div class="section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+        Les champs grisés sont pré-remplis depuis la fiche. Compléter la dose cumulée et la toxicité, puis copier.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="field">
+          <label>N° dossier / Nom · Prénom</label>
+          <input id="ec-identite" class="calc" readonly>
+        </div>
+        <div class="field">
+          <label>Résumé indication</label>
+          <input id="ec-indication" class="calc" readonly>
+        </div>
+        <div class="field">
+          <label>Schéma de dose</label>
+          <input id="ec-schema" class="calc" readonly>
+        </div>
+        <div class="field">
+          <label>Dose cumulée à ce jour (Gy)</label>
+          <input id="ec-dose-cumul" type="number" step="0.1" placeholder="Ex : 36">
+        </div>
+        <div class="field">
+          <label>Toxicité</label>
+          <textarea id="ec-toxicite" placeholder="Ex : mucite G2, asthénie G1" style="min-height:48px"></textarea>
+        </div>
+        <div class="field span-2">
+          <label>Traitement en cours</label>
+          <textarea id="ec-traitement" placeholder="Déroulement, séances réalisées, ajustements, replanif…" style="min-height:52px"></textarea>
+        </div>
+        <div class="field">
+          <label>Suivi — correspondant</label>
+          <input id="ec-corresp" class="calc" readonly>
+        </div>
+        <div class="field span-2">
+          <label>Notes libres</label>
+          <textarea id="ec-notes-libres" placeholder="Remarques, ajustements, contacts…" style="min-height:52px"></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="copierCREnCours()">Copier le texte</button>
+        <button class="btn btn-amber" onclick="snapshotToxicite()">📌 Enregistrer toxicité à cette dose</button>
+        <button class="btn btn-secondary" onclick="showPage('saisie', document.querySelectorAll('.tab')[0])">← Retour saisie</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">Aperçu</div>
+    <div class="section-body">
+      <div id="ec-apercu" style="font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.9;color:var(--text);white-space:pre-wrap;background:var(--pale);border-radius:8px;padding:16px 18px;border:1px solid var(--border)"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── Overlay image plein écran ── -->
+<div id="img-overlay" onclick="closeOverlay()">
+  <button id="img-overlay-close" onclick="closeOverlay()">✕</button>
+  <img id="img-overlay-img" src="" onclick="event.stopPropagation()" alt="Image radiothérapie">
+</div>
+
+<script>
+// ── Export ICS (alerte Outlook) ───────────────────────────────────────────────
+function exportICS(fieldId, titre, description) {
+  const val = document.getElementById(fieldId).value;
+  if (!val) {
+    toast('⚠️ Veuillez saisir une date avant de créer une alerte.');
+    return;
+  }
+
+  // Enrichir titre et description avec le patient si disponible
+  const nom    = document.getElementById('nom').value.trim();
+  const dossier = document.getElementById('dossier').value.trim();
+  const patientInfo = [nom, dossier].filter(Boolean).join(' — ');
+  const titreComplet = patientInfo ? titre + ' · ' + patientInfo : titre;
+  const descComplet  = patientInfo ? description + '\nPatient : ' + patientInfo : description;
+
+  // Construire la date (toute la journée)
+  const [y, m, d] = val.split('-');
+  const dtStart = y + m + d;
+  // Lendemain pour DTEND (événement toute journée)
+  const next = new Date(parseInt(y), parseInt(m) - 1, parseInt(d) + 1);
+  const dtEnd = next.getFullYear()
+    + String(next.getMonth() + 1).padStart(2, '0')
+    + String(next.getDate()).padStart(2, '0');
+
+  // UID unique
+  const uid = 'rt-' + fieldId + '-' + Date.now() + '@formulaire-rt';
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Fiche RT//FR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + uid,
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:.]/g,'').slice(0,15) + 'Z',
+    'DTSTART;VALUE=DATE:' + dtStart,
+    'DTEND;VALUE=DATE:'   + dtEnd,
+    'SUMMARY:'   + titreComplet,
+    'DESCRIPTION:' + descComplet.replace(/\n/g, '\\n'),
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Rappel : ' + titreComplet,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = fieldId + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  toast('📅 Fichier .ics téléchargé — ouvrez-le pour l\'importer dans Outlook.');
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+// ── Mosaic ────────────────────────────────────────────────────────────────────
+function toggleMosaicPM() {
+  var wrap = document.getElementById('mosaic-pm-detail-wrap');
+  var checked = document.getElementById('mosaic-pm-check').checked;
+  wrap.style.display = checked ? 'none' : 'block';
+  if (checked) document.getElementById('mosaic-pm-detail').value = '';
+}
+
+function toggleMosaicATCD() {
+  var wrap = document.getElementById('mosaic-atcd-detail-wrap');
+  var checked = document.getElementById('mosaic-atcd-check').checked;
+  wrap.style.display = checked ? 'none' : 'block';
+  if (checked) document.getElementById('mosaic-atcd-detail').value = '';
+}
+
+function genereMosaic() {
+  function gVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+  function gChked(id) {
+    var el = document.getElementById(id);
+    return el ? el.checked : false;
+  }
+  function fmtDateFR(d) {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+    catch(e) { return d; }
+  }
+
+  var lines = [];
+
+  // Ligne 1 : résumé indication
+  var indication = gVal('indication');
+  if (indication) lines.push(indication);
+
+  // Ligne 2 : schéma dose + technique
+  var dose = gVal('dose-tot');
+  var nb = gVal('nb-seances');
+  var tech = gVal('technique');
+  if (dose || nb) {
+    var doseLine = '';
+    if (dose && nb) doseLine = dose + 'Gy/' + nb + 'fr';
+    else if (dose) doseLine = dose + 'Gy';
+    else if (nb) doseLine = nb + 'fr';
+    if (tech) doseLine = doseLine + ' ' + tech;
+    lines.push(doseLine);
+  }
+
+  // Ligne 3 : imagerie de planification
+  var hasIRM  = gChked('flag-irm');
+  var hasScan = gChked('flag-scan');
+  if (hasIRM) {
+    var dateIRM = gVal('date-irm');
+    var seqIRM  = gVal('irm-sequence');
+    var siIRM   = gVal('irm-serie-image');
+    var imgLine = 'IRM fusion';
+    if (dateIRM) imgLine += ' ' + fmtDateFR(dateIRM);
+    if (seqIRM)  imgLine += ' — ' + seqIRM;
+    if (siIRM)   imgLine += ' ' + siIRM;
+    lines.push(imgLine);
+  } else if (hasScan) {
+    var dateScan = gVal('date-scan');
+    var siScan   = gVal('scan-serie-image');
+    var imgLine2 = 'Scanner de référence';
+    if (dateScan) imgLine2 += ' ' + fmtDateFR(dateScan);
+    if (siScan)   imgLine2 += ' ' + siScan;
+    lines.push(imgLine2);
+  }
+
+  // Ligne 4 : PM
+  if (gChked('mosaic-pm-check')) {
+    lines.push('pas de PM');
+  } else {
+    var pmDetail = gVal('mosaic-pm-detail');
+    lines.push('PM : ' + (pmDetail || '—'));
+  }
+
+  // Ligne 5 : ATCD de rth (lu depuis section 1)
+  var atcdRth = gVal('atcd-rth');
+  if (atcdRth) {
+    // Plusieurs ATCD possibles (une ligne par traitement)
+    atcdRth.split('\n').forEach(function(line) {
+      line = line.trim();
+      if (line) lines.push('ATCD de rth : ' + line);
+    });
+  } else {
+    lines.push("pas d'atcd de rth");
+  }
+
+  // Ligne 6 : contraintes dosimétriques / réirradiation (section 5)
+  var reirr = gVal('oar');
+  if (reirr) {
+    reirr.split('\n').forEach(function(line) {
+      line = line.trim();
+      if (line) lines.push(line);
+    });
+  }
+
+  var out = document.getElementById('mosaic-output');
+  if (out) out.value = lines.join('\n');
+}
+
+function copierMosaic() {
+  var out = document.getElementById('mosaic-output');
+  if (!out || !out.value) return;
+  navigator.clipboard.writeText(out.value).then(function() {
+    toast('Texte Mosaic copié');
+  }).catch(function() {
+    out.select();
+    document.execCommand('copy');
+    toast('Texte Mosaic copié');
+  });
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'apercu') renderCR();
+  if (id === 'export') renderCSV();
+  if (id === 'encours') syncEnCours();
+  if (id === 'saisie') refreshToxHistoryDisplay();
+}
+
+// ── Calculs automatiques ─────────────────────────────────────────────────────
+function applySchema() {
+  const val = document.getElementById('schema-dose').value;
+  if (!val) return;
+  const [d, n, f] = val.split('|');
+  document.getElementById('dose-tot').value   = d;
+  document.getElementById('nb-seances').value = n;
+  document.getElementById('dose-frac').value  = f + ' Gy';
+}
+
+function calcFrac() {
+  const d = parseFloat(document.getElementById('dose-tot').value);
+  const n = parseFloat(document.getElementById('nb-seances').value);
+  const el = document.getElementById('dose-frac');
+  el.value = (d > 0 && n > 0) ? (d / n).toFixed(2) + ' Gy' : '';
+}
+
+function calcSuivi() {
+  const fin = document.getElementById('date-fin').value;
+  if (!fin) return;
+  const base = new Date(fin);
+  const add = m => {
+    if (!m) return '';
+    const r = new Date(base);
+    r.setMonth(r.getMonth() + parseInt(m));
+    return r.toISOString().split('T')[0];
+  };
+  const d1 = document.getElementById('s1-delai').value;
+  const d2 = document.getElementById('s2-delai').value;
+  const d3 = document.getElementById('s3-delai').value;
+  const el6m  = document.getElementById('s6m');
+  const el12m = document.getElementById('s12m');
+  const ellb  = document.getElementById('slibre');
+  if (d1) el6m.value  = add(d1);
+  if (d2) el12m.value = add(d2);
+  if (d3) ellb.value  = add(d3);
+}
+
+function refreshSuiviHints() {
+  const nom = (document.getElementById('corresp-nom') || {}).value || '';
+  [1, 2, 3].forEach(function(n) {
+    const sel  = document.getElementById('s' + n + '-interlocuteur');
+    const hint = document.getElementById('s' + n + '-hint');
+    if (!sel || !hint) return;
+    if (sel.value === 'correspondant' && nom) {
+      hint.textContent = nom;
+    } else {
+      hint.textContent = '';
+    }
+  });
+}
+
+function toggleIRM() {
+  document.getElementById('irm-details').style.display = document.getElementById('flag-irm').checked ? 'block' : 'none';
+}
+function toggleScan() {
+  document.getElementById('scan-details').style.display = document.getElementById('flag-scan').checked ? 'block' : 'none';
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function g(id) { return document.getElementById(id).value || ''; }
+function gChk(id) { return document.getElementById(id).checked; }
+
+function fmtDate(s) {
+  if (!s) return '';
+  const [y, m, d] = s.split('-');
+  return d + '/' + m + '/' + y;
+}
+
+function titreTechnique(t) {
+  const map = {
+    'vmat': "conformationnelle avec modulation d'intensité (VMAT)",
+    'rc3d': "conformationnelle 3D",
+    'stéréotaxie cyberknife': "stéréotaxique (CyberKnife)",
+    'stéréotaxie versahd': "stéréotaxique (VersaHD)",
+    'tomotherapy': "par tomothérapie",
+  };
+  return map[t.toLowerCase()] || t;
+}
+
+function buildTitreCible() {
+  const p = g('pathologie'), l = g('localisation');
+  if (p && l) return p + ' — localisation ' + l.toLowerCase();
+  if (p) return p;
+  if (l) return 'localisation ' + l.toLowerCase();
+  return '[description de la cible]';
+}
+
+function buildRefImage() {
+  const hasIRM  = gChk('flag-irm');
+  const hasScan = gChk('flag-scan');
+  let parts = [];
+
+  if (hasIRM) {
+    const dateIrm = fmtDate(g('date-irm'));
+    const seq     = g('irm-sequence');
+    const si      = g('irm-serie-image');
+    let r = 'IRM de fusion';
+    if (dateIrm) r += ' du ' + dateIrm;
+    if (seq) r += ' — ' + seq;
+    if (si) r += ' (' + si + ')';
+    parts.push(r);
+  }
+
+  if (hasScan) {
+    const dateSc = fmtDate(g('date-scan'));
+    const si     = g('scan-serie-image');
+    let r = 'Scanner de référence';
+    if (dateSc) r += ' du ' + dateSc;
+    if (si) r += ' (' + si + ')';
+    parts.push(r);
+  }
+
+  if (parts.length > 0) return parts.join('\n');
+  return '[référence image à compléter]';
+}
+
+function buildSuivi() {
+  const correspNom = g('corresp-nom');
+
+  function getSuiviLine(n, dateId, delaiId, interlocId, imagerieId) {
+    const date    = fmtDate(document.getElementById(dateId).value);
+    const delai   = document.getElementById(delaiId).value;
+    const interl  = document.getElementById(interlocId).value;
+    const imager  = document.getElementById(imagerieId).value;
+    if (!date && !delai) return null;
+
+    let who = '';
+    if (interl === 'radiotherapie') who = 'en radiothérapie';
+    else if (interl === 'correspondant') who = 'auprès du correspondant' + (correspNom ? ' (' + correspNom + ')' : '');
+    else who = 'autre intervenant';
+
+    let img = '';
+    if (imager === 'scanner') img = ', avec scanner';
+    else if (imager === 'irm') img = ', avec IRM';
+
+    const delaiLabel = delai ? delai + ' mois' : '';
+    const dateLabel  = date ? date : '—';
+    return '- Suivi S' + n + (delaiLabel ? ' (' + delaiLabel + ')' : '') + ' : ' + dateLabel + ' — ' + who + img;
+  }
+
+  const lines = [
+    getSuiviLine(1, 's6m',   's1-delai', 's1-interlocuteur', 's1-imagerie'),
+    getSuiviLine(2, 's12m',  's2-delai', 's2-interlocuteur', 's2-imagerie'),
+    getSuiviLine(3, 'slibre','s3-delai', 's3-interlocuteur', 's3-imagerie'),
+  ].filter(Boolean);
+
+  return lines.length ? lines.join('\n') : '[dates de suivi à renseigner]';
+}
+
+function buildNotesLibresCR() {
+  var notes = (document.getElementById('ec-notes-libres') || {}).value || '';
+  notes = notes.trim();
+  if (!notes) return '';
+  return '<span class="cr-section">Remarques</span>\n<span style="display:block;white-space:pre-line">' + notes + '</span>';
+}
+
+function buildNotesLibresText() {
+  var notes = (document.getElementById('ec-notes-libres') || {}).value || '';
+  notes = notes.trim();
+  if (!notes) return [];
+  return ['', 'Remarques', notes];
+}
+
+function buildOAR() {
+  var rows = getOARData();
+  var freeText = g('oar').trim();
+  if (rows.length === 0 && !freeText) {
+    return "Les données des histogrammes-doses-volumes relatant des doses reçues aux organes critiques sont disponibles sur simple demande au secrétariat de radiothérapie.";
+  }
+  var mode = getEffectiveMode();
+  var lines = [];
+  // Texte libre (contraintes dosimétriques / réirradiation) en tête de chapitre
+  if (freeText) lines.push(freeText);
+  if (mode === 'timmerman') {
+    var nb = parseInt(g('nb-seances')) || '?';
+    lines.push('Contraintes : Timmerman 2022 · ' + nb + ' fraction(s)');
+  }
+  rows.forEach(function(r) {
+    if (r._sectionHeader) return; // skip les en-têtes de section
+    if (r._note) return; // skip NR
+    if (r.value) {
+      var isNeuro = !!r._neuro;
+      var unit = isNeuro ? 'cc' : 'Gy';
+      var status = '';
+      if (r.constraint && parseFloat(r.value) > parseFloat(r.constraint)) status = ' ⚠ DÉPASSÉ';
+      var refStr = isNeuro && r._ref ? ' [' + r._ref + ']' : '';
+      lines.push(r.name + ' — ' + r.metric + ' : ' + r.value + ' ' + unit + (r.constraint ? ' (contrainte ≤ ' + r.constraint + ' ' + unit + ')' : '') + status + refStr);
+    }
+  });
+  if (lines.length === 0) return "Les données des histogrammes-doses-volumes relatant des doses reçues aux organes critiques sont disponibles sur simple demande au secrétariat de radiothérapie.";
+  return lines.join('\n');
+}
+
+// ══════════════════════════════════════════════════════════════
+// OAR TABLE SYSTEM — QUANTEC + TIMMERMAN
+// ══════════════════════════════════════════════════════════════
+
+// ── QUANTEC — contraintes normofractionné ──
+var OAR_QUANTEC = {
+  encephale: [
+    { name:'Tronc cérébral',   metric:'Dmax', constraint:'54' },
+    { name:'Chiasma optique',  metric:'Dmax', constraint:'54' },
+    { name:'Nerf optique D',   metric:'Dmax', constraint:'54' },
+    { name:'Nerf optique G',   metric:'Dmax', constraint:'54' },
+    { name:'Cristallin D',     metric:'Dmax', constraint:'10' },
+    { name:'Cristallin G',     metric:'Dmax', constraint:'10' },
+    { name:'Rétine D',         metric:'Dmax', constraint:'45' },
+    { name:'Rétine G',         metric:'Dmax', constraint:'45' },
+    { name:'Cochlée D',        metric:'Dmean',constraint:'45' },
+    { name:'Cochlée G',        metric:'Dmean',constraint:'45' },
+    { name:'Hippocampe D',     metric:'Dmax', constraint:'17' },
+    { name:'Hippocampe G',     metric:'Dmax', constraint:'17' },
+    { name:'Encéphale sain',   metric:'Dmean',constraint:''   },
+  ],
+  orl: [
+    { name:'Moelle épinière',  metric:'Dmax', constraint:'45' },
+    { name:'Tronc cérébral',   metric:'Dmax', constraint:'54' },
+    { name:'Parotide D',       metric:'Dmean',constraint:'26' },
+    { name:'Parotide G',       metric:'Dmean',constraint:'26' },
+    { name:'Cavité buccale',   metric:'Dmean',constraint:'40' },
+    { name:'Mandibule',        metric:'Dmax', constraint:'70' },
+    { name:'Larynx',           metric:'Dmean',constraint:'45' },
+    { name:'Cochlée D',        metric:'Dmean',constraint:'45' },
+    { name:'Cochlée G',        metric:'Dmean',constraint:'45' },
+    { name:'Plexus brachial',  metric:'Dmax', constraint:'66' },
+  ],
+  thorax: [
+    { name:'Moelle épinière',  metric:'Dmax', constraint:'45' },
+    { name:'Poumon total',     metric:'Dmean',constraint:'20' },
+    { name:'Poumon total',     metric:'V20',  constraint:'35' },
+    { name:'Cœur',             metric:'Dmean',constraint:'26' },
+    { name:'Cœur',             metric:'V25',  constraint:'10' },
+    { name:'Œsophage',         metric:'Dmean',constraint:'34' },
+    { name:'Plexus brachial',  metric:'Dmax', constraint:'66' },
+  ],
+  abdomen: [
+    { name:'Moelle épinière',  metric:'Dmax', constraint:'45' },
+    { name:'Rein D',           metric:'Dmean',constraint:'18' },
+    { name:'Rein G',           metric:'Dmean',constraint:'18' },
+    { name:'Foie',             metric:'Dmean',constraint:'30' },
+    { name:'Estomac',          metric:'Dmax', constraint:'54' },
+    { name:'Intestin grêle',   metric:'Dmax', constraint:'50' },
+    { name:'Duodénum',         metric:'Dmax', constraint:'55' },
+  ],
+  pelvis: [
+    { name:'Moelle épinière',  metric:'Dmax', constraint:'45' },
+    { name:'Rectum',           metric:'Dmax', constraint:'70' },
+    { name:'Rectum',           metric:'V60',  constraint:'50' },
+    { name:'Vessie',           metric:'Dmax', constraint:'65' },
+    { name:'Vessie',           metric:'V60',  constraint:'50' },
+    { name:'Têtes fémorales',  metric:'Dmax', constraint:'50' },
+    { name:'Intestin grêle',   metric:'Dmax', constraint:'50' },
+    { name:'Sigmoïde',         metric:'Dmax', constraint:'60' },
+  ],
+  rachis: [
+    { name:'Moelle épinière',  metric:'Dmax', constraint:'45' },
+    { name:'Queue de cheval',  metric:'Dmax', constraint:'50' },
+    { name:'Rein D',           metric:'Dmean',constraint:'18' },
+    { name:'Rein G',           metric:'Dmean',constraint:'18' },
+    { name:'Œsophage',         metric:'Dmean',constraint:'34' },
+    { name:'Intestin grêle',   metric:'Dmax', constraint:'50' },
+  ],
+};
+
+// ── TIMMERMAN — contraintes stéréotaxie (Timmerman 2022) ──
+var TIMMERMAN_REGIONS = {
+  encephale: ['optique','cochlee','tronc','moelle','oeil','cristallin','peau'],
+  orl:       ['optique','cochlee','tronc','moelle','plexus_brachial','trachee','esophage','peau'],
+  thorax:    ['moelle','esophage','plexus_brachial','trachee','bronches_dist','coeur','grands_vx','poumons','cote','peau'],
+  abdomen:   ['moelle','estomac','duodenum','grele','colon','foie','rein','hile_renal','bile','peau'],
+  pelvis:    ['moelle','cauda','sacral_plexus','rectum','colon','grele','vessie','tetes_femorales','uretere','peau'],
+  rachis:    ['moelle','cauda','sacral_plexus','grele','rein','peau'],
+};
+
+var TIMMERMAN_OAR_DEF = {
+  optique:        {name:'Voie optique',               type:'serial'},
+  cochlee:        {name:'Cochlée',                     type:'serial'},
+  tronc:          {name:'Tronc cérébral',              type:'serial'},
+  moelle:         {name:'Moelle épinière + bulbe',     type:'serial'},
+  cauda:          {name:'Queue de cheval',              type:'serial'},
+  sacral_plexus:  {name:'Plexus sacré',                type:'serial'},
+  plexus_brachial:{name:'Plexus brachial',             type:'serial'},
+  oeil:           {name:'Œil / Rétine',                type:'serial'},
+  cristallin:     {name:'Cristallin',                   type:'serial'},
+  trachee:        {name:'Trachée + bronche principale', type:'serial'},
+  bronches_dist:  {name:'Bronches distales',            type:'serial'},
+  esophage:       {name:'Œsophage',                     type:'serial'},
+  coeur:          {name:'Cœur / péricarde',             type:'serial'},
+  grands_vx:      {name:'Grands vaisseaux',              type:'serial'},
+  poumons:        {name:'Poumons (parallèle)',           type:'parallel'},
+  cote:           {name:'Côte',                          type:'serial'},
+  peau:           {name:'Peau',                           type:'serial'},
+  estomac:        {name:'Estomac',                       type:'serial'},
+  duodenum:       {name:'Duodénum',                      type:'serial'},
+  grele:          {name:'Grêle (jéjunum/iléon)',        type:'serial'},
+  colon:          {name:'Côlon',                          type:'serial'},
+  foie:           {name:'Foie (parallèle)',               type:'parallel'},
+  rein:           {name:'Rein cortex (parallèle)',        type:'parallel'},
+  hile_renal:     {name:'Hile rénal',                    type:'serial'},
+  bile:           {name:'Voie biliaire',                  type:'serial'},
+  rectum:         {name:'Rectum',                          type:'serial'},
+  vessie:         {name:'Vessie',                          type:'serial'},
+  tetes_femorales:{name:'Têtes fémorales',               type:'serial'},
+  uretere:        {name:'Uretère',                        type:'serial'},
+};
+
+var TIMMERMAN_DATA = {
+  optique:{
+    1:{volMax:{vol:'< 0.2 cm³',dose:8},dmax:10},
+    2:{volMax:{vol:'< 0.2 cm³',dose:11.7},dmax:13.7},
+    3:{volMax:{vol:'< 0.2 cm³',dose:15.3},dmax:17.4},
+    4:{volMax:{vol:'< 0.2 cm³',dose:19.2},dmax:21.2},
+    5:{volMax:{vol:'< 0.2 cm³',dose:23},dmax:25},
+    8:{volMax:{vol:'< 0.2 cm³',dose:27.2},dmax:29.6},
+  },
+  cochlee:{
+    1:{dmax:9},2:{dmax:11.7},3:{dmax:14.4},4:{dmax:18},5:{dmax:22},8:{dmax:26.4},
+  },
+  tronc:{
+    1:{volMax:{vol:'< 0.5 cm³',dose:10},dmax:15},
+    2:{volMax:{vol:'< 0.5 cm³',dose:13},dmax:19.1},
+    3:{volMax:{vol:'< 0.5 cm³',dose:15.9},dmax:23.1},
+    4:{volMax:{vol:'< 0.5 cm³',dose:20.8},dmax:27.2},
+    5:{volMax:{vol:'< 0.5 cm³',dose:23},dmax:31},
+    8:{volMax:{vol:'< 0.5 cm³',dose:27.2},dmax:37.6},
+  },
+  moelle:{
+    1:{volMax:{vol:'< 0.35 cm³',dose:10},dmax:14},
+    2:{volMax:{vol:'< 0.35 cm³',dose:13},dmax:18.3},
+    3:{volMax:{vol:'< 0.35 cm³',dose:15.9},dmax:22.5},
+    4:{volMax:{vol:'< 0.35 cm³',dose:18},dmax:25.6},
+    5:{volMax:{vol:'< 0.35 cm³',dose:22},dmax:28},
+    8:{volMax:{vol:'< 0.35 cm³',dose:26.4},dmax:33.6},
+  },
+  cauda:{
+    1:{volMax:{vol:'< 5 cm³',dose:14},dmax:16},
+    2:{volMax:{vol:'< 5 cm³',dose:18},dmax:20.8},
+    3:{volMax:{vol:'< 5 cm³',dose:21.9},dmax:25.5},
+    4:{volMax:{vol:'< 5 cm³',dose:26},dmax:28.8},
+    5:{volMax:{vol:'< 5 cm³',dose:30},dmax:31.5},
+    8:{volMax:{vol:'< 5 cm³',dose:34},dmax:38.4},
+  },
+  sacral_plexus:{
+    1:{volMax:{vol:'< 5 cm³',dose:14.4},dmax:16},
+    2:{volMax:{vol:'< 5 cm³',dose:18.5},dmax:20.8},
+    3:{volMax:{vol:'< 5 cm³',dose:22.5},dmax:25.5},
+    4:{volMax:{vol:'< 5 cm³',dose:26},dmax:28.8},
+    5:{volMax:{vol:'< 5 cm³',dose:30},dmax:32},
+    8:{volMax:{vol:'< 5 cm³',dose:34},dmax:38.4},
+  },
+  plexus_brachial:{
+    1:{volMax:{vol:'< 3 cm³',dose:13.6},dmax:16.4},
+    2:{volMax:{vol:'< 3 cm³',dose:17.8},dmax:21.2},
+    3:{volMax:{vol:'< 3 cm³',dose:22},dmax:26},
+    4:{volMax:{vol:'< 3 cm³',dose:24.8},dmax:29.6},
+    5:{volMax:{vol:'< 3 cm³',dose:27},dmax:32.5},
+    8:{volMax:{vol:'< 3 cm³',dose:32.8},dmax:39.2},
+  },
+  oeil:{1:{note:'NR'},2:{note:'NR'},3:{note:'NR'},4:{note:'NR'},5:{note:'NR'},8:{note:'NR'}},
+  cristallin:{1:{note:'NR'},2:{note:'NR'},3:{note:'NR'},4:{note:'NR'},5:{note:'NR'},8:{note:'NR'}},
+  trachee:{
+    1:{volMax:{vol:'< 4 cm³',dose:27.5},dmax:30},
+    2:{volMax:{vol:'< 4 cm³',dose:34.5},dmax:38},
+    3:{volMax:{vol:'< 5 cm³',dose:39},dmax:43},
+    4:{volMax:{vol:'< 5 cm³',dose:42.4},dmax:47},
+    5:{volMax:{vol:'< 5 cm³',dose:45},dmax:50},
+    8:{volMax:{vol:'< 5 cm³',dose:50},dmax:56},
+  },
+  bronches_dist:{
+    1:{volMax:{vol:'< 0.5 cm³',dose:17.4},dmax:20.2},
+    2:{volMax:{vol:'< 0.5 cm³',dose:21.6},dmax:25.1},
+    3:{volMax:{vol:'< 0.5 cm³',dose:25.8},dmax:30},
+    4:{volMax:{vol:'< 0.5 cm³',dose:28.8},dmax:34.8},
+    5:{volMax:{vol:'< 0.5 cm³',dose:32},dmax:40},
+    8:{volMax:{vol:'< 0.5 cm³',dose:38.4},dmax:48.8},
+  },
+  esophage:{
+    1:{volMax:{vol:'< 5 cm³',dose:20},dmax:24},
+    2:{volMax:{vol:'< 5 cm³',dose:24.3},dmax:28.3},
+    3:{volMax:{vol:'< 5 cm³',dose:27.9},dmax:32.4},
+    4:{volMax:{vol:'< 5 cm³',dose:30.4},dmax:35.6},
+    5:{volMax:{vol:'< 5 cm³',dose:32.5},dmax:38},
+    8:{volMax:{vol:'< 5 cm³',dose:36.8},dmax:43.2},
+  },
+  coeur:{
+    1:{volMax:{vol:'< 15 cm³',dose:16},dmax:22},
+    2:{volMax:{vol:'< 15 cm³',dose:20},dmax:26},
+    3:{volMax:{vol:'< 15 cm³',dose:24},dmax:30},
+    4:{volMax:{vol:'< 15 cm³',dose:28},dmax:34},
+    5:{volMax:{vol:'< 15 cm³',dose:32},dmax:38},
+    8:{volMax:{vol:'< 15 cm³',dose:34.4},dmax:40},
+  },
+  grands_vx:{
+    1:{volMax:{vol:'< 10 cm³',dose:31},dmax:37},
+    2:{volMax:{vol:'< 10 cm³',dose:35},dmax:41},
+    3:{volMax:{vol:'< 10 cm³',dose:39},dmax:45},
+    4:{volMax:{vol:'< 10 cm³',dose:43},dmax:49},
+    5:{volMax:{vol:'< 10 cm³',dose:47},dmax:53},
+    8:{volMax:{vol:'< 10 cm³',dose:55.2},dmax:62},
+  },
+  poumons:{
+    1:{crit:{vol:'≥ 1500 cm³',dose:7.2}},
+    2:{crit:{vol:'≥ 1500 cm³',dose:9.4}},
+    3:{crit:{vol:'≥ 1500 cm³',dose:10.8}},
+    4:{crit:{vol:'≥ 1500 cm³',dose:12}},
+    5:{crit:{vol:'≥ 1500 cm³',dose:12.5}},
+    8:{crit:{vol:'≥ 1500 cm³',dose:14.4}},
+  },
+  cote:{
+    1:{volMax:{vol:'< 5 cm³',dose:28},dmax:33},
+    2:{volMax:{vol:'< 5 cm³',dose:34},dmax:41.5},
+    3:{volMax:{vol:'< 5 cm³',dose:40},dmax:50},
+    4:{volMax:{vol:'< 5 cm³',dose:43},dmax:54},
+    5:{volMax:{vol:'< 5 cm³',dose:45},dmax:57},
+    8:{volMax:{vol:'< 5 cm³',dose:50},dmax:63},
+  },
+  peau:{
+    1:{volMax:{vol:'< 10 cm³',dose:25.5},dmax:27.5},
+    2:{volMax:{vol:'< 10 cm³',dose:28.3},dmax:30.3},
+    3:{volMax:{vol:'< 10 cm³',dose:31},dmax:33},
+    4:{volMax:{vol:'< 10 cm³',dose:33.6},dmax:36},
+    5:{volMax:{vol:'< 10 cm³',dose:36.5},dmax:38.5},
+    8:{volMax:{vol:'< 10 cm³',dose:43.2},dmax:45.6},
+  },
+  estomac:{
+    1:{volMax:{vol:'< 5 cm³',dose:17.4},dmax:22},
+    2:{volMax:{vol:'< 5 cm³',dose:20},dmax:26},
+    3:{volMax:{vol:'< 5 cm³',dose:22.5},dmax:30},
+    4:{volMax:{vol:'< 5 cm³',dose:25},dmax:33.2},
+    5:{volMax:{vol:'< 5 cm³',dose:26.5},dmax:35},
+    8:{volMax:{vol:'< 5 cm³',dose:31.2},dmax:42},
+  },
+  duodenum:{
+    1:{volMax:{vol:'< 5 cm³',dose:17.4},dmax:22},
+    2:{volMax:{vol:'< 5 cm³',dose:20},dmax:26},
+    3:{volMax:{vol:'< 5 cm³',dose:22.5},dmax:30},
+    4:{volMax:{vol:'< 5 cm³',dose:25},dmax:33.2},
+    5:{volMax:{vol:'< 5 cm³',dose:26.5},dmax:35},
+    8:{volMax:{vol:'< 5 cm³',dose:31.2},dmax:42},
+  },
+  grele:{
+    1:{volMax:{vol:'< 30 cm³',dose:17.6},dmax:20},
+    2:{volMax:{vol:'< 30 cm³',dose:19.2},dmax:24},
+    3:{volMax:{vol:'< 30 cm³',dose:20.7},dmax:28.5},
+    4:{volMax:{vol:'< 30 cm³',dose:22.4},dmax:31.6},
+    5:{volMax:{vol:'< 30 cm³',dose:24},dmax:34.5},
+    8:{volMax:{vol:'< 30 cm³',dose:28.8},dmax:40},
+  },
+  colon:{
+    1:{volMax:{vol:'< 20 cm³',dose:20.5},dmax:31},
+    2:{volMax:{vol:'< 20 cm³',dose:25.8},dmax:39},
+    3:{volMax:{vol:'< 20 cm³',dose:28.8},dmax:45},
+    4:{volMax:{vol:'< 20 cm³',dose:30.8},dmax:48.5},
+    5:{volMax:{vol:'< 20 cm³',dose:32.5},dmax:52.5},
+    8:{volMax:{vol:'< 20 cm³',dose:35.2},dmax:57.5},
+  },
+  foie:{
+    1:{crit:{vol:'≥ 700 cm³',dose:11.6}},
+    2:{crit:{vol:'≥ 700 cm³',dose:15.1}},
+    3:{crit:{vol:'≥ 700 cm³',dose:17.7}},
+    4:{crit:{vol:'≥ 700 cm³',dose:19.6}},
+    5:{crit:{vol:'≥ 700 cm³',dose:21.5}},
+    8:{crit:{vol:'≥ 700 cm³',dose:24.8}},
+  },
+  rein:{
+    1:{crit:{vol:'≥ 200 cm³',dose:9.5}},
+    2:{crit:{vol:'≥ 200 cm³',dose:12.5}},
+    3:{crit:{vol:'≥ 200 cm³',dose:14.7}},
+    4:{crit:{vol:'≥ 200 cm³',dose:16}},
+    5:{crit:{vol:'≥ 200 cm³',dose:17.5}},
+    8:{crit:{vol:'≥ 200 cm³',dose:20}},
+  },
+  hile_renal:{
+    1:{volMax:{vol:'15 cm³',dose:14}},2:{volMax:{vol:'15 cm³',dose:16.8}},
+    3:{volMax:{vol:'15 cm³',dose:19.5}},4:{volMax:{vol:'15 cm³',dose:21.5}},
+    5:{volMax:{vol:'15 cm³',dose:23}},8:{volMax:{vol:'15 cm³',dose:28}},
+  },
+  bile:{1:{dmax:30},2:{dmax:33},3:{dmax:36},4:{dmax:38.4},5:{dmax:41},8:{dmax:48}},
+  rectum:{
+    1:{multi:[{vol:'< 3.5 cm³',dose:30},{vol:'< 20 cm³',dose:23}],dmax:33.7},
+    2:{multi:[{vol:'< 3.5 cm³',dose:38},{vol:'< 20 cm³',dose:26.7}],dmax:41.3},
+    3:{multi:[{vol:'< 3.5 cm³',dose:43},{vol:'< 20 cm³',dose:30.3}],dmax:47},
+    4:{multi:[{vol:'< 3.5 cm³',dose:47.2},{vol:'< 20 cm³',dose:34}],dmax:51.6},
+    5:{multi:[{vol:'< 3.5 cm³',dose:50},{vol:'< 20 cm³',dose:37.5}],dmax:55},
+    8:{multi:[{vol:'< 3.5 cm³',dose:56},{vol:'< 20 cm³',dose:45}],dmax:61.5},
+  },
+  vessie:{
+    1:{volMax:{vol:'< 15 cm³',dose:12},dmax:25},
+    2:{volMax:{vol:'< 15 cm³',dose:14.5},dmax:29},
+    3:{volMax:{vol:'< 15 cm³',dose:17},dmax:33},
+    4:{volMax:{vol:'< 15 cm³',dose:18.5},dmax:35.6},
+    5:{volMax:{vol:'< 15 cm³',dose:20},dmax:38},
+    8:{volMax:{vol:'< 15 cm³',dose:22.4},dmax:44.8},
+  },
+  tetes_femorales:{
+    1:{volMax:{vol:'< 10 cm³',dose:15}},2:{volMax:{vol:'< 10 cm³',dose:19.5}},
+    3:{volMax:{vol:'< 10 cm³',dose:24}},4:{volMax:{vol:'< 10 cm³',dose:27}},
+    5:{volMax:{vol:'< 10 cm³',dose:30}},8:{volMax:{vol:'< 10 cm³',dose:35}},
+  },
+  uretere:{1:{dmax:35},2:{dmax:37.5},3:{dmax:40},4:{dmax:43},5:{dmax:45},8:{dmax:53}},
+};
+
+// ── Contraintes volumiques encéphale — MO Neuro 2026 (1/3/5 fx) ──
+// Appliquées en complément des OAR Timmerman standard quand région = encéphale
+var NEURO_BRAIN_CONSTRAINTS = {
+  1: [
+    { name:'Encéphale−GTV', metric:'V12 Gy (optimum)',        constraint:'8.5',  value:'', _neuro:true, _ref:'Minniti 2011'       },
+    { name:'Encéphale−GTV', metric:'V12 Gy (obligatoire)',    constraint:'10',   value:'', _neuro:true, _ref:'Milano HyTEC 2021'  },
+    { name:'Encéphale−GTV', metric:'V15 Gy (toute RN <5%)',  constraint:'2.52', value:'', _neuro:true, _ref:'Yarlagadda 2026'     },
+    { name:'Encéphale−GTV', metric:'V15 Gy (G2+ RN <5%)',    constraint:'4.65', value:'', _neuro:true, _ref:'Yarlagadda 2026'     },
+  ],
+  3: [
+    { name:'Encéphale−GTV', metric:'V18 Gy (optimum)',       constraint:'26',   value:'', _neuro:true, _ref:'Minniti 2016'       },
+    { name:'Encéphale−GTV', metric:'V18 Gy (obligatoire)',   constraint:'30',   value:'', _neuro:true, _ref:'Minniti 2016'       },
+    { name:'Encéphale',     metric:'V20 Gy (par patient)',   constraint:'20',   value:'', _neuro:true, _ref:'Milano HyTEC 2021'  },
+    { name:'Encéphale',     metric:'V20 Gy (par lésion)',    constraint:'20',   value:'', _neuro:true, _ref:'Upadhyay 2023'      },
+  ],
+  5: [
+    { name:'Encéphale−GTV', metric:'V30 Gy (optimum)',      constraint:'10.5', value:'', _neuro:true, _ref:'Faruqi 2020'        },
+    { name:'Encéphale−GTV', metric:'V30 Gy (obligatoire)', constraint:'14',   value:'', _neuro:true, _ref:'Faruqi 2020'        },
+    { name:'Encéphale−GTV', metric:'V25 Gy (par lésion)',  constraint:'16',   value:'', _neuro:true, _ref:'Andruska 2021'      },
+    { name:'Encéphale',     metric:'V24 Gy (par patient)', constraint:'20',   value:'', _neuro:true, _ref:'Milano HyTEC 2021'  },
+  ],
+};
+
+// ── Mapping localisation → région ──
+var LOC_TO_REGION = {
+  'Cérébrale':'encephale','Tronc':'encephale','Cérébelleuse':'encephale','Méningée':'encephale',
+  'Cervicale':'orl','Sus-claviculaire':'orl',
+  'Pulmonaire':'thorax','Pleurale':'thorax','Médiastinale':'thorax','Ganglionnaire':'thorax',
+  'Hépatique':'abdomen','Pancréatique':'abdomen','Surrénalienne':'abdomen','Rénale':'abdomen',
+  'Moelle':'rachis','Osseuse':'rachis',
+  'Cutanée':'thorax','Musculaire':'thorax',
+};
+
+var REGION_NAMES = {encephale:'Encéphale / SNC',orl:'ORL / Tête et cou',thorax:'Thorax',abdomen:'Abdomen',pelvis:'Pelvis',rachis:'Rachis / Moelle'};
+
+// ── Mode detection ──
+function getEffectiveMode() {
+  var mode = document.getElementById('oar-mode').value;
+  if (mode !== 'auto') return mode;
+  var nb = parseInt(g('nb-seances'));
+  return (nb > 0 && nb <= 8) ? 'timmerman' : 'quantec';
+}
+
+function updateModeDisplay() {
+  var mode = getEffectiveMode();
+  var el = document.getElementById('oar-mode-display');
+  var nb = parseInt(g('nb-seances')) || 0;
+  if (mode === 'timmerman') {
+    el.textContent = 'Timmerman · ' + nb + ' fx';
+    el.style.background = '#FFF3E0'; el.style.color = '#B8560B';
+  } else {
+    el.textContent = 'QUANTEC · normofractionné';
+    el.style.background = 'var(--pale)'; el.style.color = 'var(--muted)';
+  }
+}
+
+function onOARModeChange() {
+  // Effacer les données existantes et recharger
+  saveOARData([]);
+  updateModeDisplay();
+  loadOARRegion();
+}
+
+// ── Data access ──
+function getOARData() {
+  try { return JSON.parse(document.getElementById('oar-data').value) || []; }
+  catch { return []; }
+}
+function saveOARData(rows) {
+  document.getElementById('oar-data').value = JSON.stringify(rows);
+}
+
+function detectOARRegion() {
+  var manual = document.getElementById('oar-region').value;
+  if (manual) return manual;
+  var loc = g('localisation');
+  return LOC_TO_REGION[loc] || '';
+}
+
+// ── Build Timmerman row from constraint data ──
+function timmermanToRow(oarId, fx) {
+  var def = TIMMERMAN_OAR_DEF[oarId];
+  var c = (TIMMERMAN_DATA[oarId] || {})[fx];
+  if (!def) return null;
+  if (!c || c.note === 'NR' || c.note) {
+    return { name: def.name, metric: 'NR', constraint: '', value: '', _timmerman: oarId, _note: c ? c.note : 'NR' };
+  }
+  // Build metric description and main constraint
+  var rows = [];
+  if (c.multi) {
+    c.multi.forEach(function(m) {
+      rows.push({ name: def.name, metric: m.vol, constraint: String(m.dose), value: '', _timmerman: oarId });
+    });
+    if (c.dmax) rows.push({ name: def.name, metric: 'Dmax (≤ 0.035cm³)', constraint: String(c.dmax), value: '', _timmerman: oarId });
+  } else if (c.crit) {
+    rows.push({ name: def.name, metric: 'Vol. crit. ' + c.crit.vol, constraint: String(c.crit.dose), value: '', _timmerman: oarId });
+  } else if (c.dmean !== undefined) {
+    rows.push({ name: def.name, metric: 'Dmean', constraint: String(c.dmean), value: '', _timmerman: oarId });
+  } else {
+    if (c.volMax) {
+      rows.push({ name: def.name, metric: c.volMax.vol, constraint: String(c.volMax.dose), value: '', _timmerman: oarId });
+    }
+    if (c.dmax) {
+      rows.push({ name: def.name, metric: 'Dmax (≤ 0.035cm³)', constraint: String(c.dmax), value: '', _timmerman: oarId });
+    }
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+// ── Load OAR region ──
+function loadOARRegion() {
+  var region = detectOARRegion();
+  document.getElementById('oar-region-display').textContent = REGION_NAMES[region] || '—';
+  updateModeDisplay();
+
+  var existing = getOARData();
+  if (existing.length > 0) {
+    renderOARTable(existing);
+    return;
+  }
+
+  var mode = getEffectiveMode();
+  var rows = [];
+
+  if (mode === 'timmerman') {
+    var fx = parseInt(g('nb-seances')) || 5;
+    var oarList = TIMMERMAN_REGIONS[region] || [];
+    oarList.forEach(function(oarId) {
+      var result = timmermanToRow(oarId, fx);
+      if (result) {
+        if (Array.isArray(result)) rows = rows.concat(result);
+        else rows.push(result);
+      }
+    });
+    // Contraintes volumiques encéphale (MO Neuro 2026) — 1, 3 ou 5 fx uniquement
+    if (region === 'encephale' && (fx === 1 || fx === 3 || fx === 5)) {
+      var neuroRows = NEURO_BRAIN_CONSTRAINTS[fx];
+      if (neuroRows && neuroRows.length > 0) {
+        rows.push({ _sectionHeader: 'Contraintes volumiques encéphale — MO Neuro 2026 (' + fx + ' fx)' });
+        neuroRows.forEach(function(r) { rows.push(Object.assign({}, r, { value: '' })); });
+      }
+    }
+  } else {
+    var template = OAR_QUANTEC[region] || [];
+    rows = template.map(function(t) {
+      return { name: t.name, metric: t.metric, constraint: t.constraint, value: '' };
+    });
+  }
+
+  saveOARData(rows);
+  renderOARTable(rows);
+}
+
+// ── Render table ──
+function renderOARTable(rows) {
+  var container = document.getElementById('oar-table-container');
+  if (!rows || rows.length === 0) {
+    container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px 0">Sélectionnez une localisation ou une région pour charger les OAR</div>';
+    return;
+  }
+
+  var mode = getEffectiveMode();
+  var modeLabel = mode === 'timmerman' ? 'Timmerman' : 'QUANTEC';
+
+  var html = '<table class="oar-table"><thead><tr>'
+    + '<th>Organe</th><th>Métrique / Volume</th><th>Contrainte (' + modeLabel + ')</th><th>Dose reçue</th><th>Statut</th><th></th>'
+    + '</tr></thead><tbody>';
+
+  rows.forEach(function(r, idx) {
+    // En-tête de section (ex: contraintes volumiques neuro)
+    if (r._sectionHeader) {
+      html += '<tr><td colspan="6" style="background:var(--pale);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:7px 12px;border-top:2px solid var(--border)">⚡ ' + r._sectionHeader + '</td></tr>';
+      return;
+    }
+    // Skip NR entries display but keep them subtle
+    if (r._note === 'NR') {
+      html += '<tr style="opacity:.4"><td class="oar-name">' + r.name + '</td><td class="oar-metric">—</td><td class="oar-constraint" colspan="3" style="font-size:10px;color:var(--muted)">NR pour ce fractionnement</td><td></td></tr>';
+      return;
+    }
+    if (r._note) {
+      html += '<tr style="opacity:.6"><td class="oar-name">' + r.name + '</td><td class="oar-metric">—</td><td class="oar-constraint" colspan="3" style="font-size:10px;color:var(--muted)">' + r._note + '</td><td></td></tr>';
+      return;
+    }
+
+    var isNeuro = !!r._neuro;
+    var statusHtml = '';
+    if (r.value) {
+      var val = parseFloat(r.value);
+      var cst = r.constraint ? parseFloat(r.constraint) : null;
+      if (cst !== null && val > cst) {
+        statusHtml = '<span class="oar-status oar-over">▲ Dépassé</span>';
+      } else if (cst !== null) {
+        statusHtml = '<span class="oar-status oar-ok">✓ OK</span>';
+      } else {
+        statusHtml = '<span class="oar-status oar-empty">' + r.value + '</span>';
+      }
+    } else {
+      statusHtml = '<span class="oar-status oar-empty">—</span>';
+    }
+
+    var unit = isNeuro ? 'cc' : 'Gy';
+    var constraintDisplay = r.constraint ? r.constraint + ' ' + unit : '—';
+    if (isNeuro && r._ref) constraintDisplay += '<span style="display:block;font-size:9px;color:var(--muted);margin-top:1px">' + r._ref + '</span>';
+    var metricUnit = isNeuro ? ' cc' : (r.metric.startsWith('V') ? ' %' : ' Gy');
+
+    html += '<tr' + (isNeuro ? ' style="background:rgba(79,142,247,0.03)"' : '') + '>'
+      + '<td class="oar-name">' + r.name + '</td>'
+      + '<td class="oar-metric">' + r.metric + '</td>'
+      + '<td class="oar-constraint">' + constraintDisplay + '</td>'
+      + '<td><input class="oar-val" type="number" step="0.1" placeholder="—" value="' + (r.value || '') + '" oninput="updateOARValue(' + idx + ', this.value)">' + metricUnit + '</td>'
+      + '<td>' + statusHtml + '</td>'
+      + '<td><button class="oar-remove" onclick="removeOAR(' + idx + ')" title="Retirer">✕</button></td>'
+      + '</tr>';
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function updateOARValue(idx, val) {
+  var rows = getOARData();
+  if (rows[idx]) { rows[idx].value = val; saveOARData(rows); renderOARTable(rows); }
+}
+function removeOAR(idx) {
+  var rows = getOARData(); rows.splice(idx, 1); saveOARData(rows); renderOARTable(rows);
+}
+
+function addCustomOAR() {
+  var name = prompt('Nom de l\'organe :');
+  if (!name || !name.trim()) return;
+  var metric = prompt('Métrique (Dmax, Dmean, V20, < 5 cm³…) :', 'Dmax');
+  if (!metric) return;
+  var constraint = prompt('Contrainte en Gy (laisser vide si aucune) :', '');
+  var rows = getOARData();
+  rows.push({ name: name.trim(), metric: metric.trim(), constraint: constraint || '', value: '' });
+  saveOARData(rows); renderOARTable(rows);
+}
+
+// ── Recharger OAR quand la localisation ou le nb séances change ──
+document.addEventListener('DOMContentLoaded', function() {
+  var locSel = document.getElementById('localisation');
+  if (locSel) {
+    locSel.addEventListener('change', function() {
+      var existing = getOARData();
+      if (existing.length === 0) loadOARRegion();
+      else document.getElementById('oar-region-display').textContent = REGION_NAMES[detectOARRegion()] || '—';
+    });
+  }
+  // Auto-switch mode quand nb séances change
+  var nbEl = document.getElementById('nb-seances');
+  if (nbEl) {
+    nbEl.addEventListener('input', function() {
+      if (document.getElementById('oar-mode').value === 'auto') {
+        var existing = getOARData();
+        updateModeDisplay();
+        if (existing.length === 0) loadOARRegion();
+      }
+    });
+  }
+});
+
+// ── Rendu CR ─────────────────────────────────────────────────────────────────
+function getToxHistory() {
+  try { return JSON.parse(document.getElementById('tox-history').value) || []; }
+  catch { return []; }
+}
+
+function buildToxSection() {
+  const history = getToxHistory();
+  const toxFinale = g('toxicites').trim();
+  let lines = [];
+  // Historique cumulé par dose
+  history.forEach(function(entry) {
+    lines.push('À ' + entry.dose + ' Gy : ' + entry.toxicite);
+  });
+  // Toxicité finale (champ "Toxicités notables" de la section 4)
+  if (toxFinale) {
+    lines.push(toxFinale);
+  }
+  if (lines.length === 0) return 'Satisfaisante';
+  return lines.join('\n');
+}
+
+function refreshToxHistoryDisplay() {
+  var history = getToxHistory();
+  var container = document.getElementById('tox-history-display');
+  var list = document.getElementById('tox-history-list');
+  if (history.length === 0) { container.style.display = 'none'; return; }
+  container.style.display = 'block';
+  var html = history.map(function(entry, idx) {
+    return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)">'
+      + '<span style="font-weight:500;color:var(--blue)">À ' + entry.dose + ' Gy</span> '
+      + '<span style="flex:1">' + entry.toxicite + '</span>'
+      + '<button onclick="removeToxEntry(' + idx + ')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:2px 6px" title="Supprimer">✕</button>'
+      + '</div>';
+  }).join('');
+  list.innerHTML = html;
+}
+
+function removeToxEntry(idx) {
+  var history = getToxHistory();
+  history.splice(idx, 1);
+  document.getElementById('tox-history').value = JSON.stringify(history);
+  refreshToxHistoryDisplay();
+}
+
+function renderCR() {
+  const tech    = g('technique');
+  const titTech = titreTechnique(tech);
+  const cible   = buildTitreCible();
+  const dose    = g('dose-tot'), nb = g('nb-seances');
+  const debut   = fmtDate(g('date-debut')), fin = fmtDate(g('date-fin'));
+  const tox     = buildToxSection();
+
+  const phraseDose = (dose && nb)
+    ? dose + ' Gy en ' + nb + ' fraction' + (parseFloat(nb) > 1 ? 's' : '')
+    : '[XX Gy en X fractions]';
+
+  const periode = (debut && fin)
+    ? debut + ' au ' + fin
+    : '[JJ/MM/AAAA] au [JJ/MM/AAAA]';
+
+  const cr = document.getElementById('apercu-content');
+  cr.innerHTML = `
+<span style="display:block;margin-bottom:16px">Patient vu en surveillance radiothérapique pour une consultation de fin de traitement de radiothérapie (lettre de liaison).</span>
+
+<span style="display:block;font-weight:600;margin-bottom:4px">Courrier de fin de traitement de radiothérapie :</span>
+
+${g('indication') ? '<span style="display:block;margin-bottom:20px;font-style:italic;color:#5A7A96">' + g('indication') + '</span>' : ''}
+
+${g('atcd-rth') ? '<span class="cr-section">Antécédent de radiothérapie</span><span style="display:block;margin-bottom:16px;white-space:pre-line">' + g('atcd-rth') + '</span>' : ''}
+
+<span class="cr-section">Localisation traitée</span>
+<span style="display:block;font-weight:600;margin-bottom:4px">${cible}</span>
+<span style="display:block;margin-bottom:8px;white-space:pre-line">${buildRefImage()}</span>
+
+<span style="display:block;margin-bottom:4px">Le traitement a délivré ${phraseDose} en technique ${titTech}.</span>
+<span style="display:block;margin-bottom:4px">Traitement délivré du ${periode} sans interruption.</span>
+<span style="display:block;margin-bottom:0">Faisceau : Photons, 6 MV</span>
+
+<span class="cr-section">Tolérance de la radiothérapie</span>
+<span style="display:block;white-space:pre-line">${tox}</span>
+
+${buildNotesLibresCR()}
+
+<span class="cr-section">Suivi</span>
+<span style="display:block;white-space:pre-line">${buildSuivi()}</span>
+
+<span class="cr-section">Dosimétrie</span>
+<span style="display:block">${buildOAR()}</span>
+`;
+}
+
+// ── Copier CR ─────────────────────────────────────────────────────────────────
+function copierCR() {
+  renderCR();
+  const tech    = g('technique');
+  const titTech = titreTechnique(tech);
+  const cible   = buildTitreCible();
+  const dose    = g('dose-tot'), nb = g('nb-seances');
+  const debut   = fmtDate(g('date-debut')), fin = fmtDate(g('date-fin'));
+  const tox     = buildToxSection();
+  const phraseDose = (dose && nb) ? dose + ' Gy en ' + nb + ' fraction' + (parseFloat(nb)>1?'s':'') : '[XX Gy en X fractions]';
+  const periode = (debut && fin) ? debut + ' au ' + fin : '[JJ/MM/AAAA] au [JJ/MM/AAAA]';
+
+  const indication = g('indication');
+  const txt = [
+    "Patient vu en surveillance radiothérapique pour une consultation de fin de traitement de radiothérapie (lettre de liaison).",
+    "",
+    "Courrier de fin de traitement de radiothérapie :",
+    ...(indication ? [indication] : []),
+    "",
+    ...(g('atcd-rth') ? ["Antécédent de radiothérapie", g('atcd-rth'), ""] : []),
+    "Localisation traitée",
+    cible,
+    buildRefImage(),
+    "",
+    "Le traitement a délivré " + phraseDose + " en technique " + titTech + ".",
+    "Traitement délivré du " + periode + " sans interruption.",
+    "Faisceau : Photons, 6 MV",
+    "",
+    "Tolérance de la radiothérapie",
+    tox,
+    ...buildNotesLibresText(),
+    "",
+    "Suivi",
+    buildSuivi(),
+    "Dosimétrie",
+    buildOAR(),
+  ].join('\n');
+
+  navigator.clipboard.writeText(txt).then(() => toast('Texte copié !'));
+}
+
+// ── Export CSV ────────────────────────────────────────────────────────────────
+function buildCSVRow() {
+  const cols = [
+    fmtDate(g('date-consult')),
+    gChk('flag-nouveau') ? '1' : '0',
+    g('nom'),
+    g('dossier'),
+    g('pathologie'),
+    g('localisation'),
+    g('corresp-nom') + (g('corresp-inst') ? ' — ' + g('corresp-inst') : ''),
+    g('traite'),
+    g('technique'),
+    gChk('flag-pedia')  ? 'Oui' : 'Non',
+    gChk('flag-proton') ? 'Oui' : 'Non',
+    gChk('flag-rerth')  ? 'Oui' : 'Non',
+    fmtDate(g('date-irm')),
+    fmtDate(g('date-scan')),
+    fmtDate(g('date-debut')),
+    fmtDate(g('date-fin')),
+    g('dose-tot'),
+    g('nb-seances'),
+    '',
+    fmtDate(g('s6m')),
+    '',
+    g('notes'),
+  ];
+  return cols.join(';');
+}
+
+function renderCSV() {
+  document.getElementById('csv-preview').textContent = buildCSVRow();
+}
+
+function copierCSV() {
+  navigator.clipboard.writeText(buildCSVRow()).then(() => toast('Ligne copiée !'));
+  renderCSV();
+}
+
+function telechargerCSV() {
+  const headers = 'Date consultation;Nouveau;Nom Prénom;N° dossier;Pathologie;Localisation;Correspondant;Traité;Technique;Pédiatrique;Protonthérapie;Ré-irradiation;Date IRM;Date scanner;Début traitement;Fin traitement;Dose (Gy);Nb séances;Suivi;Date suivi;Décès;Autre';
+  const blob = new Blob(['\ufeff' + headers + '\n' + buildCSVRow()], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const nom = g('nom').replace(/\s+/g,'_') || 'patient';
+  const dos = g('dossier') || '';
+  a.download = 'export_' + (dos || nom) + '.csv';
+  a.click();
+  toast('Fichier téléchargé !');
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────────────
+function resetForm() {
+  if (!confirm('Effacer tous les champs ?')) return;
+  document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+  document.getElementById('tox-history').value = '[]';
+  document.getElementById('oar-data').value = '[]';
+  document.getElementById('oar-mode-saved').value = 'auto';
+  refreshToxHistoryDisplay();
+  renderOARTable([]);
+  updateModeDisplay();
+  toggleIRM();
+  toggleScan();
+  refreshSuiviHints();
+  IMAGE_ZONES.forEach(function(id) { removeImage(id, 'zone-' + id); });
+  toast('Nouvelle fiche prête.');
+}
+
+
+
+// ── CR en cours de traitement ─────────────────────────────────────────────────
+function syncEnCours() {
+  var dos    = g('dossier');
+  var nom    = g('nom');
+  var ind    = g('indication');
+  var dose   = g('dose-tot');
+  var nb     = g('nb-seances');
+  var frac   = document.getElementById('dose-frac').value;
+  var cNom   = g('corresp-nom');
+  var cInst  = g('corresp-inst');
+  var notes  = g('notes');
+
+  document.getElementById('ec-identite').value   = (dos ? dos + ' / ' : '') + nom;
+  document.getElementById('ec-indication').value = ind;
+  document.getElementById('ec-schema').value     = (dose && nb) ? dose + ' Gy en ' + nb + ' fx (' + frac + ')' : '';
+  document.getElementById('ec-corresp').value    = cNom + (cInst ? ' — ' + cInst : '');
+  // Ne pré-remplir notes libres que si le champ est encore vide (ne pas écraser une saisie manuelle)
+  var ecNotes = document.getElementById('ec-notes-libres');
+  if (!ecNotes.value.trim() && notes) ecNotes.value = notes;
+  renderCREnCours();
+}
+
+function renderCREnCours() {
+  var dos    = g('dossier');
+  var nom    = g('nom');
+  var ind    = g('indication');
+  var dose   = g('dose-tot');
+  var nb     = g('nb-seances');
+  var frac   = document.getElementById('dose-frac').value;
+  var cNom   = g('corresp-nom');
+  var cInst  = g('corresp-inst');
+  var cumul  = document.getElementById('ec-dose-cumul').value;
+  var tox    = document.getElementById('ec-toxicite').value.trim();
+  var ttt    = document.getElementById('ec-traitement').value.trim();
+  var notes  = document.getElementById('ec-notes-libres').value.trim();
+
+  var schema = (dose && nb) ? dose + ' Gy en ' + nb + ' fx (' + frac + ')' : '[schéma dose]';
+  var corresp = cNom + (cInst ? ' — ' + cInst : '');
+  var doseStr = cumul ? cumul + ' Gy' : '[dose cumulée]';
+  var toxStr  = tox || '[à renseigner]';
+
+  var lines = [
+    (dos ? dos + ' / ' : '') + (nom || '[patient]'),
+    '',
+    ind || '[indication]',
+    '',
+    schema,
+    '',
+    'Dose ce jour : ' + doseStr,
+    '',
+    'Toxicité : ' + toxStr,
+  ];
+  if (ttt)   { lines.push(''); lines.push('Traitement en cours : ' + ttt); }
+  if (notes) { lines.push(''); lines.push('Remarques : ' + notes); }
+  lines.push('');
+  lines.push('Suivi : ' + (corresp || '[correspondant]'));
+
+  document.getElementById('ec-apercu').textContent = lines.join('\n');
+}
+
+function copierCREnCours() {
+  renderCREnCours();
+  var txt = document.getElementById('ec-apercu').textContent;
+  navigator.clipboard.writeText(txt).then(function() { toast('CR en cours copié !'); });
+}
+
+// ── Snapshot toxicité : enregistre la toxicité à la dose cumulée courante ────
+function snapshotToxicite() {
+  var cumul = document.getElementById('ec-dose-cumul').value;
+  var tox   = document.getElementById('ec-toxicite').value.trim();
+  if (!cumul) { alert('Renseignez la dose cumulée à ce jour.'); return; }
+  if (!tox)   { alert('Renseignez la toxicité avant d\'enregistrer.'); return; }
+
+  var history = getToxHistory();
+  // Vérifier si une entrée existe déjà pour cette dose
+  var existing = history.findIndex(function(e) { return e.dose === cumul; });
+  if (existing >= 0) {
+    if (!confirm('Une entrée existe déjà pour ' + cumul + ' Gy :\n« ' + history[existing].toxicite + ' »\n\nRemplacer ?')) return;
+    history[existing].toxicite = tox;
+  } else {
+    history.push({ dose: cumul, toxicite: tox });
+  }
+  // Trier par dose croissante
+  history.sort(function(a, b) { return parseFloat(a.dose) - parseFloat(b.dose); });
+  document.getElementById('tox-history').value = JSON.stringify(history);
+  refreshToxHistoryDisplay();
+  toast('Toxicité à ' + cumul + ' Gy enregistrée !');
+}
+
+
+
+// ── Sauvegarder la fiche ─────────────────────────────────────────────────────
+function sauvegarderFiche() {
+  // Bake values into HTML attributes so outerHTML captures them
+  document.querySelectorAll('input').forEach(function(el) {
+    if (el.type === 'checkbox') {
+      if (el.checked) { el.setAttribute('checked',''); }
+      else { el.removeAttribute('checked'); }
+    } else {
+      el.setAttribute('value', el.value);
+    }
+  });
+  document.querySelectorAll('textarea').forEach(function(el) {
+    el.textContent = el.value;
+  });
+  document.querySelectorAll('select').forEach(function(el) {
+    Array.from(el.options).forEach(function(opt) {
+      if (opt.selected) { opt.setAttribute('selected',''); }
+      else { opt.removeAttribute('selected'); }
+    });
+  });
+
+  // Capture full page — NOTE: split </ + script> to avoid premature script termination
+  var src = document.documentElement.outerHTML;
+
+  // Strip any leftover restore blocks using split trick
+  var openTag  = '<scr' + 'ipt id="__restore__">';
+  var closeTag = '</' + 'script>';
+  while (src.indexOf(openTag) !== -1) {
+    var start = src.indexOf(openTag);
+    var end   = src.indexOf(closeTag, start) + closeTag.length;
+    src = src.slice(0, start) + src.slice(end);
+  }
+
+  // Filename — inclut la dose cumulée si renseignée dans CR en cours
+  var nom = (document.getElementById('nom').value || 'patient').replace(/\s+/g,'_');
+  var dos = document.getElementById('dossier').value || '';
+  var cumul = document.getElementById('ec-dose-cumul').value || '';
+  var filename = 'Fiche_' + (dos ? dos + '_' : '') + nom + (cumul ? '_' + cumul : '') + '.html';
+
+  var blob = new Blob([src], {type:'text/html;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast('Fiche sauvegardée : ' + filename);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Gestion des images (drag & drop / coller / fichier) ───────────────────────
+var lastActiveZone = null;
+var IMAGE_ZONES = ['img-irm', 'img-scan', 'img-dose', 'img-dose2'];
+
+function zoneClick(inputId, zoneId) {
+  var zone = document.getElementById(zoneId);
+  if (zone.classList.contains('has-image')) return; // clic sur miniature géré séparément
+  lastActiveZone = { inputId: inputId, zoneId: zoneId };
+  var picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/*';
+  picker.onchange = function() {
+    if (picker.files[0]) handleImageFile(inputId, zoneId, picker.files[0]);
+  };
+  picker.click();
+}
+
+function zoneDragOver(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+
+function zoneDragLeave(e, zoneId) {
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+
+function zoneDrop(e, inputId, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.remove('drag-over');
+  var file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    handleImageFile(inputId, zoneId, file);
+  } else {
+    // Peut être un item (image copiée depuis navigateur)
+    var items = e.dataTransfer.items;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        var f = items[i].getAsFile();
+        if (f) { handleImageFile(inputId, zoneId, f); break; }
+      }
+    }
+  }
+}
+
+function handleImageFile(inputId, zoneId, file) {
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var b64 = ev.target.result;
+    document.getElementById(inputId).value = b64;
+    document.getElementById('thumb-' + zoneId.replace('zone-', '')).src = b64;
+    document.getElementById('hint-' + zoneId.replace('zone-', '')).style.display  = 'none';
+    document.getElementById('preview-' + zoneId.replace('zone-', '')).style.display = 'inline-block';
+    document.getElementById(zoneId).classList.add('has-image');
+    toast('Image chargée ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage(inputId, zoneId) {
+  document.getElementById(inputId).value = '';
+  var key = zoneId.replace('zone-', '');
+  document.getElementById('thumb-' + key).src = '';
+  document.getElementById('hint-' + key).style.display = '';
+  document.getElementById('preview-' + key).style.display = 'none';
+  document.getElementById(zoneId).classList.remove('has-image');
+}
+
+function openOverlay(src) {
+  document.getElementById('img-overlay-img').src = src;
+  document.getElementById('img-overlay').classList.add('open');
+}
+
+function closeOverlay() {
+  document.getElementById('img-overlay').classList.remove('open');
+  document.getElementById('img-overlay-img').src = '';
+}
+
+// Coller depuis presse-papiers (Ctrl+V)
+document.addEventListener('paste', function(e) {
+  var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].type.startsWith('image/')) {
+      var file = items[i].getAsFile();
+      if (!file) continue;
+      // Utiliser la zone active, sinon demander
+      if (lastActiveZone) {
+        handleImageFile(lastActiveZone.inputId, lastActiveZone.zoneId, file);
+      } else {
+        // Si une seule zone sans image, l'utiliser automatiquement
+        var empty = IMAGE_ZONES.filter(function(id) {
+          return !document.getElementById(id).value;
+        });
+        if (empty.length === 1) {
+          var eid = empty[0];
+          handleImageFile(eid, 'zone-' + eid, file);
+        } else {
+          toast('⚠️ Cliquez d\'abord sur la zone image souhaitée, puis Ctrl+V.');
+        }
+      }
+      e.preventDefault();
+      break;
+    }
+  }
+});
+
+// Mémoriser la zone cliquée (sans ouvrir le picker) pour Ctrl+V
+['zone-img-irm', 'zone-img-scan', 'zone-img-dose', 'zone-img-dose2'].forEach(function(zoneId) {
+  var el = document.getElementById(zoneId);
+  if (el) {
+    el.addEventListener('mousedown', function() {
+      var inputId = zoneId.replace('zone-', '');
+      lastActiveZone = { inputId: inputId, zoneId: zoneId };
+    });
+  }
+});
+
+// Restaurer les images depuis les champs cachés (après sauvegarde/réouverture)
+function restoreImages() {
+  IMAGE_ZONES.forEach(function(inputId) {
+    var val = document.getElementById(inputId).value;
+    if (val) {
+      var zoneId = 'zone-' + inputId;
+      var key    = inputId;
+      document.getElementById('thumb-' + key).src = val;
+      document.getElementById('hint-' + key).style.display  = 'none';
+      document.getElementById('preview-' + key).style.display = 'inline-block';
+      document.getElementById(zoneId).classList.add('has-image');
+    }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+refreshToxHistoryDisplay();
+toggleIRM();
+toggleScan();
+updateModeDisplay();
+loadOARRegion();
+refreshSuiviHints();
+restoreImages();
+</script>
+</body>
+</html>
