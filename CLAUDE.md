@@ -9,7 +9,7 @@
 ## Les fichiers
 | Fichier | Rôle |
 |---|---|
-| `0__FORMULAIRE_vNN.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Chaque patient = une copie complète de ce fichier** (`Fiche_….html`), données comprises. |
+| `0__FORMULAIRE_vNN.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Chaque patient = une copie complète de ce fichier** (`Fiche_….html`), données comprises. Bouton « Reprendre un patient déjà traité » (`reprendrePatient`) : lit d'anciennes fiches par leurs `id`. |
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
