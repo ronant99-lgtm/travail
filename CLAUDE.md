@@ -19,6 +19,7 @@
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
+| `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v76), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
 - **Racine** : fiches des traitements en cours, plus les outils.
@@ -47,6 +48,7 @@
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
 - **Tester avant chaque PR**, dans Chromium headless (`playwright-core` dans le scratchpad, exécutable `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`) :
   - générer de vraies fiches avec le Formulaire (remplir les champs, puis `sauvegarderFiche()` et récupérer le téléchargement) ;
+  - pour tout ce qui lit les fiches (et l'étape C), tester aussi avec des fiches générées par les **anciennes versions** de `anciennes_versions/` ;
   - pour `RT.html` : servir les fichiers en `http://127.0.0.1`, et remplacer `showDirectoryPicker` par un dossier OPFS (`navigator.storage.getDirectory()`). **Attention** : dans ce bac à sable OPFS, un nom de dossier **accentué** renvoie le dossier parent. Tester avec des noms sans accent ;
   - vérifier l'absence d'erreur JavaScript et regarder une capture d'écran.
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
