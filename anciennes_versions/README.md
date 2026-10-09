@@ -5,8 +5,8 @@ Ils servent uniquement à **tester la lecture des anciennes fiches** : on génè
 
 - **Ne pas les utiliser pour créer une fiche** : la version à jour est à la racine du dépôt.
 - **Aucune donnée patient.** Vérifié au dépôt (09/10/2026) : aucun champ rempli, aucune image.
-- Versions présentes : `Formulaire_RT_v18` à `v20`, puis `0__FORMULAIRE_v21`, `v22`, `v41`, `v49` à `v51`, `v53` à `v55`, `v57` à `v67`, `v69` à `v76`. Manquantes : v68, et quelques versions intermédiaires (v23-v40, v42-v48, v52, v56).
-- v71 à v73 et v76 viennent de l'historique du dépôt ; les autres ont été déposées par l'utilisateur.
+- Versions présentes : `Formulaire_RT_v18` à `v20`, puis `0__FORMULAIRE_v21`, `v22`, `v41`, `v49` à `v51`, `v53` à `v55`, `v57` à `v76`. Manquantes : quelques versions intermédiaires (v23-v40, v42-v48, v52, v56).
+- v71 à v73 et v76 viennent de l'historique du dépôt ; les autres ont été déposées par l'utilisateur (v68 le 09/10/2026, vérifiée vierge elle aussi).
 
 ## Champs lus par les autres outils : présence selon la version
 
@@ -26,8 +26,16 @@ Le tableau ne liste que les champs apparus plus tard. « — » = absent : il fa
 | `lesions-data` (multi-lésions), `reirr-data`, `reirr-ant-fx` | v41 | v49 |
 | `sexe` | v53 | v54 |
 | `ec-ps` (CR en cours : PS, poids, EVA) | v55 | v57 |
-| `<meta name="formulaire-rt-version">` | v55 | v57 |
+| `<meta name="formulaire-rt-version">` | v55 | v57 (mais voir ci-dessous) |
 | `ctcae-fin-data` | v66 | v67 |
 | `cim10-data` | v67 | v69 |
 
-Conséquence : une fiche antérieure à la v57 n'a pas de numéro de version intégré. On la reconnaît à l'absence de ces champs, ou au nom du fichier.
+**Attention au numéro de version intégré** (`formulaire-rt-version`) :
+
+| Versions | Numéro inscrit dans la fiche |
+|---|---|
+| v18 à v55 | aucun |
+| v57 à v70 | **toujours « 57 »** (jamais mis à jour) |
+| depuis v71 | le vrai numéro |
+
+On ne peut donc pas s'y fier seul. Pour une fiche ancienne, on se fonde sur les **champs présents** (tableau ci-dessus), qui suffisent pour la lire correctement.
