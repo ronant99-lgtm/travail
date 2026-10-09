@@ -1,0 +1,33 @@
+# Anciennes versions du Formulaire (vierges)
+
+Formulaires **vierges** des versions qui ont servi à créer des fiches encore présentes sur `M:\patients`, notamment dans `fin de ttt faite`.
+Ils servent uniquement à **tester la lecture des anciennes fiches** : on génère de fausses fiches avec chaque version, puis on vérifie qu'elles sont bien lues. C'est indispensable pour l'étape 2 (C) de `PROJET_LONG_TERME.md`.
+
+- **Ne pas les utiliser pour créer une fiche** : la version à jour est à la racine du dépôt.
+- **Aucune donnée patient.** Vérifié au dépôt (09/10/2026) : aucun champ rempli, aucune image.
+- Versions présentes : `Formulaire_RT_v18` à `v20`, puis `0__FORMULAIRE_v21`, `v22`, `v41`, `v49` à `v51`, `v53` à `v55`, `v57` à `v67`, `v69` à `v76`. Manquantes : v68, et quelques versions intermédiaires (v23-v40, v42-v48, v52, v56).
+- v71 à v73 et v76 viennent de l'historique du dépôt ; les autres ont été déposées par l'utilisateur.
+
+## Champs lus par les autres outils : présence selon la version
+
+Les champs de base existent dans **toutes les versions**, depuis la v18 :
+- nom, n° dossier, date de naissance ;
+- dates de consultation, de scanner, de début et de fin ;
+- dose totale, nombre de séances, dose par fraction, technique, localisation ;
+- indication, pathologie, correspondant ;
+- toxicités, contraintes OAR ;
+- antécédent de radiothérapie et case « Ré-irradiation ».
+
+Le tableau ne liste que les champs apparus plus tard. « — » = absent : il faut que les lecteurs tolèrent son absence.
+
+| Champ (`id`) | Absent jusqu'à | Présent depuis |
+|---|---|---|
+| `loc-hr`, `histologie` | v22 | v41 |
+| `lesions-data` (multi-lésions), `reirr-data`, `reirr-ant-fx` | v41 | v49 |
+| `sexe` | v53 | v54 |
+| `ec-ps` (CR en cours : PS, poids, EVA) | v55 | v57 |
+| `<meta name="formulaire-rt-version">` | v55 | v57 |
+| `ctcae-fin-data` | v66 | v67 |
+| `cim10-data` | v67 | v69 |
+
+Conséquence : une fiche antérieure à la v57 n'a pas de numéro de version intégré. On la reconnaît à l'absence de ces champs, ou au nom du fichier.
