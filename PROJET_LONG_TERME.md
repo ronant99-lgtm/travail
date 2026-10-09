@@ -211,7 +211,7 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 |---|---|---|
 | **Ouverture** | Ouvrir recap-v7, puis importer les fiches | Double-clic sur `RT.html`, puis **un clic « Autoriser »**. Le Récap s'affiche, construit à partir de la racine |
 | **Nouveau patient** | Formulaire vierge, Sauvegarder, Téléchargements, déplacement vers M: | **« + Nouveau traitement »** : la fiche est créée directement dans M: et **enregistrée automatiquement** (à chaque changement d'onglet et toutes les 30 s) |
-| **Patient connu, nouveau traitement** | Nouvelle fiche, puis import manuel dans la Fiche patient | Recherche du patient. **Les traitements antérieurs** (fiches et lignes Excel depuis 2013) **et leurs OAR** (pour la ré-irradiation) sont visibles d'emblée. L'identité est reprise, pas ressaisie |
+| **Patient connu, nouveau traitement** | Formulaire vierge, puis **« Reprendre un patient déjà traité »** (v77) : identité et antécédents de radiothérapie repris des anciennes fiches | Recherche du patient. **Les traitements antérieurs** (fiches et lignes Excel depuis 2013) **et leurs OAR** (pour la ré-irradiation) sont visibles d'emblée. L'identité est reprise, pas ressaisie |
 | **Pendant le traitement** | Rouvrir `Fiche_…_40.html`, puis resauvegarder en `Fiche_…_60.html` | Ouvrir la fiche depuis le Récap. **Un seul fichier par traitement**, avec l'historique des toxicités à l'intérieur |
 | **Courriers, Mosaic, CR** | Copier-coller vers les logiciels professionnels | **Inchangé** |
 | **Consultation sans traitement** | Déplacer la fiche vers « sans ttt » | Bouton **« Sans suite »**, avec une date « à revoir le » facultative |
@@ -282,6 +282,13 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Mise en page du courrier (« le patient / la patiente », etc.) | À reprendre plus tard |
 | Référence interne du GI de Paddick | Établie sur des plans DCAT, propre au service ; validité étendue au VMAT (Formulaire v76, gradient v3) |
 | Calcul de la référence GI | Exige le V100 ; plus d'approximation par le volume PTV |
+
+### Décision du 09/10/2026 (nouveau traitement d'un patient déjà traité)
+
+| Sujet | Décision |
+|---|---|
+| Avant l'étape 2 (C) | Formulaire v77 : bouton « Reprendre un patient déjà traité ». Lit une ou plusieurs anciennes fiches sans les modifier ; reprend l'identité (nom, n° dossier, date de naissance, sexe ; un champ déjà rempli n'est jamais écrasé) et les antécédents de radiothérapie (une ligne par traitement, sans doublon) ; alerte si l'identité diffère ; propose de cocher « Ré-irradiation » et pré-remplit le bloc EQD2 (année et nombre de fractions du dernier traitement) |
+| Après l'étape 2 (C) | Même reprise, lancée depuis `RT.html` : « + Nouveau traitement pour ce patient » à partir de la recherche du patient (pas d'avance de l'étape C pour ce besoin) |
 
 ## 13. Questions en suspens
 

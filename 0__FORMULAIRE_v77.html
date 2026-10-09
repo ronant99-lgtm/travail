@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v76)</title>
-<meta name="formulaire-rt-version" content="76">
+<title>Fiche Patient — Radiothérapie (v77)</title>
+<meta name="formulaire-rt-version" content="77">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -461,6 +461,11 @@
   <div class="section">
     <div class="section-head">1 — Identité &amp; correspondant</div>
     <div class="section-body">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('reprise-fichier').click()">↺ Reprendre un patient déjà traité</button>
+        <span style="font-size:12px;color:var(--muted)">Choisir sa ou ses fiches précédentes (ex. dans « fin de ttt faite ») : identité et antécédents de radiothérapie sont repris. Les fiches choisies ne sont pas modifiées.</span>
+        <input type="file" id="reprise-fichier" accept=".html,.htm" multiple style="display:none" onchange="reprendrePatient(event)">
+      </div>
       <div class="grid-2">
         <div class="field"><label>Nom · Prénom</label><input id="nom" type="text" placeholder="Dupont Jean"></div>
         <div class="field"><label>N° dossier</label><input id="dossier" type="text" placeholder="RT-2026-001"></div>
@@ -7639,6 +7644,150 @@ function sauvegarderFiche() {
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
+// ── Reprise d'un patient déjà traité ─────────────────────────────────────────
+// Lit une ou plusieurs fiches précédentes (sans les modifier) et reprend :
+// l'identité (nom, n° dossier, date de naissance, sexe) et les antécédents de
+// radiothérapie (le traitement de chaque fiche + ses propres antécédents).
+function repriseNormNom(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
+}
+function repriseNormDossier(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+function repriseGy(v) { return String(v).replace('.', ',') + ' Gy'; }
+
+function repriseLireFiche(html, nomFichier) {
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  function val(id) {
+    var el = doc.getElementById(id);
+    if (!el) return '';
+    if (el.tagName === 'SELECT') {
+      var opt = el.querySelector('option[selected]');
+      return opt ? (opt.hasAttribute('value') ? opt.getAttribute('value') : opt.textContent.trim()) : '';
+    }
+    if (el.tagName === 'TEXTAREA') return el.textContent || '';
+    if (el.type === 'checkbox') return el.hasAttribute('checked');
+    return (el.getAttribute('value') || '').trim();
+  }
+  function schema(dose, nb) {
+    if (!dose) return '';
+    return repriseGy(dose) + (nb ? '/' + nb + ' fraction' + (Number(nb) > 1 ? 's' : '') : '');
+  }
+  var f = { fichier: nomFichier, nom: val('nom'), dossier: val('dossier'), ddn: val('ddn'), sexe: val('sexe'),
+            debut: val('date-debut'), fin: val('date-fin'), nbSeances: val('nb-seances'), lignes: [], atcd: [] };
+  if (!f.nom && !f.dossier) return null;
+
+  // Cibles du traitement : lésions multiples si cochées, sinon niveaux HR / RI / BR
+  var cibles = [];
+  var lesions = [];
+  if (val('flag-lesions')) {
+    try { lesions = JSON.parse(val('lesions-data') || '[]'); } catch (e) { lesions = []; }
+  }
+  lesions.forEach(function(l) {
+    if (l && (l.nom || l.dose)) cibles.push(((l.nom || '').trim() || 'lésion') + (l.dose ? ', ' + schema(l.dose, l.fx) : ''));
+  });
+  if (!cibles.length) {
+    var loc = val('loc-hr') || val('localisation') || (val('indication').split('\n')[0] || '').trim();
+    var hr = schema(val('dose-tot'), val('nb-seances'));
+    if (loc || hr) cibles.push([loc, hr].filter(Boolean).join(', '));
+    [['-ri', 'loc-ri'], ['-br', 'loc-br']].forEach(function(n) {
+      var sc = schema(val('dose-tot' + n[0]), val('nb-seances' + n[0]));
+      if (sc) cibles.push([val(n[1]), sc].filter(Boolean).join(', '));
+    });
+  }
+  var dates = f.debut ? (f.fin ? ' du ' + fmtDate(f.debut) + ' au ' + fmtDate(f.fin) : ' débuté le ' + fmtDate(f.debut)) : '';
+  if (cibles.length && (val('dose-tot') || lesions.length)) f.lignes.push(cibles.join(' ; ') + dates);
+  f.atcd = val('atcd-rth').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+  return f;
+}
+
+function reprendrePatient(event) {
+  var input = event.target;
+  var fichiers = Array.from(input.files || []);
+  input.value = '';   // ne pas garder le chemin du fichier dans la fiche sauvegardée
+  if (!fichiers.length) return;
+  Promise.all(fichiers.map(function(file) {
+    return file.text().then(function(t) { return repriseLireFiche(t, file.name); },
+                            function() { return null; });
+  })).then(function(lues) {
+    var fiches = lues.filter(Boolean);
+    var illisibles = fichiers.filter(function(f, i) { return !lues[i]; }).map(function(f) { return f.name; });
+    if (!fiches.length) {
+      alert('Aucune fiche patient reconnue' + (illisibles.length ? ' :\n' + illisibles.join('\n') : '.'));
+      return;
+    }
+    // Du plus ancien au plus récent traitement
+    fiches.sort(function(a, b) { return (a.debut || '').localeCompare(b.debut || ''); });
+
+    // Identitovigilance : les fiches choisies entre elles, puis avec la saisie en cours
+    var actuelle = { fichier: 'la saisie en cours', nom: document.getElementById('nom').value.trim(),
+                     dossier: document.getElementById('dossier').value.trim(), ddn: document.getElementById('ddn').value };
+    var ref = fiches[0];
+    var ecarts = [];
+    fiches.slice(1).concat(actuelle.nom || actuelle.dossier || actuelle.ddn ? [actuelle] : []).forEach(function(f) {
+      if (ref.dossier && f.dossier && repriseNormDossier(ref.dossier) !== repriseNormDossier(f.dossier))
+        ecarts.push(f.fichier + ' — n° dossier : ' + f.dossier + '  ≠  ' + ref.dossier);
+      if (ref.nom && f.nom && repriseNormNom(ref.nom) !== repriseNormNom(f.nom))
+        ecarts.push(f.fichier + ' — nom : ' + f.nom + '  ≠  ' + ref.nom);
+      if (ref.ddn && f.ddn && ref.ddn !== f.ddn)
+        ecarts.push(f.fichier + ' — date de naissance : ' + fmtDate(f.ddn) + '  ≠  ' + fmtDate(ref.ddn));
+    });
+    if (ecarts.length && !confirm('⛔ IDENTITÉ DIFFÉRENTE (référence : ' + ref.fichier + ')\n\n' + ecarts.join('\n') +
+        '\n\nCes fiches concernent peut-être un AUTRE patient.\nReprendre quand même ? (Annuler recommandé)')) return;
+
+    // Identité : complétée seulement si le champ est vide (jamais écrasée)
+    var repris = [];
+    var LIBELLES = { nom: 'nom', dossier: 'n° dossier', ddn: 'date de naissance', sexe: 'sexe' };
+    ['nom', 'dossier', 'ddn', 'sexe'].forEach(function(id) {
+      var el = document.getElementById(id);
+      var v = '';
+      for (var i = fiches.length - 1; i >= 0 && !v; i--) v = fiches[i][id];
+      if (el && v && !el.value) { el.value = v; repris.push(LIBELLES[id]); }
+    });
+    if (repris.indexOf('sexe') !== -1) onSexeChange();
+
+    // Antécédents de radiothérapie : sans doublon, une ligne par traitement
+    var atcdEl = document.getElementById('atcd-rth');
+    var deja = atcdEl.value.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+    var vus = deja.map(repriseNormNom);
+    var ajout = [];
+    fiches.forEach(function(f) {
+      f.atcd.concat(f.lignes).forEach(function(l) {
+        var k = repriseNormNom(l);
+        if (vus.indexOf(k) === -1) { vus.push(k); ajout.push(l); }
+      });
+    });
+    if (ajout.length) {
+      atcdEl.value = deja.concat(ajout).join('\n');
+      atcdEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    var nouveau = document.getElementById('flag-nouveau');
+    if (nouveau) nouveau.checked = false;
+
+    // Ré-irradiation : bloc EQD2 pré-rempli avec le traitement le plus récent
+    var dernier = null;
+    for (var j = fiches.length - 1; j >= 0 && !dernier; j--) if (fiches[j].lignes.length) dernier = fiches[j];
+    var msgReirr = '';
+    if (dernier && !document.getElementById('flag-rerth').checked && confirm('S’agit-il d’une ré-irradiation du traitement précédent ?\n\n' + dernier.lignes[0] +
+        '\n\nOK = cocher « Ré-irradiation » et pré-remplir le bloc de cumul EQD2.')) {
+      document.getElementById('flag-rerth').checked = true;
+      var lab = document.getElementById('reirr-ant-label');
+      var fx = document.getElementById('reirr-ant-fx');
+      if (lab && !lab.value) lab.value = dernier.debut ? dernier.debut.slice(0, 4) : '';
+      if (fx && !fx.value && dernier.nbSeances) fx.value = dernier.nbSeances;
+      toggleReirr();
+      if (typeof refreshReirrAll === 'function') refreshReirrAll();
+      msgReirr = '\n• Ré-irradiation cochée, bloc EQD2 pré-rempli (doses aux organes à saisir).';
+    }
+
+    alert('Reprise terminée (' + fiches.length + ' fiche' + (fiches.length > 1 ? 's' : '') + ' lue' + (fiches.length > 1 ? 's' : '') + ').\n\n' +
+      '• Identité : ' + (repris.length ? repris.join(', ') + ' repris' : 'déjà saisie, non modifiée') + '.\n' +
+      '• Antécédents de radiothérapie : ' + (ajout.length ? ajout.length + ' ligne' + (ajout.length > 1 ? 's' : '') + ' ajoutée' + (ajout.length > 1 ? 's' : '') : (dernier ? 'déjà présents, rien ajouté' : 'aucun traitement trouvé dans la fiche')) + '.\n' +
+      '• « Nouveau patient » décoché.' + msgReirr +
+      (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
+      '\n\nVérifiez avant de sauvegarder.');
+  });
+}
+
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
