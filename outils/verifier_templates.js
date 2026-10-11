@@ -1,7 +1,7 @@
 // Vérification de la bibliothèque de templates du Formulaire RT.
 //
 // Usage (Node + playwright-core, Chromium) :
-//   node outils/verifier_templates.js [templates_bibliotheque.json] [0__FORMULAIRE_vXX.html]
+//   node outils/verifier_templates.js [templates_bibliotheque.json] [0__FORMULAIRE.html]
 // Produit rapport_templates.md : contrôles de cohérence, contrôles de rédaction et,
 // pour chaque template, le courrier généré avec un patient FICTIF.
 //
@@ -18,7 +18,9 @@ const fichierTemplates = path.resolve(racine, process.argv[2] || 'templates_bibl
 const fichierFormulaire = path.resolve(racine, process.argv[3] || dernierFormulaire());
 const sortie = path.resolve(racine, 'rapport_templates.md');
 
+// Depuis la v78, le Formulaire a un nom fixe (0__FORMULAIRE.html) ; les anciens noms numérotés restent acceptés.
 function dernierFormulaire() {
+  if (fs.existsSync(path.join(racine, '0__FORMULAIRE.html'))) return '0__FORMULAIRE.html';
   const f = fs.readdirSync(racine).filter(n => /^0__FORMULAIRE_v\d+\.html$/.test(n))
     .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
   return f[f.length - 1];

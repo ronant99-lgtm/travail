@@ -1,6 +1,6 @@
 # Projet à long terme — fonctionnement pratique
 
-*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (plan détaillé de l'étape 2 « C » : § 10 bis).*
+*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : plan, test C0 validé, C1 livré — § 10 bis).*
 
 ## 0. Faisabilité : validée
 
@@ -241,7 +241,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
 0. ✅ **Livré : Formulaire v73.** **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
 1. ✅ **Validé sur M: le 29/09/2026 (35 fiches lues et mises à jour) : `RT.html` v1.** **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
-2. **En cours (depuis le 11/10/2026) : enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles. Plan détaillé : § 10 bis.
+2. **En cours : enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles. ✅ C0 validé sur un poste de l'hôpital le 11/10/2026 ; **C1 livré (Formulaire v78 `0__FORMULAIRE.html` et `RT.html`), à tester sur M:**. Détail : § 10 bis.
 3. ✅ **Livré : `RT.html` v2, à tester sur M:.** **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
 4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de `post cslt.xlsx` (option), lien vers les recommandations COG de suivi à long terme.
 5. **Transmissions et Statistiques** deviennent des boutons de l'application.
@@ -271,19 +271,28 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 - **Copie de sauvegarde quotidienne** de chaque fiche modifiée dans `_rt\sauvegardes\fiches\` (30 jours).
 - Rien n'est stocké dans le navigateur, sauf le « lien » vers `M:\patients`, déjà mémorisé par `RT.html`.
 - Si l'accès direct est un jour bloqué par le service informatique, le téléchargement reste possible.
+- **Le nom ou le n° de dossier change** sur une fiche déjà enregistrée : l'enregistrement est suspendu, et le Formulaire demande s'il s'agit d'une correction (même fiche) ou d'un autre patient (nouvelle fiche, l'ancienne reste intacte).
+- **« Nouvelle fiche »** sur une fiche enregistrée : la fiche est enregistrée une dernière fois, puis le Formulaire s'en détache ; le patient suivant ne peut pas l'écraser.
+- **Fermeture de l'onglet** avec des modifications pas encore enregistrées : Edge affiche une alerte, et l'enregistrement est lancé pendant ce temps. (Edge ne permet pas d'écrire pendant sa fermeture : test C0.)
 
 ### Découpage
 | Étape | Contenu | État |
 |---|---|---|
-| **C0** | **Test sur un poste de l'hôpital** (`test_etape_C.html`) : le Formulaire retrouve-t-il le dossier M: mémorisé par `RT.html` ? Faut-il un clic « Autoriser » de plus ? Vitesse d'enregistrement, détection des modifications faites ailleurs, ouverture d'une fiche par double-clic, enregistrement en quittant l'onglet ou à la fermeture d'Edge | À faire par vous |
-| **C1** | **Le Formulaire enregistre dans M:** : nouveau format, enregistrement automatique, ouverture par double-clic ou depuis `RT.html`, passage des anciennes fiches au nouveau format quand on les modifie. `RT.html` : « Ouvrir » et « + Nouveau traitement ». Tests avec des fiches de toutes les anciennes versions | Après C0 |
+| **C0** | **Test sur un poste de l'hôpital** (`test_etape_C.html`) : le Formulaire retrouve-t-il le dossier M: mémorisé par `RT.html` ? Faut-il un clic « Autoriser » de plus ? Vitesse d'enregistrement, détection des modifications faites ailleurs, ouverture d'une fiche par double-clic, enregistrement en quittant l'onglet ou à la fermeture d'Edge | ✅ **11/10/2026, Edge 119** : dossier retrouvé ; aucun clic si `RT.html` est ouvert (un clic « Autoriser » après redémarrage d'Edge) ; 0,3 s par enregistrement (300 Ko), 0,5 s pour 3 Mo ; relecture, date, détection d'une modification extérieure, copie vérifiée et double-clic : OK ; enregistrement en quittant l'onglet : OK ; **pas d'enregistrement possible pendant la fermeture d'Edge** |
+| **C1** | **Le Formulaire enregistre dans M:** : nouveau format, enregistrement automatique, ouverture par double-clic ou depuis `RT.html`, passage des anciennes fiches au nouveau format quand on les modifie. `RT.html` : « Ouvrir » et « 📝 Nouveau traitement ». Tests avec des fiches de toutes les anciennes versions | ✅ **Livré le 11/10/2026 (Formulaire v78), à tester sur M:**. Tests (`outils/tests_etape_C/`) : une fiche v41 à v77 rouverte par le nouveau Formulaire est identique champ par champ ; les autres outils lisent l'ancienne et la nouvelle fiche à l'identique |
 | **C2** | **Templates : un seul fichier `_rt\templates.json`**, écrit directement par l'éditeur, avec une sauvegarde datée. Regroupement des bibliothèques présentes dans les fiches (§ 6 bis) | Après C1 |
 | **C3** | **« + Nouveau traitement pour ce patient »** dans `RT.html` : recherche dans les archives, puis reprise de l'identité et des antécédents (décision du 09/10/2026) | Après C1 |
 
-### Décisions à valider
+### Décisions (validées le 11/10/2026)
 1. **Nom fixe du Formulaire : `0__FORMULAIRE.html`**, sans numéro ; la version reste affichée dans le titre de l'onglet, comme pour `RT.html`. La fiche doit en effet savoir quel fichier ouvrir, et un numéro qui change à chaque version l'en empêcherait.
 2. **Une fiche ouverte depuis `RT.html` s'ouvre toujours dans le Formulaire actuel**, même ancienne (passage au nouveau format seulement si on la modifie).
 3. **Nom d'une nouvelle fiche : `Fiche_<n° dossier>_<Nom_Prénom>.html`**, sans la dose ; `_2`, `_3`… si ce nom existe déjà dans le même dossier. Il ne change plus ensuite, même si l'identité est corrigée : les outils lisent l'identité dans la fiche, pas dans son nom.
+
+### À savoir sur C1
+- **Taille d'une fiche au nouveau format** : environ 65 Ko sans image, dont 57 Ko pour la copie de la bibliothèque de templates (au lieu d'environ 500 Ko). C2 la remplacera par `_rt\templates.json`.
+- **Très anciennes fiches (v18 à v22)** : la « localisation » était alors une liste ; le Formulaire actuel la calcule autrement (pathologie, métastases) et recalcule la liste d'OAR avec ses tables. Cela ne joue que si la fiche est modifiée, et l'original reste dans `_rt\sauvegardes\conversions\`.
+- **Les copies de secours** (« Télécharger ») restent au format complet, lisible partout, comme avant.
+- **Premier essai conseillé** : ouvrir depuis `RT.html` une fiche en cours, la consulter sans rien modifier, puis fermer l'onglet : sa date de modification dans l'explorateur ne doit pas changer. La rouvrir, modifier un champ, vérifier le bandeau vert « Enregistrée à … », puis la rouvrir encore une fois. Enfin, créer une fiche fictive avec « 📝 Nouveau traitement » et la supprimer ensuite.
 
 ## 11. Limites à connaître
 

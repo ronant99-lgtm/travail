@@ -909,6 +909,7 @@ body {
 
   <!-- ACTION BAR -->
   <div class="action-bar">
+    <button class="btn-primary" onclick="ouvrirDansFormulaire('')" style="background:#1A6B42;" title="Ouvre un Formulaire vierge : la fiche sera enregistrée directement dans M:\patients">📝 Nouveau traitement</button>
     <button class="btn-primary" onclick="openModal()">＋ Nouveau patient</button>
     <button class="btn-primary" onclick="relireFiches()" style="background:#1A5FAB;" title="Relire les fiches de M:\patients">⟳ Relire les fiches</button>
     <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
@@ -1497,10 +1498,16 @@ function buildFriseHTML(list, mode, anchorIso, todayIso) {
 const FICHES_BASE_WIN = 'M:\\patients\\';
 const FICHES_BASE_URL = 'file:///M:/patients/';
 
+// Étape C : toute fiche (ancienne ou nouvelle) s'ouvre dans le Formulaire actuel, qui l'enregistre
+// directement dans M: (une ancienne fiche n'est réécrite au nouveau format que si on la modifie).
+const FORMULAIRE_FICHIER = '0__FORMULAIRE.html';
+function ouvrirDansFormulaire(chemin) {
+  window.open(FICHES_BASE_URL + FORMULAIRE_FICHIER + (chemin ? '?fiche=' + encodeURIComponent(chemin) : ''), '_blank');
+}
 function openFicheRT(id) {
   const p = patients.find(x => x.id === id);
   if (!p || !p._sourceFile) return;
-  window.open(FICHES_BASE_URL + encodeURIComponent(p._sourceFile), '_blank');
+  ouvrirDansFormulaire(p._sourceFile);
 }
 
 function copyFichePath(btn, id) {
@@ -3192,7 +3199,7 @@ function majSansSuite() {
         + (e.motif ? ' ' + escHtml(e.motif) : '') : '<span class="rt-muted">—</span>';
       h += '<tr><td>' + escHtml(f.numero || '—') + '</td><td>' + escHtml(f.nom || '—') + '</td><td>' + (f.dateConsult ? formatDate(f.dateConsult) : '—')
         + '</td><td>' + escHtml(f.type || '') + '</td><td>' + ar + '</td><td class="rt-actions">'
-        + '<button onclick="window.open(FICHES_BASE_URL + encodeURIComponent(DOSSIER_SANS_SUITE) + \'/\' + encodeURIComponent(SANS_SUITE[' + i + '].nom), \'_blank\')">📄 Fiche</button>'
+        + '<button onclick="ouvrirDansFormulaire(DOSSIER_SANS_SUITE + \'/\' + SANS_SUITE[' + i + '].nom)">📄 Fiche</button>'
         + '<button onclick="aRevoirSansSuite(' + i + ')">⏰ À revoir</button>'
         + '<button onclick="reactiver(' + i + ')">↩ Réactiver</button>'
         + '<button class="rt-btn-suppr" onclick="supprimerSansSuite(' + i + ')" title="Déplacer dans la corbeille de l\'application (_rt\\corbeille), récupérable">🗑 Supprimer</button></td></tr>';
