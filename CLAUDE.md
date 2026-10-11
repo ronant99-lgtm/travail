@@ -19,6 +19,7 @@
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
+| `test_etape_C.html` | Test de faisabilité de l'étape C, à passer sur un poste de l'hôpital (écrit seulement dans `_rt\test etape C\`, supprimé à la fin). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v76), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
@@ -54,7 +55,7 @@
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
 
 ## Idées en attente (voir aussi PROJET_LONG_TERME.md)
-- Étape suivante de la feuille de route : **enregistrement direct dans M:** (étape 2 « C ») — une fiche par traitement, données séparées du code, `templates.json` unique.
+- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). Plan détaillé, découpage C0 → C3 et décisions à valider : `PROJET_LONG_TERME.md`, § 10 bis.
 - Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
 - Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
 - Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.
