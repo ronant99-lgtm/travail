@@ -1,6 +1,6 @@
 # Projet à long terme — fonctionnement pratique
 
-*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : plan, test C0 validé, C1 livré — § 10 bis).*
+*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : C0 et C1 validés, C2 livré — § 10 bis et § 6 bis).*
 
 ## 0. Faisabilité : validée
 
@@ -180,9 +180,14 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 
 ## 6 bis. Les templates : mise à jour et vérification
 
-**Aujourd'hui**, la bibliothèque existe dans le code du Formulaire (version « d'usine ») et en copie dans chaque fiche sauvegardée. La version de référence est celle de la dernière fiche sauvegardée.
+**Avant l'étape C2**, la bibliothèque existait dans le code du Formulaire (version « d'usine ») et en copie dans chaque fiche sauvegardée. La version de référence était celle de la dernière fiche sauvegardée.
 
-**Après l'étape 2 (C)**, il n'y aura plus qu'**un seul fichier, `_rt\templates.json`**. Toutes les fiches l'utilisent, l'éditeur l'écrit directement, et une sauvegarde datée est faite à chaque modification.
+**Depuis l'étape C2 (Formulaire v79)**, il n'y a plus qu'**un seul fichier, `M:\patients\_rt\templates.json`** :
+- toutes les fiches l'utilisent, et elles n'en gardent plus de copie (une fiche sans image passe d'environ 65 Ko à environ 10 Ko) ;
+- l'éditeur de templates l'écrit **aussitôt**, après une copie de la version précédente dans `_rt\sauvegardes\templates\` (100 copies gardées) ;
+- un onglet resté ouvert se met à jour quand on revient dessus ; si deux onglets modifient la bibliothèque en même temps, le second n'écrase rien et recharge la version à jour ;
+- si le fichier est abîmé, il n'est jamais réécrit automatiquement : le bandeau indique comment le remplacer par sa dernière copie ;
+- sur un poste où M: n'est pas encore autorisé, le Formulaire utilise sa bibliothèque intégrée et propose « Charger la bibliothèque de M: ».
 
 | Type de modification | Exemples | Qui la fait |
 |---|---|---|
@@ -190,20 +195,24 @@ Une fois les images allégées, c'est le **code du formulaire (≈ 450 Ko par fi
 | **Structure** | Nouveau bloc du courrier, nouveau champ, nouvelle région OAR, mise en page du courrier | Aller-retour avec Claude (le code change) |
 
 **L'aller-retour :**
-1. Exporter la bibliothèque (bouton « Exporter » de l'éditeur) et la déposer dans le dépôt GitHub. Elle ne contient aucune donnée patient, et le vérificateur contrôle qu'aucune ne s'y est glissée.
+1. Déposer la bibliothèque dans le dépôt GitHub sous le nom `templates_bibliotheque.json` : soit le bouton « Exporter » de l'éditeur, soit une copie de `M:\patients\_rt\templates.json` renommée. Elle ne contient aucune donnée patient, et le vérificateur contrôle qu'aucune ne s'y est glissée.
 2. **Vérification automatique** avec `outils/verifier_templates.js`. Chaque template est appliqué dans le vrai Formulaire avec un patient **fictif**, puis on contrôle :
    - la cohérence : schéma, technique, région OAR, pathologie, localisation, familles, doublons ;
    - la rédaction : parenthèses et guillemets non fermés, « DOI » sans numéro, texte de travail resté, dates ou civilités égarées ;
    - le résultat : courrier généré et tableau OAR chargé (région, mode, nombre d'OAR).
 3. Le résultat est un **rapport lisible sur GitHub, `rapport_templates.md`** : une synthèse, puis le détail de chaque template avec l'aperçu de son courrier. Il est livré dans une PR avec les corrections éventuelles.
-4. Vous relisez les aperçus, fusionnez la PR, puis recopiez les fichiers sur M:.
+4. Vous relisez les aperçus, fusionnez la PR, puis remettez la bibliothèque corrigée dans M: avec le bouton « Importer » de l'éditeur (la version précédente est gardée dans `_rt\sauvegardes\templates\`).
 
-**Garde-fous prévus avec `RT.html` et `templates.json`** :
-- chaque fiche note l'identifiant et la version du template utilisé ;
-- l'éditeur contrôle chaque enregistrement et montre un aperçu du courrier ;
-- un template supprimé reste lisible dans les anciennes fiches.
+**Garde-fous** :
+- ✅ chaque fiche note l'identifiant du template utilisé, et chaque template enregistré par l'éditeur sa date de modification (`modifieLe`) ;
+- ✅ un template supprimé reste lisible dans les fiches qui l'utilisaient (son nom reste affiché) ;
+- à faire plus tard : aperçu du courrier dans l'éditeur avant d'enregistrer.
 
-**Passage à `templates.json`** : les bibliothèques présentes dans les fiches existantes sont regroupées. Pour un même template, la version la plus récente est gardée et les différences sont signalées pour arbitrage.
+**Passage à `templates.json`** (une seule fois, bouton « Créer à partir des fiches de M: » du bandeau) : les bibliothèques des fiches de la racine, de `fin de ttt faite` et de `sans ttt` sont regroupées.
+- Référence : la bibliothèque de la fiche la plus récente.
+- Pour un même template, la version la plus récente est gardée ; les templates qui ont une autre version dans des fiches plus anciennes sont listés.
+- Les templates présents seulement dans des fiches plus anciennes (supprimés depuis, ou créés dans une fiche isolée) sont ajoutés dans la famille **« À trier — repris de fiches plus anciennes »**, à garder ou supprimer dans l'éditeur.
+- Un rapport s'affiche avant de créer le fichier ; les fiches ne sont pas modifiées.
 
 ## 7. Une journée type
 
@@ -241,7 +250,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
 0. ✅ **Livré : Formulaire v73.** **Images, dans le Formulaire actuel** : supprimer le doublon et compresser toutes les images à l'insertion. Indépendant du reste, faisable tout de suite.
 1. ✅ **Validé sur M: le 29/09/2026 (35 fiches lues et mises à jour) : `RT.html` v1.** **Récap automatique en lecture seule.** `RT.html` lit la racine et affiche le Récap (colonnes actuelles), avec l'index et `recap.json`. **Aucune fiche n'est modifiée.** L'ancien Récap reste utilisable en parallèle le temps de comparer ; ses données actuelles ne sont pas reprises.
-2. **En cours : enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles. ✅ C0 validé sur un poste de l'hôpital le 11/10/2026 ; **C1 livré (Formulaire v78 `0__FORMULAIRE.html` et `RT.html`), à tester sur M:**. Détail : § 10 bis.
+2. **En cours : enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles. ✅ C0 validé sur un poste de l'hôpital et ✅ C1 validé sur M: le 11/10/2026 ; **C2 livré (Formulaire v79, bibliothèque de templates commune), à tester sur M:**. Détail : § 10 bis.
 3. ✅ **Livré : `RT.html` v2, à tester sur M:.** **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
 4. **Vue patient** : regroupement des traitements de tous les dossiers, consultations de surveillance, lecture de `post cslt.xlsx` (option), lien vers les recommandations COG de suivi à long terme.
 5. **Transmissions et Statistiques** deviennent des boutons de l'application.
@@ -279,8 +288,8 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Étape | Contenu | État |
 |---|---|---|
 | **C0** | **Test sur un poste de l'hôpital** (`test_etape_C.html`) : le Formulaire retrouve-t-il le dossier M: mémorisé par `RT.html` ? Faut-il un clic « Autoriser » de plus ? Vitesse d'enregistrement, détection des modifications faites ailleurs, ouverture d'une fiche par double-clic, enregistrement en quittant l'onglet ou à la fermeture d'Edge | ✅ **11/10/2026, Edge 119** : dossier retrouvé ; aucun clic si `RT.html` est ouvert (un clic « Autoriser » après redémarrage d'Edge) ; 0,3 s par enregistrement (300 Ko), 0,5 s pour 3 Mo ; relecture, date, détection d'une modification extérieure, copie vérifiée et double-clic : OK ; enregistrement en quittant l'onglet : OK ; **pas d'enregistrement possible pendant la fermeture d'Edge** |
-| **C1** | **Le Formulaire enregistre dans M:** : nouveau format, enregistrement automatique, ouverture par double-clic ou depuis `RT.html`, passage des anciennes fiches au nouveau format quand on les modifie. `RT.html` : « Ouvrir » et « 📝 Nouveau traitement ». Tests avec des fiches de toutes les anciennes versions | ✅ **Livré le 11/10/2026 (Formulaire v78), à tester sur M:**. Tests (`outils/tests_etape_C/`) : une fiche v41 à v77 rouverte par le nouveau Formulaire est identique champ par champ ; les autres outils lisent l'ancienne et la nouvelle fiche à l'identique |
-| **C2** | **Templates : un seul fichier `_rt\templates.json`**, écrit directement par l'éditeur, avec une sauvegarde datée. Regroupement des bibliothèques présentes dans les fiches (§ 6 bis) | Après C1 |
+| **C1** | **Le Formulaire enregistre dans M:** : nouveau format, enregistrement automatique, ouverture par double-clic ou depuis `RT.html`, passage des anciennes fiches au nouveau format quand on les modifie. `RT.html` : « Ouvrir » et « 📝 Nouveau traitement ». Tests avec des fiches de toutes les anciennes versions | ✅ **Validé sur M: le 11/10/2026 (Formulaire v78)**. Tests (`outils/tests_etape_C/`) : une fiche v41 à v77 rouverte par le nouveau Formulaire est identique champ par champ ; les autres outils lisent l'ancienne et la nouvelle fiche à l'identique |
+| **C2** | **Templates : un seul fichier `_rt\templates.json`**, écrit directement par l'éditeur, avec une sauvegarde datée. Regroupement des bibliothèques présentes dans les fiches (§ 6 bis) | ✅ **Livré le 11/10/2026 (Formulaire v79), à tester sur M:**. Tests (`outils/tests_etape_C/bibliotheque.js`) : regroupement, fiches sans copie, éditeur, deux onglets, template supprimé, fichier abîmé |
 | **C3** | **« + Nouveau traitement pour ce patient »** dans `RT.html` : recherche dans les archives, puis reprise de l'identité et des antécédents (décision du 09/10/2026) | Après C1 |
 
 ### Décisions (validées le 11/10/2026)
