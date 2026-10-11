@@ -44,6 +44,7 @@
 - Ouverture (`mChargerFiche`) : valeurs (`appliquerDonnees`), puis `initFormulaire()`, puis bibliothèque de templates de la fiche, puis les listes restantes ; c'est l'ordre d'ouverture d'une ancienne fiche. Champs inconnus de la version actuelle : conservés tels quels.
 - Écriture (`mEnregistrer`) : seulement si les champs **saisis** ont changé (`mSignature` ignore les zones en lecture seule : consulter ne réécrit jamais), toutes les 30 s, en quittant l'onglet, au bouton et avant « Nouvelle fiche ». Avant d'écrire : date puis contenu du fichier comparés (sinon conflit, rien n'est écrasé), identité comparée (`mIdentite`), copie du jour ou, pour une ancienne fiche, copie de l'original dans `conversions` (vérifiée octet par octet) et images recompressées.
 - Accès au dossier : le même que `RT.html` (IndexedDB `rt-recap`, clé `dossier`).
+- **Bibliothèque de templates commune (C2, v79)** : `_rt\templates.json` (`{ format, modifieLe, templates, groups }`, même forme que l'export de l'éditeur et que `templates_bibliotheque.json`). États `LIB.etat` : `M` (chargée), `absent` (pas encore créée : chaque fiche garde sa copie `#template-library`, comme en C1), `illisible` (jamais réécrite), `usine` (M: pas autorisé). Quand elle est chargée, `#template-library` n'est plus écrit dans les fiches (`mExclu`) et celui d'une fiche ouverte est ignoré. L'éditeur écrit le fichier aussitôt (`libApresModif` → `libEcrire`, copie préalable dans `_rt\sauvegardes\templates\`, conflit entre onglets détecté). Création unique : `libCreer` (regroupement des bibliothèques des fiches, famille « À trier »).
 - Tests : `outils/tests_etape_C/` (à relancer après toute modification du Formulaire ou d'un lecteur).
 
 ## Points techniques de `RT.html`
@@ -63,7 +64,7 @@
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
 
 ## Idées en attente (voir aussi PROJET_LONG_TERME.md)
-- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). C0 validé, C1 livré (à tester sur M:), puis C2 (`_rt\templates.json` unique) et C3 (« Nouveau traitement pour ce patient ») : `PROJET_LONG_TERME.md`, § 10 bis.
+- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). C0 et C1 validés, C2 (`_rt\templates.json` unique) livré à tester sur M:, puis C3 (« Nouveau traitement pour ce patient ») : `PROJET_LONG_TERME.md`, § 10 bis.
 - Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
 - Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
 - Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.

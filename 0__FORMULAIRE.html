@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v78)</title>
-<meta name="formulaire-rt-version" content="78">
+<title>Fiche Patient — Radiothérapie (v79)</title>
+<meta name="formulaire-rt-version" content="79">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -451,6 +451,7 @@
   #m-voile { position: fixed; inset: 0; z-index: 1000; background: rgba(15,30,50,.55); display: none; align-items: center; justify-content: center; }
   #m-voile .m-boite { background: white; border-radius: 12px; padding: 24px 28px; max-width: 520px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
   #m-voile-texte { white-space: pre-line; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+  #m-voile-boutons .btn { margin: 0 8px 6px 0; }
 </style>
 </head>
 <body>
@@ -1216,7 +1217,7 @@
 
   <div id="template-editor" style="display:none;margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:18px;background:var(--bg-soft,rgba(0,0,0,.015))">
     <h3 style="margin:0 0 4px">Éditeur de templates</h3>
-    <p style="color:var(--muted);font-size:12px;margin:0 0 14px">Modifier un template existant ou en créer un nouveau. Les changements deviennent permanents lorsque vous <b>Sauvegardez la fiche</b> (elle devient le nouveau maître). Utilisez Exporter / Importer pour transporter la bibliothèque.</p>
+    <p style="color:var(--muted);font-size:12px;margin:0 0 14px">Modifier un template existant ou en créer un nouveau. Chaque modification est enregistrée aussitôt dans la <b>bibliothèque commune</b> (<code>M:\patients\_rt\templates.json</code>), utilisée par toutes les fiches ; la version précédente est gardée dans <code>_rt\sauvegardes\templates\</code>. Exporter / Importer servent à l'aller-retour avec GitHub (vérification des templates).</p>
 
     <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
       <div class="field" style="flex:1;min-width:280px;margin:0">
@@ -2940,13 +2941,14 @@ function editorSave() {
   };
   if (contexte === 'meta') { var mlv = document.getElementById('ed-metaloc').value; if (mlv) obj.metaLoc = mlv; }
   if (document.getElementById('ed-pedia').checked) obj.pedia = true;
+  obj.modifieLe = mJour();
   TEMPLATES[id] = obj;
   setGroupForId(id, family);
   document.getElementById('ed-current-id').value = id;
   syncLibraryField(); populateTemplateSelect(); editorRefreshLists();
   document.getElementById('ed-picker').value = id;
   reconcileLibraryVocab();
-  edStatus('✓ Enregistré : ' + label + ' — Sauvegardez la fiche pour le rendre permanent.');
+  libApresModif('Enregistré : ' + label);
 }
 function editorDelete() {
   var id = document.getElementById('ed-current-id').value;
@@ -2957,14 +2959,15 @@ function editorDelete() {
   TEMPLATE_GROUPS.forEach(function (g) { var i = g.ids.indexOf(id); if (i >= 0) g.ids.splice(i, 1); });
   TEMPLATE_GROUPS = TEMPLATE_GROUPS.filter(function (g) { return g.ids.length > 0; });
   syncLibraryField(); populateTemplateSelect(); editorRefreshLists(); editorNew();
-  edStatus('🗑 Supprimé : ' + lbl + ' — Sauvegardez la fiche pour rendre permanent.');
+  libApresModif('Supprimé : ' + lbl);
 }
 function editorReset() {
-  if (!confirm('Réinitialiser toute la bibliothèque aux valeurs d\'usine ? Vos ajouts/modifications non exportés seront perdus.')) return;
+  if (!confirm('Réinitialiser toute la bibliothèque aux valeurs d\'usine (celles intégrées au Formulaire) ?\n'
+    + (libCommune() ? 'La bibliothèque commune actuelle sera gardée dans _rt\\sauvegardes\\templates\\.' : 'Vos ajouts et modifications non exportés seront perdus.'))) return;
   TEMPLATES = JSON.parse(JSON.stringify(TEMPLATES_FACTORY));
   TEMPLATE_GROUPS = JSON.parse(JSON.stringify(TEMPLATE_GROUPS_FACTORY));
   syncLibraryField(); populateTemplateSelect(); editorRefreshLists(); editorNew();
-  edStatus('Bibliothèque réinitialisée aux valeurs d\'usine.');
+  libApresModif('Bibliothèque réinitialisée aux valeurs d\'usine');
 }
 function editorExport() {
   var blob = new Blob([JSON.stringify({ templates: TEMPLATES, groups: TEMPLATE_GROUPS }, null, 2)], { type: 'application/json' });
@@ -2983,7 +2986,7 @@ function editorImportFile(ev) {
       if (!confirm('Remplacer la bibliothèque actuelle par le fichier importé ?')) return;
       TEMPLATES = lib.templates; TEMPLATE_GROUPS = lib.groups; normalizeLibrary(); reconcileLibraryVocab();
       syncLibraryField(); populateTemplateSelect(); editorRefreshLists(); editorNew();
-      edStatus('Bibliothèque importée — Sauvegardez la fiche pour rendre permanent.');
+      libApresModif('Bibliothèque importée');
     } catch (e) { edStatus('⚠ Fichier illisible ou format invalide.'); }
   };
   r.readAsText(file);
@@ -8040,11 +8043,19 @@ function mUnControle(el) {
 }
 // signature = seulement ce qui est saisi (pas les zones calculées en lecture seule, comme
 // l'aperçu Mosaic) : consulter une fiche ne déclenche jamais d'enregistrement.
-function mSignature() {
-  return mControles().filter(function(el) { return !el.readOnly; }).map(mUnControle).join('\n');
+// Copie de la bibliothèque de templates : plus enregistrée dans les fiches dès que la
+// bibliothèque commune (_rt\templates.json) est en place
+function mExclu(el, inclureLib) { return !inclureLib && el.id === 'template-library' && libCommune(); }
+function mSignature(inclureLib) {
+  return mControles().filter(function(el) { return !el.readOnly && !mExclu(el, inclureLib); }).map(mUnControle).join('\n');
+}
+// Signature sans la bibliothèque de templates : sert à savoir s'il reste une vraie saisie à
+// enregistrer quand la bibliothèque commune se met en place
+function mSignatureHorsLib() {
+  return mControles().filter(function(el) { return !el.readOnly && el.id !== 'template-library'; }).map(mUnControle).join('\n');
 }
 function serialiserDonnees(lien) {
-  var vivants = mControles(), lignes = vivants.map(mUnControle);
+  var vivants = mControles(), lignes = vivants.filter(function(el) { return !mExclu(el); }).map(mUnControle);
   // Champs d'une ancienne version absents du Formulaire actuel : conservés tels quels
   ((lien && lien.inconnus) || []).forEach(function(d) {
     if (d.id ? document.getElementById(d.id) : mTrouverSansId(vivants, d)) return;
@@ -8252,7 +8263,7 @@ function mSansFiche() {
   mVoile(null);
   mAdresse('');
   initFormulaire();
-  mBarre();
+  libSynchroniser(false);
 }
 async function mOuvrirFicheDemandee() {
   var chemin = ficheDemandee();
@@ -8277,6 +8288,7 @@ async function mChargerFiche(racine, chemin) {
       [['Continuer sans la fiche', mSansFiche]]);
     return;
   }
+  await libCharger(racine);   // bibliothèque commune (si elle existe), avant la fiche
   var doc = new DOMParser().parseFromString(texte, 'text/html');
   var liste = lireDonnees(doc);
   var nom = liste.filter(function(d) { return d.id === 'nom'; })[0];
@@ -8292,6 +8304,8 @@ async function mChargerFiche(racine, chemin) {
   // de templates de la fiche (et les choix qu'elle ajoute aux listes)
   var reste = appliquerDonnees(liste);
   initFormulaire();
+  // Bibliothèque commune en place : la copie gardée dans la fiche est ignorée
+  if (libCommune()) document.getElementById('template-library').value = LIB.texte;
   initTemplateLibrary();
   populateTemplateSelect();
   // Seules les listes sont reprises ici ; les tableaux (lésions, OAR…) ont été reconstruits
@@ -8310,14 +8324,14 @@ async function mChargerFiche(racine, chemin) {
 
   M.lien = {
     racine: racine, dir: r.dir, fh: r.fh, chemin: chemin, mtime: f.lastModified, texte: texte,
-    sig: mSignature(), identite: mIdentite(), ancien: ancien,
+    sig: mSignature(), sigHL: mSignatureHorsLib(), identite: mIdentite(), ancien: ancien,
     ancienVersion: mv ? mv[1] : (meta ? meta.getAttribute('content') : ''),
     converti: false, inconnus: reste, etat: 'ok', erreur: null, heure: null
   };
   var lien = M.lien;
   // Certains affichages se terminent après l'ouverture : la référence est reprise une fois,
   // tant que rien n'a été saisi.
-  setTimeout(function() { if (M.lien === lien && !M.saisie) lien.sig = mSignature(); }, 1500);
+  setTimeout(function() { if (M.lien === lien && !M.saisie) { lien.sig = mSignature(); lien.sigHL = mSignatureHorsLib(); } }, 1500);
   mVoile(null);
   mBarre();
 }
@@ -8335,11 +8349,11 @@ function mEnregistrer(raison) {
     lien.images = true;
     return mCompresserImages().then(function() { return mEnregistrer(raison); });
   }
-  var html = ficheV2(serialiserDonnees(lien));
-  M.chaine = M.chaine.then(function() { return mEcrire(lien, sig, html, raison); }).catch(function() {});
+  var html = ficheV2(serialiserDonnees(lien)), sigHL = mSignatureHorsLib();
+  M.chaine = M.chaine.then(function() { return mEcrire(lien, sig, sigHL, html, raison); }).catch(function() {});
   return M.chaine;
 }
-async function mEcrire(lien, sig, html, raison) {
+async function mEcrire(lien, sig, sigHL, html, raison) {
   if (lien.etat === 'conflit') return;
   var racine = await mRacine(false);
   if (!racine) { lien.etat = 'autoriser'; if (M.lien === lien) mBarre(); return; }
@@ -8368,7 +8382,7 @@ async function mEcrire(lien, sig, html, raison) {
     await w.write(html);
     await w.close();
     lien.mtime = (await lien.fh.getFile()).lastModified;
-    lien.texte = html; lien.sig = sig; lien.ancien = false;
+    lien.texte = html; lien.sig = sig; lien.sigHL = sigHL; lien.ancien = false;
     lien.heure = new Date(); lien.etat = 'ok'; lien.erreur = null;
   } catch (e) {
     lien.etat = 'erreur';
@@ -8417,15 +8431,16 @@ async function enregistrerDansM() {
   }
   var racine = await mRacine(true);
   if (!racine) { alert('Accès au dossier M:\\patients refusé : la fiche n\'est pas enregistrée.\nVous pouvez la télécharger en secours (bouton « Télécharger »).'); return; }
+  if (!libCommune()) await libCharger(racine);
   var base = mNomFichier(), nom = base + '.html', i = 2;
   while (await mExiste(racine, nom)) nom = base + '_' + (i++) + '.html';
-  var sig = mSignature(), html = ficheV2(serialiserDonnees(null));
+  var sig = mSignature(), sigHL = mSignatureHorsLib(), html = ficheV2(serialiserDonnees(null));
   try {
     var fh = await racine.getFileHandle(nom, { create: true });
     var w = await fh.createWritable(); await w.write(html); await w.close();
     M.lien = {
       racine: racine, dir: racine, fh: fh, chemin: nom, mtime: (await fh.getFile()).lastModified, texte: html,
-      sig: sig, identite: mIdentite(), ancien: false, ancienVersion: '', converti: false, inconnus: [],
+      sig: sig, sigHL: sigHL, identite: mIdentite(), ancien: false, ancienVersion: '', converti: false, inconnus: [],
       etat: 'ok', erreur: null, heure: new Date()
     };
   } catch (e) { alert('Enregistrement impossible : ' + ((e && e.message) || e) + '\nVous pouvez télécharger la fiche en secours.'); return; }
@@ -8475,6 +8490,8 @@ function mBarre() {
         + ') : elle passera au nouveau format à la première modification ; l\'original sera gardé dans _rt\\sauvegardes\\conversions\\.</span>';
     }
   }
+  var ll = libLigneBarre();
+  if (ll) h += '<br>' + ll;
   b.className = cls;
   b.innerHTML = h;
 }
@@ -8485,7 +8502,10 @@ function mDemarrer() {
     document.addEventListener(ev, function(e) { if (e.isTrusted) M.saisie = true; }, true);
   });
   setInterval(function() { mEnregistrer('auto'); }, M_AUTO_MS);
-  document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') mEnregistrer('quitter'); });
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') mEnregistrer('quitter');
+    else libSynchroniser(false);   // bibliothèque modifiée dans un autre onglet ?
+  });
   window.addEventListener('beforeunload', function(e) {
     var l = M.lien, aEnregistrer;
     if (l) aEnregistrer = mSignature() !== l.sig;
@@ -8506,6 +8526,194 @@ function mAvantNouvelleFiche() {
   M.saisie = false;
   mAdresse('');
   return true;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ÉTAPE C2 — BIBLIOTHÈQUE DE TEMPLATES COMMUNE : M:\patients\_rt\templates.json
+// Une seule bibliothèque pour toutes les fiches. L'éditeur l'écrit directement, après une
+// copie de la version précédente dans _rt\sauvegardes\templates\. Les fiches n'en gardent
+// plus de copie. Tant qu'elle n'existe pas, chaque fiche garde sa copie, comme avant.
+// ══════════════════════════════════════════════════════════════════════════════
+var LIB_FICHIER = 'templates.json';
+var LIB_NB_SAUVEGARDES = 100;
+var LIB_FAMILLE_A_TRIER = 'À trier — repris de fiches plus anciennes';
+// etat : 'usine'     bibliothèque intégrée au Formulaire (accès à M: pas encore autorisé)
+//        'M'         templates.json chargé : c'est la bibliothèque de toutes les fiches
+//        'absent'    pas encore créée : chaque fiche garde sa copie
+//        'illisible' fichier abîmé : jamais réécrit automatiquement
+var LIB = { etat: 'usine', mtime: 0, texte: '' };
+function libCommune() { return LIB.etat === 'M'; }
+
+async function libFichier(racine) {
+  return (await racine.getDirectoryHandle('_rt')).getFileHandle(LIB_FICHIER);
+}
+// Lit templates.json ; renvoie true si la bibliothèque commune est en place
+async function libCharger(racine) {
+  var fh, f, texte;
+  try { fh = await libFichier(racine); }
+  catch (e) { LIB.etat = 'absent'; return false; }
+  try {
+    f = await fh.getFile(); texte = await f.text();
+    var lib = JSON.parse(texte);
+    if (!lib || !lib.templates || !Array.isArray(lib.groups)) throw new Error('format');
+  } catch (e) { LIB.etat = 'illisible'; return false; }
+  var change = LIB.etat !== 'M' || texte !== LIB.texte;
+  LIB.etat = 'M'; LIB.mtime = f.lastModified; LIB.texte = texte;
+  if (change) libInstaller(texte);
+  return true;
+}
+// Met la bibliothèque en mémoire et dans la liste des templates, sans changer le template
+// choisi dans la fiche (même s'il a été supprimé depuis : la fiche le garde)
+function libInstaller(texte) {
+  var sel = document.getElementById('template-select');
+  var choisi = sel ? sel.value : '', libelle = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex].text : '';
+  document.getElementById('template-library').value = texte;
+  initTemplateLibrary();
+  populateTemplateSelect();
+  if (sel && choisi) {
+    if (!Array.prototype.some.call(sel.options, function(o) { return o.value === choisi; })) sel.appendChild(new Option(libelle || choisi, choisi));
+    sel.value = choisi;
+  }
+  var ed = document.getElementById('template-editor');
+  if (ed && ed.style.display !== 'none') editorRefreshLists();
+}
+// Dès que la bibliothèque commune est en place, la fiche ouverte n'en garde plus de copie :
+// sa référence d'enregistrement est recalculée s'il n'y avait rien d'autre à enregistrer.
+function libApresConnexion() {
+  var l = M.lien;
+  if (l && libCommune() && mSignatureHorsLib() === l.sigHL) l.sig = mSignature();
+}
+// Au démarrage, en revenant sur l'onglet, ou au clic « Autoriser »
+async function libSynchroniser(interactif) {
+  var racine = await mRacine(!!interactif);
+  if (racine) { await libCharger(racine); libApresConnexion(); }
+  mBarre();
+}
+
+async function libPurger(dir) {
+  try {
+    var noms = [];
+    for await (var e of dir.values()) if (e.kind === 'file' && /^templates_.*\.json$/.test(e.name)) noms.push(e.name);
+    noms.sort();
+    while (noms.length > LIB_NB_SAUVEGARDES) await dir.removeEntry(noms.shift());
+  } catch (e) {}
+}
+// Écrit la bibliothèque commune (copie vérifiée de la version précédente avant d'écrire)
+async function libEcrire(lib, racine) {
+  var rt = await racine.getDirectoryHandle('_rt', { create: true });
+  var fh = await rt.getFileHandle(LIB_FICHIER, { create: true });
+  var f = await fh.getFile();
+  if (f.size) {
+    if (LIB.etat !== 'M' || (await f.text()) !== LIB.texte) throw new Error('modifiée ailleurs');
+    var sv = await mSousDossier(racine, M_DOSSIER_SV.concat(['templates']));
+    var d = new Date();
+    await mCopieVerifiee(fh, sv, 'templates_' + mJour(d) + '_' + mHeure(d).replace(':', 'h') + String(d.getSeconds()).padStart(2, '0') + '.json');
+    libPurger(sv);
+  }
+  var texte = JSON.stringify({ format: 1, modifieLe: new Date().toISOString(), templates: lib.templates, groups: lib.groups }, null, 2);
+  var w = await fh.createWritable(); await w.write(texte); await w.close();
+  LIB.etat = 'M'; LIB.texte = texte; LIB.mtime = (await fh.getFile()).lastModified;
+}
+// Appelé par l'éditeur après chaque modification de la bibliothèque en mémoire
+async function libApresModif(message) {
+  if (!libCommune()) {
+    edStatus(LIB.etat === 'illisible'
+      ? '⚠ ' + message + ' — pas enregistré : _rt\\templates.json est illisible (voir le bandeau en haut de page).'
+      : '✓ ' + message + ' — gardé dans cette fiche seulement (enregistrez-la) : la bibliothèque commune '
+        + (LIB.etat === 'absent' ? 'n\'est pas encore créée' : 'n\'est pas chargée') + ' (bandeau en haut de page).');
+    return;
+  }
+  var racine = await mRacine(true);
+  if (!racine) { edStatus('⚠ ' + message + ' — pas enregistré : accès à M: refusé.'); return; }
+  try {
+    await libEcrire({ templates: TEMPLATES, groups: TEMPLATE_GROUPS }, racine);
+    edStatus('✓ ' + message + ' — enregistré dans la bibliothèque commune (M:\\patients\\_rt\\templates.json).');
+  } catch (e) {
+    if (/ailleurs/.test(e.message)) {
+      LIB.texte = '';
+      await libCharger(racine);   // version de l'autre onglet
+      edStatus('⚠ La bibliothèque a été modifiée dans un autre onglet : votre modification n\'est pas enregistrée. La version à jour vient d\'être chargée ; refaites la modification.');
+    } else edStatus('⚠ ' + message + ' — pas enregistré : ' + ((e && e.message) || e));
+  }
+  mBarre();
+}
+
+// ── Création de la bibliothèque commune à partir des fiches de M: ─────────────
+// Pour un même template, la version de la fiche la plus récente est gardée ; les templates
+// présents seulement dans des fiches plus anciennes sont ajoutés dans une famille « À trier ».
+function libDecoder(html) { var t = document.createElement('textarea'); t.innerHTML = html; return t.value; }
+async function libCreer() {
+  var racine = await mRacine(true);
+  if (!racine) { alert('Accès au dossier M:\\patients refusé.'); return; }
+  if (await libCharger(racine) || LIB.etat === 'illisible') { libApresConnexion(); mBarre(); alert('Le fichier _rt\\templates.json existe déjà : rien n\'a été créé.'); return; }
+  mVoile('Lecture des bibliothèques de templates des fiches de M:\\patients…');
+  var sources = [], lues = 0;
+  async function lireDossier(dir) {
+    for await (var e of dir.values()) {
+      if (e.kind !== 'file' || !/\.html?$/i.test(e.name)) continue;
+      try {
+        var f = await e.getFile(), t = await f.text(); lues++;
+        var m = /<textarea[^>]*\bid="template-library"[^>]*>([\s\S]*?)<\/textarea>/.exec(t);
+        if (!m || !m[1].trim()) continue;
+        var lib = JSON.parse(libDecoder(m[1]));
+        if (lib && lib.templates && Array.isArray(lib.groups)) sources.push({ mtime: f.lastModified, lib: lib });
+      } catch (x) {}
+    }
+  }
+  await lireDossier(racine);
+  for (var i = 0; i < ['fin de ttt faite', 'sans ttt'].length; i++) {
+    try {
+      var sd = await racine.getDirectoryHandle(['fin de ttt faite', 'sans ttt'][i]);
+      if (!(await sd.isSameEntry(racine))) await lireDossier(sd);
+    } catch (e) {}
+  }
+  sources.sort(function(a, b) { return b.mtime - a.mtime; });
+  function copie(o) { return JSON.parse(JSON.stringify(o)); }
+  function stable(o) { return Array.isArray(o) ? '[' + o.map(stable).join(',') + ']' : (o && typeof o === 'object') ? '{' + Object.keys(o).sort().map(function(k) { return JSON.stringify(k) + ':' + stable(o[k]); }).join(',') + '}' : JSON.stringify(o); }
+  function norm(t) { return stable(normalizeTemplate(copie(t))); }
+  var ref = sources.length ? copie(sources[0].lib) : { templates: copie(TEMPLATES), groups: copie(TEMPLATE_GROUPS) };
+  var T = ref.templates, G = ref.groups.filter(function(g) { return g.label !== LIB_FAMILLE_A_TRIER; });
+  Object.keys(T).forEach(function(id) { normalizeTemplate(T[id]); });
+  var ajoutes = [], differents = {};
+  sources.slice(1).forEach(function(s) {
+    Object.keys(s.lib.templates).forEach(function(id) {
+      var t = s.lib.templates[id];
+      if (!T[id]) { T[id] = normalizeTemplate(copie(t)); ajoutes.push(id); }
+      else if (ajoutes.indexOf(id) < 0 && norm(t) !== stable(T[id])) differents[id] = (differents[id] || 0) + 1;
+    });
+  });
+  if (ajoutes.length) G.push({ label: LIB_FAMILLE_A_TRIER, ids: ajoutes });
+  function liste(ids) { return ids.slice(0, 12).map(function(id) { return '   – ' + (T[id].label || id); }).join('\n') + (ids.length > 12 ? '\n   – … et ' + (ids.length - 12) + ' autre(s)' : ''); }
+  var ds = Object.keys(differents), date = sources.length ? new Date(sources[0].mtime).toLocaleDateString('fr-FR') : '';
+  var rapport = 'Bibliothèque commune de templates : M:\\patients\\_rt\\templates.json\n\n'
+    + lues + ' fichier(s) lu(s) (racine, « fin de ttt faite », « sans ttt ») ; ' + sources.length + ' contiennent une bibliothèque.\n'
+    + (sources.length ? '• Référence : la plus récente (fiche enregistrée le ' + date + '), ' + Object.keys(sources[0].lib.templates).length + ' templates.\n'
+                      : '• Aucune fiche ne contient de bibliothèque : celle du Formulaire est utilisée.\n')
+    + (ajoutes.length ? '• ' + ajoutes.length + ' template(s) présent(s) seulement dans des fiches plus anciennes, ajouté(s) dans la famille « ' + LIB_FAMILLE_A_TRIER + ' » (à garder ou supprimer dans l\'éditeur) :\n' + liste(ajoutes) + '\n' : '')
+    + (ds.length ? '• ' + ds.length + ' template(s) avec une autre version dans des fiches plus anciennes ; la plus récente est gardée :\n' + liste(ds) + '\n' : '')
+    + '\nTotal : ' + Object.keys(T).length + ' templates. Les fiches ne seront pas modifiées.';
+  mVoile(rapport, [
+    ['Créer la bibliothèque commune', async function() {
+      try {
+        if (await libCharger(racine) || LIB.etat === 'illisible') throw new Error('le fichier a été créé entre-temps (autre onglet ?)');
+        await libEcrire({ templates: T, groups: G }, racine);
+        libInstaller(LIB.texte);
+        libApresConnexion();
+        mVoile(null); mBarre();
+        toast('Bibliothèque commune créée : ' + Object.keys(T).length + ' templates');
+      } catch (e) { mVoile('Création impossible : ' + ((e && e.message) || e), [['Fermer', function() { mVoile(null); libSynchroniser(false); }]]); }
+    }],
+    ['Annuler', function() { mVoile(null); }]
+  ]);
+}
+
+// Ligne du bandeau consacrée à la bibliothèque
+function libLigneBarre() {
+  function bt(txt, fn) { return '<button type="button" class="m-bt" onclick="' + fn + '">' + txt + '</button>'; }
+  if (LIB.etat === 'absent') return '📚 La bibliothèque commune de templates n\'existe pas encore : chaque fiche garde sa propre copie. ' + bt('Créer à partir des fiches de M:', 'libCreer()');
+  if (LIB.etat === 'illisible') return '⛔ M:\\patients\\_rt\\templates.json est illisible : la bibliothèque de cette fiche est utilisée et rien n\'est réécrit. Remplacez-le par la dernière copie de _rt\\sauvegardes\\templates\\ (renommée templates.json), puis rechargez la page.';
+  if (LIB.etat === 'usine' && !M.lien) return '📚 Templates : version intégrée au Formulaire. ' + bt('Charger la bibliothèque de M:', 'libSynchroniser(true)');
+  return '';
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
@@ -8546,7 +8754,7 @@ if (ficheDemandee()) {
   populateDoseSchemas();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mOuvrirFicheDemandee);
   else mOuvrirFicheDemandee();
-} else initFormulaire();
+} else { initFormulaire(); libSynchroniser(false); }
 </script>
 </body>
 </html>
