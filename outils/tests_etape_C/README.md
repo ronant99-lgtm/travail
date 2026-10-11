@@ -1,0 +1,17 @@
+# Tests de l'étape C (Formulaire v78 et fiches au format 2)
+
+Patients **fictifs** uniquement. Lancer depuis la racine du dépôt, avec `playwright-core` installé quelque part :
+
+```
+NODE_PATH=<…>/node_modules node outils/tests_etape_C/fidelite.js
+NODE_PATH=<…>/node_modules node outils/tests_etape_C/scenarios.js
+NODE_PATH=<…>/node_modules node outils/tests_etape_C/anciennes.js [filtre, ex. 'v7[0-7]']
+```
+
+| Test | Ce qu'il vérifie |
+|---|---|
+| `fidelite.js` | Une fiche v77 « riche » (template, multi-lésions, ré-irradiation, métastases, image, courrier) ouverte à l'ancienne et ouverte par `0__FORMULAIRE.html?fiche=…` donne **exactement** les mêmes champs. Une simple consultation ne réécrit rien. Après modification : nouveau format, original gardé à l'identique, relecture identique. `RT.html`, la Fiche patient, les statistiques et la reprise lisent l'ancienne et la nouvelle fiche de la même façon. |
+| `scenarios.js` | Création dans M:, enregistrement en quittant l'onglet, copie du jour, nom déjà pris (`_2`), double-clic sur une fiche d'un sous-dossier, conflit entre deux onglets, nom ou n° de dossier changé, « Nouvelle fiche », alerte à la fermeture, « Autoriser », fiche introuvable, lecture et ouverture depuis `RT.html`, image recompressée à la conversion. |
+| `anciennes.js` | Pour chaque Formulaire de `anciennes_versions/` : fiche fictive créée avec cette version, reprise par le Formulaire actuel (comparaison champ par champ), passage au nouveau format, original gardé, relecture et lecture par `RT.html`. |
+
+Résultat attendu (11/10/2026) : aucune différence pour v41 à v77. Pour v18 à v22, la « localisation » (une liste à l'époque, un champ calculé aujourd'hui) et la liste d'OAR qui en découle sont recalculées par le Formulaire actuel ; l'original reste dans `_rt\sauvegardes\conversions\`.

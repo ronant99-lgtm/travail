@@ -5,8 +5,8 @@ Ils servent uniquement à **tester la lecture des anciennes fiches** : on génè
 
 - **Ne pas les utiliser pour créer une fiche** : la version à jour est à la racine du dépôt.
 - **Aucune donnée patient.** Vérifié au dépôt (09/10/2026) : aucun champ rempli, aucune image.
-- Versions présentes : `Formulaire_RT_v18` à `v20`, puis `0__FORMULAIRE_v21`, `v22`, `v41`, `v49` à `v51`, `v53` à `v55`, `v57` à `v76`. Manquantes : quelques versions intermédiaires (v23-v40, v42-v48, v52, v56).
-- v71 à v73 et v76 viennent de l'historique du dépôt ; les autres ont été déposées par l'utilisateur (v68 le 09/10/2026, vérifiée vierge elle aussi).
+- Versions présentes : `Formulaire_RT_v18` à `v20`, puis `0__FORMULAIRE_v21`, `v22`, `v41`, `v49` à `v51`, `v53` à `v55`, `v57` à `v77`. Manquantes : quelques versions intermédiaires (v23-v40, v42-v48, v52, v56).
+- v71 à v73, v76 et v77 (dernière version au nom numéroté, avant `0__FORMULAIRE.html`) viennent de l'historique du dépôt ; les autres ont été déposées par l'utilisateur (v68 le 09/10/2026, vérifiée vierge elle aussi).
 
 ## Champs lus par les autres outils : présence selon la version
 
@@ -39,3 +39,9 @@ Le tableau ne liste que les champs apparus plus tard. « — » = absent : il fa
 | depuis v71 | le vrai numéro |
 
 On ne peut donc pas s'y fier seul. Pour une fiche ancienne, on se fonde sur les **champs présents** (tableau ci-dessus), qui suffisent pour la lire correctement.
+
+## Reprise par le Formulaire actuel (étape C, v78)
+Testé le 11/10/2026 avec `outils/tests_etape_C/anciennes.js` : une fiche créée avec chaque version est ouverte par `0__FORMULAIRE.html`, comparée champ par champ à son ouverture « à l'ancienne », passée au nouveau format puis relue.
+- **v41 à v77 : aucune différence.**
+- **v18 à v22** : la « localisation » était une liste ; le Formulaire actuel la calcule autrement et recalcule la liste d'OAR avec ses propres tables. L'original reste dans `_rt\sauvegardes\conversions\`.
+

@@ -9,7 +9,7 @@
 ## Les fichiers
 | Fichier | Rôle |
 |---|---|
-| `0__FORMULAIRE_vNN.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Chaque patient = une copie complète de ce fichier** (`Fiche_….html`), données comprises. Bouton « Reprendre un patient déjà traité » (`reprendrePatient`) : lit d'anciennes fiches par leurs `id`. |
+| `0__FORMULAIRE.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Nom fixe depuis la v78** (version dans le `<title>` et `<meta name="formulaire-rt-version">`). Depuis l'étape C, chaque traitement = une fiche `Fiche_<dossier>_<Nom>.html` **au format 2** (données seules + lanceur), enregistrée directement dans M: ; les anciennes fiches (copie complète d'un Formulaire v18 → v77) restent lisibles. Bouton « Reprendre un patient déjà traité » (`reprendrePatient`). |
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
@@ -19,8 +19,9 @@
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
-| `test_etape_C.html` | Test de faisabilité de l'étape C, à passer sur un poste de l'hôpital (écrit seulement dans `_rt\test etape C\`, supprimé à la fin). |
-| `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v76), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
+| `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
+| `outils/tests_etape_C/` | Tests automatiques de l'étape C (fidélité, scénarios, anciennes versions) : voir son `README.md`. |
+| `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
 - **Racine** : fiches des traitements en cours, plus les outils.
@@ -28,15 +29,22 @@
 - **`sans ttt\`** : consultations sans traitement. Nom **sans accent**, volontairement.
 - **`fiches patients\`** : fiches de suivi.
 - **`transmissions\`** : transmissions de vacances.
-- **`_rt\`** : fichiers de `RT.html` : `recap.json`, `index.json`, `sauvegardes\`, `exports\`, `corbeille\`.
+- **`_rt\`** : fichiers de `RT.html` : `recap.json`, `index.json`, `sauvegardes\`, `exports\`, `corbeille\`. Le Formulaire y écrit `sauvegardes\fiches\AAAA-MM-JJ\` (copie du jour de chaque fiche modifiée, 30 jours) et `sauvegardes\conversions\` (originaux des anciennes fiches passées au format 2, jamais effacés).
 
 ## Règles impératives
 - **Aucune donnée patient dans le dépôt.** Ne jamais committer une fiche remplie, un `recap.json` ou un Excel. Les tests utilisent des patients **fictifs**.
 - **`RT.html` ne modifie jamais une fiche.** Il les lit, et les **déplace** seulement : copie vérifiée octet par octet, puis suppression de l'original. Garde-fous `isSameEntry` : un sous-dossier ne doit pas pouvoir être confondu avec la racine, ni la source avec la destination. Il n'efface jamais rien : « Supprimer » déplace dans `_rt\corbeille`.
 - **Contrat implicite entre outils** : `RT.html`, la Fiche patient, `extraire_stats` et les Transmissions lisent les fiches par les **`id` HTML du Formulaire** (`nom`, `dossier`, `ddn`, `date-sd`, `date-debut`, `dose-tot`, `tox-history`, `cim10-data`…). Ne jamais renommer un `id` sans adapter tous les lecteurs.
-- **Numéros de version** : nouvelle version = nouveau nom de fichier (`git mv` vNN → vNN+1), et mise à jour du `<title>` et, pour le Formulaire, de `<meta name="formulaire-rt-version">`. L'utilisateur peut demander de **ne pas changer la version** pour une petite évolution.
+- **Numéros de version** : nouvelle version = nouveau nom de fichier (`git mv` vNN → vNN+1) et mise à jour du `<title>`, **sauf pour le Formulaire** : nom fixe `0__FORMULAIRE.html` (les fiches au format 2 l'ouvrent par ce nom) ; sa version est dans le `<title>` « (vNN) » (lu par `extraire_stats`) et `<meta name="formulaire-rt-version">`. L'utilisateur peut demander de **ne pas changer la version** pour une petite évolution.
 - **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 22 colonnes A→V de `post cslt.xlsx`, séparées par des tabulations ; indicateurs en 1/0 ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
 - **Images** : compressées à l'insertion (1600 px, JPEG 0,8) et stockées une seule fois dans la fiche.
+
+## Fiches au format 2 (étape C)
+- Contenu : `<meta name="fiche-rt" content="2">`, `<div id="page-saisie" hidden>` (repère cherché par `RT.html` et `extraire_stats`), `<div id="fiche-donnees" hidden>` avec **tous les champs du Formulaire, mêmes `id` et mêmes attributs** que dans une ancienne fiche (`value`, `checked`, `<option selected>`, texte des `<textarea>` ; cases sans `id` avec `name`/`class`/`value`), puis un lanceur qui redirige vers `0__FORMULAIRE.html?fiche=<chemin depuis M:\patients>`. Les lecteurs n'ont donc pas à changer : **ne pas modifier ces conventions** sans adapter et retester tous les lecteurs.
+- Ouverture (`mChargerFiche`) : valeurs (`appliquerDonnees`), puis `initFormulaire()`, puis bibliothèque de templates de la fiche, puis les listes restantes ; c'est l'ordre d'ouverture d'une ancienne fiche. Champs inconnus de la version actuelle : conservés tels quels.
+- Écriture (`mEnregistrer`) : seulement si les champs **saisis** ont changé (`mSignature` ignore les zones en lecture seule : consulter ne réécrit jamais), toutes les 30 s, en quittant l'onglet, au bouton et avant « Nouvelle fiche ». Avant d'écrire : date puis contenu du fichier comparés (sinon conflit, rien n'est écrasé), identité comparée (`mIdentite`), copie du jour ou, pour une ancienne fiche, copie de l'original dans `conversions` (vérifiée octet par octet) et images recompressées.
+- Accès au dossier : le même que `RT.html` (IndexedDB `rt-recap`, clé `dossier`).
+- Tests : `outils/tests_etape_C/` (à relancer après toute modification du Formulaire ou d'un lecteur).
 
 ## Points techniques de `RT.html`
 - Les données manuelles du Récap sont dans `STORE`, écrit dans `_rt\recap.json`, avec une sauvegarde quotidienne. En cas de conflit (deux onglets) ou de fichier illisible, rien n'est écrasé.
@@ -55,7 +63,7 @@
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
 
 ## Idées en attente (voir aussi PROJET_LONG_TERME.md)
-- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). Plan détaillé, découpage C0 → C3 et décisions à valider : `PROJET_LONG_TERME.md`, § 10 bis.
+- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). C0 validé, C1 livré (à tester sur M:), puis C2 (`_rt\templates.json` unique) et C3 (« Nouveau traitement pour ce patient ») : `PROJET_LONG_TERME.md`, § 10 bis.
 - Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
 - Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
 - Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.
