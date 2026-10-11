@@ -20,7 +20,7 @@
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
-| `outils/tests_etape_C/` | Tests automatiques de l'étape C (fidélité, scénarios, anciennes versions) : voir son `README.md`. |
+| `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js` (voir son `README.md`). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
@@ -56,6 +56,11 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 11/10/2026 : Formulaire **v80**, étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
+  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
+  - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.
+  Ne jamais lancer `playwright install` : Chromium est déjà là (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
 - **Tester avant chaque PR**, dans Chromium headless (`playwright-core` dans le scratchpad, exécutable `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`) :
   - générer de vraies fiches avec le Formulaire (remplir les champs, puis `sauvegarderFiche()` et récupérer le téléchargement) ;
