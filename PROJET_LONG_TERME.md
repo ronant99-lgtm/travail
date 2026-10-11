@@ -319,6 +319,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Outil COG | Ajouté au dépôt ; intégration à la vue patient plus tard |
 | Colonnes T-U-V à la clôture | Laissées vides (elles concernent le suivi) |
 | Anciennes versions du Formulaire sur M: | Supprimées de M: (une copie existe ailleurs) |
+| « Supprimer » dans `RT.html` (Récap et « Sans suite ») | La fiche (et ses anciennes versions à la racine) est déplacée dans `_rt\corbeille`, récupérable ; un patient saisi à la main, sans fiche, est seulement retiré du Récap (11/10/2026) |
 
 ### Décisions du 04/10/2026 (templates et gradient)
 

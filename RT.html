@@ -1717,7 +1717,7 @@ function renderCard(p) {
         ${p._sourceFile && p.etape !== 'termine' ? `<button onclick="mettreSansSuite('${p.id}')" title="Déplacer la fiche dans « ${escHtml(DOSSIER_SANS_SUITE)} »">🗂 Sans suite</button>` : ''}
         <button onclick="editPatient('${p.id}')">✎ Modifier</button>
         <button onclick="duplicatePatient('${p.id}')">⧉ Dupliquer</button>
-        <button class="btn-del" onclick="deletePatient('${p.id}')">✕ Supprimer</button>
+        <button class="btn-del" onclick="supprimerPatient('${p.id}')" title="${p._sourceFile ? 'Déplacer la fiche dans la corbeille de l\'application (_rt\\corbeille), récupérable' : 'Retirer du Récap'}">✕ Supprimer</button>
       </div>
     </div>
   </div>`;
@@ -2080,7 +2080,7 @@ function duplicatePatient(id) {
 }
 
 function deletePatient(id) {
-  if (!confirm('Supprimer ce patient des transmissions ?')) return;
+  if (!confirm('Retirer ce patient du Récap ?\n(Saisie manuelle, sans fiche dans M:\\patients.)')) return;
   patients = patients.filter(x => x.id !== id);
   savePatients(patients);
   renderAll();
@@ -3080,6 +3080,26 @@ async function classerPatient(id) {
     var faits = await deplacerFichiers(noms, DIR, await sousDossierPatients(DOSSIER_CLOS));
     statut('Classé : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
   } catch (e) { alert('⛔ Classement interrompu : ' + (e.message || e) + '\nRien n\'a été perdu : vérifiez le dossier.'); }
+  await relireFiches();
+}
+
+// ── Supprimer depuis le Récap ──
+// Patient avec une fiche : la (ou les) fiche(s) de la racine sont DÉPLACÉES dans _rt\corbeille
+// (récupérables, jamais effacées), comme « Supprimer » dans « Sans suite ». Le patient sort du
+// Récap à la relecture ; ses notes sont gardées et reviennent si la fiche est remise à la racine.
+// Patient saisi à la main (sans fiche) : simplement retiré du Récap.
+async function supprimerPatient(id) {
+  var p = trouverPatient(id); if (!p) return;
+  if (!p._sourceFile) { deletePatient(id); return; }
+  var noms = fichiersRacineDuPatient(p);
+  if (!confirm('Supprimer ' + (p.nom || '?') + (p.numero ? ' (' + p.numero + ')' : '') + ' ?\n\n'
+    + 'Fichier(s) déplacé(s) dans la corbeille M:\\patients\\_rt\\corbeille :\n• ' + noms.join('\n• ')
+    + '\n\nRécupérable en le remettant à la main à la racine de M:\\patients.'
+    + '\nSi la fiche est ouverte dans le Formulaire, fermez d\'abord son onglet.')) return;
+  try {
+    var faits = await deplacerFichiers(noms, DIR, await dossierRT('corbeille'));
+    statut('Mis à la corbeille : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
+  } catch (e) { alert('⛔ Suppression interrompue : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
   await relireFiches();
 }
 
