@@ -52,6 +52,7 @@
 - Fusion fiche ↔ saisie manuelle (`finishImportRT`) : `AUTO_FIELDS` avec un instantané `_auto`. Une modification manuelle n'est jamais écrasée tant que la fiche ne change pas ce champ. Les champs préfixés `_` (`_aRevoir`, `_clotureCourrier`…) sont propres à `RT.html` et conservés.
 - **Toute modification de la lecture des fiches (`parseFicheRT`) impose d'incrémenter `RT_INDEX_VERSION`**, sinon l'index du jour garde l'ancienne lecture.
 - Étapes : en attente scanner → scanner, contours et dosimétrie « Non fait » ; en dosimétrie → scanner « Fait », contours et dosimétrie validés au clic ; en cours ou terminé → tout « Fait ».
+- **Recherche d'un patient déjà traité (C3)** : `ouvrirRecherche` / `rechIndexer` lit la racine, `fin de ttt faite` et `sans ttt` ; résumé de chaque fiche (`rechResume` : identité, dates, localisation, dose) gardé dans `INDEX.recherche` (relu si taille ou date change). « 📝 Nouveau traitement pour ce patient » ouvre `0__FORMULAIRE.html?reprise=<chemin>&reprise=<chemin>…` ; le Formulaire lit ces fiches (jamais modifiées), applique `repriseTraiter` (identitovigilance, identité, antécédents, ré-irradiation), puis efface `reprise` de l'adresse.
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
@@ -64,7 +65,7 @@
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
 
 ## Idées en attente (voir aussi PROJET_LONG_TERME.md)
-- **Étape en cours : enregistrement direct dans M:** (étape 2 « C »). C0 et C1 validés, C2 (`_rt\templates.json` unique) livré à tester sur M:, puis C3 (« Nouveau traitement pour ce patient ») : `PROJET_LONG_TERME.md`, § 10 bis.
+- **Étape 2 « C » (enregistrement direct dans M:)** : C0, C1, C2 validés ; C3 (« 🔎 Patient déjà traité » → « Nouveau traitement pour ce patient ») livré, à tester sur M:. Ensuite, selon la feuille de route : étape 4 (vue patient, `post cslt.xlsx`, OAR antérieurs, COG), étape 5 (Transmissions et Statistiques dans l'application). `PROJET_LONG_TERME.md`, § 10 et § 10 bis.
 - Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
 - Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
 - Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.

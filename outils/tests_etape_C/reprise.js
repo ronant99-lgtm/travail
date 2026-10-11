@@ -1,0 +1,80 @@
+// Étape C3 : « 🔎 Patient déjà traité » dans RT.html, puis « Nouveau traitement pour ce patient »
+const C = require('./commun.js'), fs = require('fs');
+const PORT = 8777, base = 'http://127.0.0.1:' + PORT + '/patients/';
+const ok = (c, m) => console.log((c ? '✅ ' : '❌ ') + m);
+const versHttp = u => u.replace('file:///M:/patients/', base);
+(async () => {
+  const srv = C.serveur(PORT), { b, ctx } = await C.navigateur(), errs = [];
+  const g = await ctx.newPage(); C.suivre(g, errs, 'gen');
+  await g.goto(base + '0__FORMULAIRE.html'); await C.preparerM(g); await g.reload();
+  // Fiches fictives : Y (2 traitements classés, dont une ancienne fiche v77), Z (sans suite), W (en cours)
+  const o = await ctx.newPage(); C.suivre(o, errs, 'v77');
+  await o.goto(base + 'anciennes/0__FORMULAIRE_v77.html');
+  await o.evaluate(() => { const P = { nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', 'loc-hr': 'Sein G', 'dose-tot': '50', 'nb-seances': '25', 'date-debut': '2020-01-06', 'date-fin': '2020-02-14' };
+    Object.keys(P).forEach(k => document.getElementById(k).value = P[k]); document.getElementById('sexe').value = 'F'; });
+  const [dl] = await Promise.all([o.waitForEvent('download'), o.evaluate(() => sauvegarderFiche())]);
+  await dl.saveAs(C.OUT + '/r1_old.html'); await o.close();
+  await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html', fs.readFileSync(C.OUT + '/r1_old.html', 'utf8'));
+  const v2 = async P => g.evaluate(P => { resetForm.call && 0; Object.keys(P).forEach(k => { const el = document.getElementById(k); if (el) el.value = P[k]; }); return ficheV2(serialiserDonnees(null)); }, P);
+  await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html', await v2({ nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', sexe: 'F', 'loc-hr': 'Rachis D8', 'dose-tot': '8', 'nb-seances': '1', 'date-debut': '2024-03-04', 'date-fin': '2024-03-04' }));
+  await g.reload();
+  await C.ecrireM(g, 'sans ttt/Fiche_Z5_ZETA_Zoe.html', await v2({ nom: 'ZETA Zoé', dossier: 'Z5', ddn: '1970-01-01', 'date-consult': '2025-06-01' }));
+  await g.reload();
+  await C.ecrireM(g, 'Fiche_W1_WALTER_Willy.html', await v2({ nom: 'WALTER Willy', dossier: 'W1', 'loc-hr': 'Prostate', 'dose-tot': '60', 'nb-seances': '20', 'date-debut': '2026-10-01', 'date-consult': '2026-09-01' }));
+  const avant = { a: await C.lireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html'), b: await C.lireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html') };
+  // RT.html : recherche
+  const rt = await ctx.newPage(); C.suivre(rt, errs, 'RT');
+  await rt.goto(base + 'RT.html'); await rt.waitForTimeout(2000);
+  await rt.click('text=🔎 Patient déjà traité'); await rt.waitForFunction(() => !document.querySelector('.rt-rech-q').disabled, null, { timeout: 15000 });
+  const etat1 = await rt.textContent('.rt-rech-etat');
+  await rt.fill('.rt-rech-q', 'yvette');
+  const res = await rt.textContent('.rt-rech-res');
+  ok(/REPRISE Yvette/.test(res) && (res.match(/📄 Ouvrir/g) || []).length === 2 && /Classé/.test(res) && /du 04\/03\/2024 au 04\/03\/2024 — Rachis D8 — 8 Gy \/ 1 fr/.test(res) && /du 06\/01\/2020 au 14\/02\/2020 — Sein G — 50 Gy \/ 25 fr/.test(res),
+     'RT recherche « yvette » : 1 patient, 2 traitements classés (y compris l\'ancienne fiche v77)');
+  console.log('   ' + etat1 + ' | ' + res.replace(/\s+/g, ' ').slice(0, 220));
+  await rt.fill('.rt-rech-q', 'R1'); ok(/REPRISE Yvette/.test(await rt.textContent('.rt-rech-res')), 'RT recherche par n° de dossier');
+  await rt.fill('.rt-rech-q', 'zoe'); ok(/ZETA Zoé/.test(await rt.textContent('.rt-rech-res')) && /Sans suite/.test(await rt.textContent('.rt-rech-res')), 'RT recherche sans accent → fiche « sans suite » (consultation)');
+  await rt.fill('.rt-rech-q', 'walter'); ok(/En cours/.test(await rt.textContent('.rt-rech-res')), 'RT recherche → fiche en cours');
+  await rt.fill('.rt-rech-q', 'yvette');
+  const urls = await rt.evaluate(() => { const u = []; window.open = x => { u.push(x); return null; }; document.querySelector('.rt-rech-pat .btn-primary').click(); return u; });
+  ok(urls.length === 1 && /0__FORMULAIRE\.html\?reprise=fin%20de%20ttt%20faite%2FFiche_R1_REPRISE_Yvette\.html&reprise=fin%20de%20ttt%20faite%2FFiche_R1_REPRISE_Yvette_40\.html$/.test(urls[0]), 'RT « Nouveau traitement pour ce patient » → ' + urls[0].replace(/^.*\//, ''));
+  const idx = JSON.parse((await C.lireM(rt, '_rt/index.json')).texte);
+  ok(Object.keys(idx.recherche || {}).length === 4, 'index de recherche gardé dans _rt/index.json (' + Object.keys(idx.recherche || {}).length + ' fiches)');
+  await rt.click('.rt-fermer'); await rt.click('text=🔎 Patient déjà traité'); await rt.waitForFunction(() => !document.querySelector('.rt-rech-q').disabled);
+  ok(!/lu\(s\)/.test(await rt.textContent('.rt-rech-etat')), 'seconde recherche : aucune fiche relue (' + await rt.textContent('.rt-rech-etat') + ')');
+  await rt.click('.rt-fermer');
+  // Formulaire : reprise depuis M:
+  const f = await ctx.newPage(); C.suivre(f, errs, 'F');
+  await f.goto(versHttp(urls[0])); await f.waitForFunction(() => document.getElementById('nom').value, null, { timeout: 8000 }); await f.waitForTimeout(300);
+  const r = await f.evaluate(() => ({ nom: nom.value, dossier: dossier.value, ddn: ddn.value, sexe: sexe.value, atcd: document.getElementById('atcd-rth').value,
+    reirr: document.getElementById('flag-rerth').checked, lab: document.getElementById('reirr-ant-label').value, fx: document.getElementById('reirr-ant-fx').value, lien: !!M.lien, url: location.search }));
+  ok(r.nom === 'REPRISE Yvette' && r.dossier === 'R1' && r.ddn === '1950-05-05' && r.sexe === 'F', 'Formulaire : identité reprise');
+  ok(r.atcd === 'Sein G, 50 Gy/25 fractions du 06/01/2020 au 14/02/2020\nRachis D8, 8 Gy/1 fraction du 04/03/2024 au 04/03/2024', 'Formulaire : antécédents (2 lignes, du plus ancien au plus récent)');
+  ok(r.reirr && r.lab === '2024' && r.fx === '1', 'Formulaire : ré-irradiation cochée, bloc EQD2 pré-rempli (dernier traitement)');
+  ok(!r.lien && r.url === '', 'Formulaire : pas encore enregistré, adresse nettoyée (recharger ne refait pas la reprise)');
+  ok((f._dialogs || []).some(d => /Complétez le nouveau traitement/.test(d)), 'Formulaire : message final');
+  await f.click('#m-barre .m-bt.prim'); await f.waitForTimeout(500);
+  const liste = await C.listerM(f);
+  ok(liste.includes('Fiche_R1_REPRISE_Yvette.html'), 'nouvelle fiche enregistrée à la racine');
+  const apres = { a: await C.lireM(f, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html'), b: await C.lireM(f, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html') };
+  ok(apres.a.texte === avant.a.texte && apres.a.mtime === avant.a.mtime && apres.b.texte === avant.b.texte && apres.b.mtime === avant.b.mtime, 'les fiches reprises ne sont pas modifiées');
+  // Identité différente entre fiches : alerte, refus → rien n'est repris
+  const m = await ctx.newPage(); C.suivre(m, errs, 'mix'); m._refuse = /IDENTITÉ DIFFÉRENTE/;
+  await m.goto(base + '0__FORMULAIRE.html?reprise=' + encodeURIComponent('sans ttt/Fiche_Z5_ZETA_Zoe.html') + '&reprise=' + encodeURIComponent('fin de ttt faite/Fiche_R1_REPRISE_Yvette.html'));
+  await m.waitForTimeout(1200);
+  ok((m._dialogs || []).some(d => /IDENTITÉ DIFFÉRENTE/.test(d)) && await m.inputValue('#nom') === '', 'fiches de deux patients différents : alerte, rien repris après refus');
+  // Edge redémarré : autorisation demandée
+  const a = await ctx.newPage(); C.suivre(a, errs, 'aut');
+  await a.addInitScript(() => { let ok = false; FileSystemHandle.prototype.queryPermission = async () => ok ? 'granted' : 'prompt'; FileSystemHandle.prototype.requestPermission = async () => { ok = true; return 'granted'; }; });
+  await a.goto(versHttp(urls[0])); await a.waitForTimeout(800);
+  const voile = await a.textContent('#m-voile-texte');
+  await a.click('#m-voile-boutons button'); await a.waitForFunction(() => document.getElementById('nom').value, null, { timeout: 5000 });
+  ok(/Autoriser/.test(voile) && await a.inputValue('#nom') === 'REPRISE Yvette', 'autorisation demandée puis reprise faite');
+  // RT : le nouveau traitement apparaît aussi dans la recherche
+  await rt.click('text=🔎 Patient déjà traité'); await rt.waitForFunction(() => !document.querySelector('.rt-rech-q').disabled);
+  await rt.fill('.rt-rech-q', 'yvette');
+  ok(((await rt.textContent('.rt-rech-res')).match(/📄 Ouvrir/g) || []).length === 3 && /^REPRISE Yvette.*?pour ce patientEn cours/.test((await rt.textContent('.rt-rech-res')).replace(/\s+/g, ' ').trim()), 'RT : la nouvelle fiche apparaît (« En cours ») avec les 2 traitements classés');
+  await rt.screenshot({ path: C.OUT + '/recherche.png' });
+  console.log('\nERREURS JS :', errs.filter(e => !/net::/.test(e)));
+  await b.close(); srv.close();
+})();

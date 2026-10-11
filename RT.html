@@ -859,6 +859,18 @@ body {
 .rt-lab { display:block; font-size:13px; margin:0 0 12px; }
 .rt-lab input { display:block; width:100%; margin-top:4px; padding:7px 9px; border:1px solid var(--input-border); border-radius:6px; font:inherit; }
 .rt-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+/* Recherche d'un patient déjà traité (étape C3) */
+.rt-rech-card { max-width:780px; }
+.rt-rech-q { width:100%; padding:9px 11px; border:1px solid var(--input-border); border-radius:8px; font:inherit; font-size:15px; }
+.rt-rech-etat { font-size:12px; color:var(--muted); margin:6px 0 4px; }
+.rt-rech-res { max-height:55vh; overflow-y:auto; margin:6px 0 10px; }
+.rt-rech-pat { border:1px solid var(--card-border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+.rt-rech-tete { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.rt-rech-tete .btn-primary { font-size:12.5px; padding:6px 12px; margin:0; }
+.rt-rech-ligne { display:flex; gap:10px; align-items:baseline; font-size:13px; padding:5px 0; border-top:1px dashed var(--card-border); }
+.rt-rech-ligne .rt-rech-dos { flex:0 0 92px; font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.rt-rech-ligne .rt-rech-txt { flex:1; }
+.rt-rech-ligne button { font-size:12px; padding:3px 9px; border-radius:6px; border:1px solid var(--card-border); background:transparent; color:var(--fg); cursor:pointer; }
 .rt-bandeau { display:none; background:#FEF0F0; border:1px solid #F5BABA; color:#7A1E1E; border-radius:8px; padding:10px 14px; margin:0 0 14px; font-size:13.5px; line-height:1.5; }
 </style>
 </head>
@@ -910,6 +922,7 @@ body {
   <!-- ACTION BAR -->
   <div class="action-bar">
     <button class="btn-primary" onclick="ouvrirDansFormulaire('')" style="background:#1A6B42;" title="Ouvre un Formulaire vierge : la fiche sera enregistrée directement dans M:\patients">📝 Nouveau traitement</button>
+    <button class="btn-secondary" onclick="ouvrirRecherche()" title="Rechercher un patient dans les fiches en cours, classées et sans suite, puis préparer son nouveau traitement">🔎 Patient déjà traité</button>
     <button class="btn-primary" onclick="openModal()">＋ Nouveau patient</button>
     <button class="btn-primary" onclick="relireFiches()" style="background:#1A5FAB;" title="Relire les fiches de M:\patients">⟳ Relire les fiches</button>
     <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
@@ -3101,6 +3114,126 @@ async function supprimerPatient(id) {
     statut('Mis à la corbeille : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
   } catch (e) { alert('⛔ Suppression interrompue : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
   await relireFiches();
+}
+
+// ══════════════════════════════════════════════════════════════
+// RECHERCHE D'UN PATIENT DÉJÀ TRAITÉ (étape C3)
+// Fiches de la racine, de « fin de ttt faite » et de « sans ttt ». L'identité et le traitement
+// de chaque fiche sont gardés dans index.json (INDEX.recherche) et relus seulement si la fiche
+// change. « 📝 Nouveau traitement pour ce patient » ouvre un Formulaire vierge qui reprend
+// l'identité et les antécédents de radiothérapie de toutes ses fiches (0__FORMULAIRE.html?reprise=…).
+// ══════════════════════════════════════════════════════════════
+var RECH = [];
+function rechNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function rechDate(d) { return d ? String(d).split('-').reverse().join('/') : ''; }
+function rechResume(txt) {
+  if (txt.indexOf('id="page-saisie"') < 0) return null;
+  var doc = new DOMParser().parseFromString(txt, 'text/html');
+  var val = function(i) {
+    var el = doc.getElementById(i); if (!el) return '';
+    if (el.tagName === 'SELECT') { var o = el.querySelector('option[selected]'); return o ? (o.hasAttribute('value') ? o.getAttribute('value') : o.textContent.trim()) : ''; }
+    if (el.tagName === 'TEXTAREA') return el.textContent || '';
+    return el.getAttribute('value') || '';
+  };
+  var nom = val('nom').trim();
+  if (!nom) return null;
+  var lesions = [], fl = doc.getElementById('flag-lesions');
+  if (fl && fl.hasAttribute('checked')) {
+    try { lesions = JSON.parse(val('lesions-data') || '[]').map(function(l) { return String((l && l.nom) || '').trim(); }).filter(Boolean); } catch (e) {}
+  }
+  var loc = lesions.length ? lesions.join(', ') : (val('loc-hr') || val('localisation') || val('indication').split('\n')[0] || '').trim();
+  return { nom: nom, dossier: val('dossier').trim(), ddn: val('ddn'), consult: val('date-consult'), debut: val('date-debut'),
+           fin: val('date-fin'), dose: val('dose-tot'), nb: val('nb-seances'), loc: loc.slice(0, 90) };
+}
+async function rechIndexer(maj) {
+  INDEX.recherche = INDEX.recherche || {};
+  var vus = {}, lues = 0, total = 0;
+  var dossiers = ['', DOSSIER_CLOS, DOSSIER_SANS_SUITE];
+  for (var i = 0; i < dossiers.length; i++) {
+    var sous = dossiers[i], dir;
+    if (!sous) dir = DIR;
+    else { try { dir = await sousDossierPatients(sous); } catch (e) { continue; } }
+    for await (var e of dir.values()) {
+      if (e.kind !== 'file' || !/\.html?$/i.test(e.name)) continue;
+      var chemin = (sous ? sous + '/' : '') + e.name;
+      vus[chemin] = true; total++;
+      try {
+        var f = await e.getFile(), c = INDEX.recherche[chemin];
+        if (!(c && c.size === f.size && c.mtime === f.lastModified)) {
+          INDEX.recherche[chemin] = { size: f.size, mtime: f.lastModified, r: rechResume(await f.text()) };
+          lues++;
+          if (lues % 5 === 0) maj('Lecture des fiches… ' + lues + ' lue(s)');
+        }
+      } catch (x) {}
+    }
+  }
+  Object.keys(INDEX.recherche).forEach(function(k) { if (!vus[k]) delete INDEX.recherche[k]; });
+  if (lues) await ecrireIndex();
+  return { total: total, lues: lues };
+}
+// Groupes par patient (n° de dossier, sinon nom + date de naissance), du plus récent au plus ancien
+function rechChercher(q) {
+  var mots = rechNorm(q).split(' ').filter(Boolean), groupes = {};
+  if (rechNorm(q).length < 2) return [];
+  Object.keys(INDEX.recherche || {}).forEach(function(chemin) {
+    var r = (INDEX.recherche[chemin] || {}).r; if (!r) return;
+    var cible = ' ' + rechNorm(r.nom) + ' ' + rechNorm(r.dossier) + ' ';
+    if (!mots.every(function(m) { return cible.indexOf(m) >= 0; })) return;
+    var d = String(r.dossier || '').replace(/\s+/g, '').toLowerCase();
+    var k = d ? 'D:' + d : 'N:' + rechNorm(r.nom).split(' ').sort().join(' ') + '|' + (r.ddn || '');
+    (groupes[k] = groupes[k] || { nom: r.nom, dossier: r.dossier, ddn: r.ddn, fiches: [] }).fiches.push({ chemin: chemin, r: r, mtime: INDEX.recherche[chemin].mtime });
+  });
+  // Date de classement : début du traitement, sinon consultation, sinon dernier enregistrement de la fiche
+  var quand = function(f) { return f.r.debut || f.r.consult || (f.mtime ? jourISO(new Date(f.mtime)) : ''); };
+  return Object.keys(groupes).map(function(k) {
+    var g = groupes[k];
+    g.fiches.sort(function(a, b) { return quand(b).localeCompare(quand(a)); });
+    g.recent = quand(g.fiches[0]);
+    return g;
+  }).sort(function(a, b) { return b.recent.localeCompare(a.recent); });
+}
+function rechAfficher(zone, q) {
+  RECH = rechChercher(q);
+  if (rechNorm(q).length < 2) { zone.innerHTML = ''; return; }
+  if (!RECH.length) { zone.innerHTML = '<p>Aucune fiche trouvée.</p>'; return; }
+  var LIB = {}; LIB[''] = 'En cours'; LIB[DOSSIER_CLOS] = 'Classé'; LIB[DOSSIER_SANS_SUITE] = 'Sans suite';
+  zone.innerHTML = RECH.slice(0, 30).map(function(p, i) {
+    return '<div class="rt-rech-pat"><div class="rt-rech-tete"><span><b>' + escHtml(p.nom) + '</b>'
+      + (p.dossier ? ' · ' + escHtml(p.dossier) : '') + (p.ddn ? ' · DDN ' + rechDate(p.ddn) : '') + '</span>'
+      + '<button class="btn-primary" onclick="rechNouveau(' + i + ')">📝 Nouveau traitement pour ce patient</button></div>'
+      + p.fiches.map(function(f, j) {
+          var r = f.r, dos = f.chemin.indexOf('/') < 0 ? '' : f.chemin.slice(0, f.chemin.indexOf('/'));
+          var quand = r.debut ? 'du ' + rechDate(r.debut) + (r.fin ? ' au ' + rechDate(r.fin) : '') : (r.consult ? 'consultation du ' + rechDate(r.consult) : 'dates non renseignées');
+          var dose = r.dose ? String(r.dose).replace('.', ',') + ' Gy' + (r.nb ? ' / ' + r.nb + ' fr' : '') : '';
+          return '<div class="rt-rech-ligne"><span class="rt-rech-dos">' + escHtml(LIB[dos] || dos) + '</span>'
+            + '<span class="rt-rech-txt">' + escHtml([quand, r.loc, dose].filter(Boolean).join(' — ')) + '</span>'
+            + '<button onclick="ouvrirDansFormulaire(RECH[' + i + '].fiches[' + j + '].chemin)" title="' + escHtml(f.chemin) + '">📄 Ouvrir</button></div>';
+        }).join('') + '</div>';
+  }).join('') + (RECH.length > 30 ? '<p>… ' + (RECH.length - 30) + ' autre(s) patient(s) : précisez la recherche.</p>' : '');
+}
+function rechNouveau(i) {
+  var p = RECH[i]; if (!p) return;
+  window.open(FICHES_BASE_URL + FORMULAIRE_FICHIER + '?' + p.fiches.map(function(f) { return 'reprise=' + encodeURIComponent(f.chemin); }).join('&'), '_blank');
+}
+async function ouvrirRecherche() {
+  if (!DIR) return;
+  var fond = document.createElement('div');
+  fond.className = 'rt-boot';
+  fond.innerHTML = '<div class="rt-boot-card rt-rech-card"><h2>🔎 Patient déjà traité</h2>'
+    + '<p>Nom ou n° de dossier. Recherche dans les fiches en cours, « ' + escHtml(DOSSIER_CLOS) + ' » et « ' + escHtml(DOSSIER_SANS_SUITE) + ' ».\n'
+    + '« Nouveau traitement pour ce patient » ouvre un Formulaire vierge qui reprend son identité et ses antécédents de radiothérapie.</p>'
+    + '<input type="search" class="rt-rech-q" placeholder="Ex : dupont, 123456…" autocomplete="off">'
+    + '<div class="rt-rech-etat"></div><div class="rt-rech-res"></div>'
+    + '<div class="rt-btns"><button class="btn-secondary rt-fermer">Fermer</button></div></div>';
+  document.body.appendChild(fond);
+  var q = fond.querySelector('.rt-rech-q'), etat = fond.querySelector('.rt-rech-etat'), res = fond.querySelector('.rt-rech-res');
+  fond.querySelector('.rt-fermer').onclick = function() { fond.remove(); };
+  fond.addEventListener('keydown', function(e) { if (e.key === 'Escape') fond.remove(); });
+  q.disabled = true; etat.textContent = 'Lecture des fiches…';
+  var b = await rechIndexer(function(t) { etat.textContent = t; });
+  q.disabled = false; q.focus();
+  etat.textContent = b.total + ' fichier(s) parcouru(s)' + (b.lues ? ', ' + b.lues + ' lu(s) ou relu(s)' : '') + '.';
+  q.oninput = function() { rechAfficher(res, q.value); };
 }
 
 // ── Sans suite ──
