@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v79)</title>
-<meta name="formulaire-rt-version" content="79">
+<title>Fiche Patient — Radiothérapie (v80)</title>
+<meta name="formulaire-rt-version" content="80">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -7733,9 +7733,14 @@ function reprendrePatient(event) {
   Promise.all(fichiers.map(function(file) {
     return file.text().then(function(t) { return repriseLireFiche(t, file.name); },
                             function() { return null; });
-  })).then(function(lues) {
+  })).then(function(lues) { repriseTraiter(lues, fichiers.map(function(f) { return f.name; })); });
+}
+// Traitement commun : fiches choisies à la main, ou envoyées par RT.html (« Nouveau traitement
+// pour ce patient »). lues : fiches lues (null si illisible), noms : leurs noms, pour les messages.
+function repriseTraiter(lues, noms, conseil) {
+  {
     var fiches = lues.filter(Boolean);
-    var illisibles = fichiers.filter(function(f, i) { return !lues[i]; }).map(function(f) { return f.name; });
+    var illisibles = noms.filter(function(n, i) { return !lues[i]; });
     if (!fiches.length) {
       alert('Aucune fiche patient reconnue' + (illisibles.length ? ' :\n' + illisibles.join('\n') : '.'));
       return;
@@ -7809,8 +7814,37 @@ function reprendrePatient(event) {
       '• Antécédents de radiothérapie : ' + (ajout.length ? ajout.length + ' ligne' + (ajout.length > 1 ? 's' : '') + ' ajoutée' + (ajout.length > 1 ? 's' : '') : (dernier ? 'déjà présents, rien ajouté' : 'aucun traitement trouvé dans la fiche')) + '.\n' +
       '• « Nouveau patient » décoché.' + msgReirr +
       (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
-      '\n\nVérifiez avant de sauvegarder.');
-  });
+      '\n\n' + (conseil || 'Vérifiez avant de sauvegarder.'));
+  }
+}
+
+// ── Reprise envoyée par RT.html : 0__FORMULAIRE.html?reprise=<chemin>&reprise=<chemin>… ──
+// (chemins depuis M:\patients de toutes les fiches du patient ; elles sont lues, jamais modifiées)
+function reprisesDemandees() {
+  try { return new URLSearchParams(location.search).getAll('reprise').filter(Boolean); } catch (e) { return []; }
+}
+async function mReprendreDepuisM() {
+  var chemins = reprisesDemandees();
+  var racine = await mRacine(false);
+  if (racine) return mReprendreFiches(racine, chemins);
+  var h = await mIdb('readonly', function(st) { return st.get('dossier'); });
+  mVoile((h ? 'Autoriser l\'accès au dossier « ' + h.name + ' »' : 'Choisissez le dossier M:\\patients') + ' pour reprendre l\'identité et les antécédents du patient ?',
+    [[h ? 'Autoriser' : 'Choisir le dossier…', async function() {
+        var r = await mRacine(true);
+        if (r) { mVoile(null); mReprendreFiches(r, chemins); }
+        else mVoile('Accès refusé.', [['Réessayer', mReprendreDepuisM], ['Continuer sans reprise', function() { mVoile(null); mAdresse(''); }]]);
+      }],
+     ['Continuer sans reprise', function() { mVoile(null); mAdresse(''); }]]);
+}
+async function mReprendreFiches(racine, chemins) {
+  mAdresse('');   // recharger la page ne refait pas la reprise
+  libSynchroniser(false);
+  var lues = [];
+  for (var i = 0; i < chemins.length; i++) {
+    try { var r = await mResoudre(racine, chemins[i]); lues.push(repriseLireFiche(await (await r.fh.getFile()).text(), chemins[i])); }
+    catch (e) { lues.push(null); }
+  }
+  repriseTraiter(lues, chemins, 'Complétez le nouveau traitement, puis cliquez sur « 💾 Enregistrer dans M: ».');
 }
 
 function toast(msg) {
@@ -8754,7 +8788,11 @@ if (ficheDemandee()) {
   populateDoseSchemas();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mOuvrirFicheDemandee);
   else mOuvrirFicheDemandee();
-} else { initFormulaire(); libSynchroniser(false); }
+} else {
+  initFormulaire();
+  libSynchroniser(false);
+  if (reprisesDemandees().length) mReprendreDepuisM();   // « Nouveau traitement pour ce patient » (RT.html)
+}
 </script>
 </body>
 </html>
