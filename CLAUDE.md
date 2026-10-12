@@ -56,7 +56,7 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 11/10/2026 : Formulaire **v80**, étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 12/10/2026 : Formulaire **v81** (correctif du collage CIM-10), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.

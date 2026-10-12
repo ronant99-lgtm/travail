@@ -486,6 +486,14 @@ function toast(msg) {
   var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, 1800);
 }
+// Ouvert depuis le Formulaire : la session lui est aussi envoyée directement (sans presse-papiers)
+function envoyerAuFormulaire(txt) {
+  try { if (txt && window.opener && !window.opener.closed) window.opener.postMessage({ type: 'cim10-session', texte: txt }, '*'); } catch (e) {}
+}
+window.addEventListener('message', function (e) {
+  if (e.source === window.opener && e.data && e.data.type === 'cim10-recu')
+    setTimeout(function () { toast('Session envoyée au Formulaire : revenez sur son onglet'); }, 50);
+});
 function copyText(txt, msg) {
   function fallback() {
     var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -651,7 +659,7 @@ document.addEventListener('click', function (ev) {
     document.querySelectorAll('#filters button').forEach(function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
     renderResults();
   }
-  else if (t.id === 'copy-session') copyText(document.getElementById('session').value, 'Session copiée');
+  else if (t.id === 'copy-session') { copyText(document.getElementById('session').value, 'Session copiée'); envoyerAuFormulaire(document.getElementById('session').value); }
   else if (t.id === 'copy-line') copyText(getLine(), 'Ligne copiée');
   else if (t.id === 'clear') { if (!S.rows.length && !S.morph.length) return; if (confirm('Effacer la sélection ?')) { S.rows = []; S.morph = []; renderSel(); renderMorph(); renderResults(); renderProp(); } }
 });

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v80)</title>
-<meta name="formulaire-rt-version" content="80">
+<title>Fiche Patient — Radiothérapie (v81)</title>
+<meta name="formulaire-rt-version" content="81">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -670,7 +670,7 @@
               <button type="button" class="btn btn-ghost btn-sm" onclick="openCIM10()">↗ Coder CIM-10</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="pasteCimSession()">📋 Coller la session CIM-10</button>
             </div>
-            <textarea id="cim-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CIM-10, puis cliquez à nouveau sur « Coller la session CIM-10 »."></textarea>
+            <textarea id="cim-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CIM-10 : les codes sont ajoutés aussitôt."></textarea>
             <input type="hidden" id="cim10-data" value="[]">
           </div>
         </div>
@@ -1409,7 +1409,7 @@
       <button class="btn btn-ghost btn-sm" onclick="openCTCAE()">↗ Ouvrir CTCAE</button>
       <button class="btn btn-ghost btn-sm" onclick="pasteCtfSession()">📋 Coller la session CTCAE</button>
     </div>
-    <textarea id="ctf-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CTCAE v6, puis cliquez à nouveau sur « Coller la session CTCAE »."></textarea>
+    <textarea id="ctf-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CTCAE v6 : la cotation est ajoutée aussitôt."></textarea>
     <input type="hidden" id="ctcae-fin-data" value="[]">
   </div>
   <div id="apercubis-content"></div>
@@ -6924,10 +6924,20 @@ function pasteCtfSession() {
       else { ta.style.display = 'block'; ta.focus(); toast('Session non détectée — collez-la manuellement (Ctrl+V)'); }
     }).catch(function() {
       ta.style.display = 'block'; ta.focus();
-      toast('Lecture du presse-papiers refusée — collez manuellement (Ctrl+V)');
+      toast('Edge refuse la lecture du presse-papiers — collez avec Ctrl+V dans la zone ouverte');
     });
   } else { ta.style.display = 'block'; ta.focus(); }
 }
+// Collage manuel (Ctrl+V) dans la zone : items ajoutés aussitôt, sans second clic
+document.getElementById('ctf-paste').addEventListener('paste', function() {
+  var ta = this;
+  setTimeout(function() {
+    var items = parseCTCAESession(ta.value);
+    if (!items.length) { toast('Aucune cotation reconnue dans le texte collé'); return; }
+    ta.value = ''; ta.style.display = 'none';
+    applyCtfItems(items);
+  }, 0);
+});
 // Ligne unique pour le CR : « CTCAE v6 : radiodermite G1, asthénie G2 » (items non cotés exclus)
 function getCtfCRLine() {
   var parts = getCtf().filter(function(r) { return r.grade !== '' && r.grade != null; })
@@ -6990,7 +7000,26 @@ function openCIM10() {
   var path = g('pathologie');
   if (path === 'Autre') path = g('pathologie-autre');
   if (path) p.push('path=' + encodeURIComponent(path));
-  window.open(CIM10_URL + (p.length ? '#' + p.join('&') : ''), '_blank');
+  CIM10_FENETRE = window.open(CIM10_URL + (p.length ? '#' + p.join('&') : ''), '_blank');
+}
+// Envoi direct depuis l'outil CIM-10 ouvert par ce Formulaire (« Copier la session ») :
+// pas besoin du presse-papiers. Seule la fenêtre ouverte par openCIM10 est écoutée ;
+// les codes sont ajoutés quand on revient sur cet onglet.
+var CIM10_FENETRE = null, CIM10_EN_ATTENTE = null;
+window.addEventListener('message', function(e) {
+  if (!CIM10_FENETRE || e.source !== CIM10_FENETRE || !e.data || e.data.type !== 'cim10-session') return;
+  var items = parseCIM10Session(String(e.data.texte || ''));
+  if (!items.length) return;
+  try { e.source.postMessage({ type: 'cim10-recu' }, '*'); } catch (x) {}
+  CIM10_EN_ATTENTE = items;
+  if (document.visibilityState === 'visible') setTimeout(cimAppliquerAttente, 0);
+});
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible' && CIM10_EN_ATTENTE) setTimeout(cimAppliquerAttente, 0);
+});
+function cimAppliquerAttente() {
+  var items = CIM10_EN_ATTENTE; CIM10_EN_ATTENTE = null;
+  if (items) applyCimRows(items);
 }
 // Format : « CIM10_SESSION_V1 », lignes « # … » ignorées, puis code \t rôle \t cible \t précision \t libellé.
 function parseCIM10Session(text) {
@@ -7037,10 +7066,20 @@ function pasteCimSession() {
       else { ta.style.display = 'block'; ta.focus(); toast('Session non détectée — collez-la manuellement (Ctrl+V)'); }
     }).catch(function() {
       ta.style.display = 'block'; ta.focus();
-      toast('Lecture du presse-papiers refusée — collez manuellement (Ctrl+V)');
+      toast('Edge refuse la lecture du presse-papiers — collez avec Ctrl+V dans la zone ouverte');
     });
   } else { ta.style.display = 'block'; ta.focus(); }
 }
+// Collage manuel (Ctrl+V) dans la zone : codes ajoutés aussitôt, sans second clic
+document.getElementById('cim-paste').addEventListener('paste', function() {
+  var ta = this;
+  setTimeout(function() {
+    var items = parseCIM10Session(ta.value);
+    if (!items.length) { toast('Aucune session CIM-10 reconnue dans le texte collé'); return; }
+    ta.value = ''; ta.style.display = 'none';
+    applyCimRows(items);
+  }, 0);
+});
 // Ligne lisible (Mosaic) : « CIM-10 : C79.3 libellé (cible) ; C34.1 libellé — ICD-O-3 : 8140/3 libellé »
 function getCimLine() {
   var rows = getCim();
@@ -7331,6 +7370,7 @@ function resetForm() {
   document.getElementById('ctcae-fin-data').value = '[]';
   renderCtf();
   document.getElementById('cim10-data').value = '[]';
+  CIM10_FENETRE = null; CIM10_EN_ATTENTE = null;   // outil CIM-10 ouvert pour la fiche précédente
   renderCim();
   document.getElementById('oar-data').value = '[]';
   document.getElementById('oar-mode-saved').value = 'auto';
