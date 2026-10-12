@@ -294,6 +294,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
 ### Retours des premiers essais sur M:
 - **12/10/2026, Formulaire v81 : collage de la session CIM-10 refusé** sur une nouvelle fiche (lecture du presse-papiers refusée par Edge, ou zone de collage manuel qui demandait un second clic). Corrigé : quand l'outil CIM-10 est ouvert par « ↗ Coder CIM-10 », « Copier la session » **envoie aussi directement** les codes au Formulaire (sans le presse-papiers ; ajoutés au retour sur l'onglet du Formulaire). Collage manuel (Ctrl+V) dans la zone : codes ajoutés aussitôt, sans second clic (idem zone CTCAE).
+- **12/10/2026, `RT.html` : bouton « ＋ Nouveau patient » retiré** (décision de l'utilisateur). Reste de l'ancien Récap : il ajoutait une ligne saisie à la main, sans fiche, et prêtait à confusion avec « 📝 Nouveau traitement ». La fenêtre de saisie reste pour « Modifier le patient » (clic sur une ligne), et les lignes manuelles déjà présentes dans `recap.json` sont conservées.
 
 ### Décisions (validées le 11/10/2026)
 1. **Nom fixe du Formulaire : `0__FORMULAIRE.html`**, sans numéro ; la version reste affichée dans le titre de l'onglet, comme pour `RT.html`. La fiche doit en effet savoir quel fichier ouvrir, et un numéro qui change à chaque version l'en empêcherait.

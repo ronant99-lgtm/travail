@@ -923,7 +923,6 @@ body {
   <div class="action-bar">
     <button class="btn-primary" onclick="ouvrirDansFormulaire('')" style="background:#1A6B42;" title="Ouvre un Formulaire vierge : la fiche sera enregistrée directement dans M:\patients">📝 Nouveau traitement</button>
     <button class="btn-secondary" onclick="ouvrirRecherche()" title="Rechercher un patient dans les fiches en cours, classées et sans suite, puis préparer son nouveau traitement">🔎 Patient déjà traité</button>
-    <button class="btn-primary" onclick="openModal()">＋ Nouveau patient</button>
     <button class="btn-primary" onclick="relireFiches()" style="background:#1A5FAB;" title="Relire les fiches de M:\patients">⟳ Relire les fiches</button>
     <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
     <button class="btn-danger" onclick="resetAll()">⟲ Repartir à zéro</button>
@@ -965,7 +964,7 @@ body {
   <div class="empty-state" id="empty-state">
     <div class="empty-icon">📋</div>
     <p>Aucun patient pour le moment</p>
-    <p class="hint">Aucune fiche de traitement à la racine de M:\patients. Les fiches y sont lues automatiquement ; « ＋ Nouveau patient » pour une saisie manuelle.</p>
+    <p class="hint">Aucune fiche de traitement à la racine de M:\patients. Les fiches y sont lues automatiquement ; « 📝 Nouveau traitement » pour en créer une.</p>
   </div>
 
   <footer class="page-footer">
