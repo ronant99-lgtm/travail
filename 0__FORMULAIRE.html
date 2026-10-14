@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v82)</title>
-<meta name="formulaire-rt-version" content="82">
+<title>Fiche Patient — Radiothérapie (v83)</title>
+<meta name="formulaire-rt-version" content="83">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -8030,8 +8030,10 @@ function sauvegarderFiche() {
 // ── Toast ─────────────────────────────────────────────────────────────────────
 // ── Reprise d'un patient déjà traité ─────────────────────────────────────────
 // Lit une ou plusieurs fiches précédentes (sans les modifier) et reprend :
-// l'identité (nom, n° dossier, date de naissance, sexe) et les antécédents de
-// radiothérapie (le traitement de chaque fiche + ses propres antécédents).
+// l'identité (nom, n° dossier, date de naissance, sexe), les antécédents de
+// radiothérapie (le traitement de chaque fiche + ses propres antécédents) et, depuis la v83,
+// la pathologie, l'histologie, le statut métastatique, le codage CIM-10, les antécédents et
+// l'histoire de la maladie du courrier initial (champs vides seulement).
 function repriseNormNom(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
@@ -8081,6 +8083,19 @@ function repriseLireFiche(html, nomFichier) {
   var dates = f.debut ? (f.fin ? ' du ' + fmtDate(f.debut) + ' au ' + fmtDate(f.fin) : ' débuté le ' + fmtDate(f.debut)) : '';
   if (cibles.length && (val('dose-tot') || lesions.length)) f.lignes.push(cibles.join(' ; ') + dates);
   f.atcd = val('atcd-rth').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+  // Indication (section 2) : pathologie, histologie, statut métastatique, codage CIM-10
+  var oui = doc.querySelector('input[name="meta-statut"][value="oui"]');
+  var cim = [];
+  try { cim = JSON.parse(val('cim10-data') || '[]'); } catch (e) { cim = []; }
+  f.clinique = {
+    pathologie: val('pathologie'), pathologieAutre: val('pathologie-autre'), histologie: val('histologie'),
+    metaOui: !!(oui && oui.hasAttribute('checked')),
+    metaLocs: Array.prototype.map.call(doc.querySelectorAll('input.meta-loc[checked]'), function(c) { return c.getAttribute('value') || ''; }).filter(Boolean),
+    metaAutre: val('meta-loc-autre'), cim: Array.isArray(cim) ? cim : []
+  };
+  // Courrier initial
+  f.crcAtcd = val('crc-atcd').trim();
+  f.crcHistoire = val('crc-histoire').trim();
   return f;
 }
 
@@ -8152,6 +8167,55 @@ function repriseTraiter(lues, noms, conseil) {
     var nouveau = document.getElementById('flag-nouveau');
     if (nouveau) nouveau.checked = false;
 
+    // Indication (pathologie, histologie, métastases, CIM-10) : toutes prises dans la fiche la plus
+    // récente qui en renseigne une, pour rester cohérentes entre elles. Champ vide seulement.
+    var reprisInd = [], cli = null;
+    for (var c = fiches.length - 1; c >= 0 && !cli; c--) {
+      var k = fiches[c].clinique;
+      if (k && (k.pathologie || k.histologie || k.metaOui || k.cim.length)) cli = k;
+    }
+    if (cli) {
+      var ps = document.getElementById('pathologie');
+      if (ps && !ps.value && cli.pathologie) {
+        if (cli.pathologie !== 'Autre') ensurePathologie(cli.pathologie);
+        ps.value = cli.pathologie;
+        toggleAutre('pathologie');
+        if (cli.pathologie === 'Autre') document.getElementById('pathologie-autre').value = cli.pathologieAutre;
+        if (ps.value === cli.pathologie) reprisInd.push('pathologie');
+      }
+      var hi = document.getElementById('histologie');
+      if (hi && !hi.value.trim() && cli.histologie) { hi.value = cli.histologie; reprisInd.push('histologie'); }
+      if (cli.metaOui && !metaIsOui()) {
+        document.querySelector('input[name="meta-statut"][value="oui"]').checked = true;
+        toggleMeta();
+        // Localisation inconnue de cette version : ajoutée dans « Autre »
+        var autres = cli.metaAutre ? [cli.metaAutre] : [];
+        cli.metaLocs.forEach(function(v) {
+          var cb = Array.prototype.filter.call(document.querySelectorAll('.meta-loc'), function(x) { return x.value === v; })[0];
+          if (cb) cb.checked = true; else autres.push(v);
+        });
+        if (autres.length) {
+          Array.prototype.filter.call(document.querySelectorAll('.meta-loc'), function(x) { return x.value === 'Autre'; })[0].checked = true;
+          toggleMetaAutre();
+          document.getElementById('meta-loc-autre').value = autres.join(', ');
+        }
+        syncMetaLocalisation();
+        reprisInd.push('statut métastatique' + (getMetaLocations().length ? ' (' + getMetaLocations().join(', ') + ')' : ''));
+      }
+      if (!getCim().length && cli.cim.length) {
+        // Le code cible (★) dépend de la lésion traitée : il est à choisir pour ce traitement
+        setCim(cli.cim.map(function(x) { var y = Object.assign({}, x); y.cible = false; return y; }));
+        reprisInd.push('codage CIM-10 (★ code cible à choisir)');
+      }
+    }
+    // Courrier initial : antécédents et histoire de la maladie, de la fiche la plus récente qui les renseigne
+    var reprisCrc = [];
+    [['crc-atcd', 'crcAtcd', 'antécédents'], ['crc-histoire', 'crcHistoire', 'histoire de la maladie']].forEach(function(x) {
+      var el = document.getElementById(x[0]), v = '';
+      for (var i = fiches.length - 1; i >= 0 && !v; i--) v = fiches[i][x[1]] || '';
+      if (el && v && !el.value.trim()) { el.value = v; reprisCrc.push(x[2]); }
+    });
+
     // Ré-irradiation : bloc EQD2 pré-rempli avec le traitement le plus récent
     var dernier = null;
     for (var j = fiches.length - 1; j >= 0 && !dernier; j--) if (fiches[j].lignes.length) dernier = fiches[j];
@@ -8171,6 +8235,8 @@ function repriseTraiter(lues, noms, conseil) {
     alert('Reprise terminée (' + fiches.length + ' fiche' + (fiches.length > 1 ? 's' : '') + ' lue' + (fiches.length > 1 ? 's' : '') + ').\n\n' +
       '• Identité : ' + (repris.length ? repris.join(', ') + ' repris' : 'déjà saisie, non modifiée') + '.\n' +
       '• Antécédents de radiothérapie : ' + (ajout.length ? ajout.length + ' ligne' + (ajout.length > 1 ? 's' : '') + ' ajoutée' + (ajout.length > 1 ? 's' : '') : (dernier ? 'déjà présents, rien ajouté' : 'aucun traitement trouvé dans la fiche')) + '.\n' +
+      '• Indication : ' + (reprisInd.length ? reprisInd.join(', ') + ' repris' : 'rien repris') + '.\n' +
+      '• Courrier initial : ' + (reprisCrc.length ? reprisCrc.join(' et ') + ' repris (à mettre à jour)' : 'rien repris') + '.\n' +
       '• « Nouveau patient » décoché.' + msgReirr +
       (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
       '\n\n' + (conseil || 'Vérifiez avant de sauvegarder.'));
