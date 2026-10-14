@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v81)</title>
-<meta name="formulaire-rt-version" content="81">
+<title>Fiche Patient — Radiothérapie (v82)</title>
+<meta name="formulaire-rt-version" content="82">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -242,6 +242,13 @@
   .cim-star { background: none; border: none; cursor: pointer; font-size: 15px; color: var(--muted); padding: 0; }
   .cim-star.on { color: #C27C0E; }
   .cim-warn { font-size: 12px; color: #B8560B; margin: 4px 0 2px; }
+  .onco-row { display: grid; grid-template-columns: 1fr 130px 28px; gap: 8px; align-items: center; margin-bottom: 5px; font-size: 13px; }
+  .onco-dci { font-weight: 600; color: var(--blue); }
+  .rs-row { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; align-items: baseline; }
+  .rs-row:first-child { border-top: none; }
+  .rs-delai { font-weight: 600; }
+  .rs-delai.zero { color: #1A6B42; }
+  .rs-delai.cond { color: #B8560B; }
   .btn-ghost { background: white; color: var(--mid); border: 1px solid var(--border); }
   .btn-ghost:hover { background: var(--pale); color: var(--blue); }
   .btn-sm { padding: 5px 11px; font-size: 12px; }
@@ -537,9 +544,31 @@
         <label>Antécédent de radiothérapie <span style="font-weight:400;color:var(--muted)">(une ligne par traitement — laisser vide si aucun)</span></label>
         <textarea id="atcd-rth" placeholder="Ex : C3C7, 30Gy/10 fractions du 01/02/2025 au 10/02/2025" style="min-height:52px;font-size:13px"></textarea>
       </div>
-      <div class="field" style="margin-top:10px">
-        <label>Traitements en cours <span style="font-weight:400;color:var(--muted)">(texte libre)</span></label>
-        <textarea id="ttt-en-cours" placeholder="Ex : hormonothérapie par anti-androgène, chimiothérapie concomitante…" style="min-height:52px;font-size:13px"></textarea>
+      <!-- Traitement oncologique en cours (v82) : molécules de la liste RadioSync + texte libre -->
+      <div class="ctf-box" style="margin:12px 0 0">
+        <div class="ctf-title">Traitement oncologique en cours <span style="font-weight:400;text-transform:none;letter-spacing:0">· chimiothérapie, hormonothérapie, thérapie ciblée, immunothérapie · repris dans le courrier initial</span></div>
+        <div id="onco-rows"></div>
+        <input type="text" data-onco-q list="onco-liste" placeholder="Ajouter une molécule : nom (DCI) ou nom commercial, ex. pembrolizumab, Keytruda…" onchange="oncoAjouterSaisie(this)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;background:var(--pale);margin:2px 0 8px">
+        <datalist id="onco-liste"></datalist>
+        <textarea id="onco-libre" placeholder="Précisions : protocole, date de la dernière cure, traitement absent de la liste…" style="width:100%;min-height:44px;font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--pale)"></textarea>
+        <input type="hidden" id="onco-data" value="[]">
+      </div>
+      <!-- Interruption autour de la radiothérapie (RadioSync) -->
+      <div class="ctf-box" id="rs-box" style="margin:10px 0 0">
+        <div class="ctf-title">Interruption autour de la radiothérapie <span style="font-weight:400;text-transform:none;letter-spacing:0">· RadioSync · délai avant le début et après la fin de la radiothérapie · repris dans « Suite de prise en charge »</span></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+          <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Type de radiothérapie</label>
+          <select id="rs-type" onchange="renderRadioSync()" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;background:var(--pale)">
+            <option value="auto">Auto (déduit de la saisie)</option>
+            <option value="normo">Normofractionnée</option>
+            <option value="palliatif">Palliative</option>
+            <option value="sbrt">Stéréotaxie extracrânienne</option>
+            <option value="intra">Stéréotaxie intracrânienne</option>
+          </select>
+          <span id="rs-type-display" style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:10px;background:var(--pale);color:var(--muted)">—</span>
+        </div>
+        <div id="rs-rows"></div>
+        <div id="rs-source" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
       </div>
 
       <!-- ── Chimiothérapies associées — pédiatrie (modificateurs PENTEC) ── -->
@@ -1270,6 +1299,8 @@
       <textarea id="crc-situation" style="min-height:70px"></textarea></div>
     <div class="field span-2"><label>Antécédents</label>
       <textarea id="crc-atcd" style="min-height:70px"></textarea></div>
+    <div class="field span-2"><label>Traitements en cours <span style="font-weight:400;color:var(--muted)">(traitement habituel ; repris aussi dans le CR en cours)</span></label>
+      <textarea id="ttt-en-cours" placeholder="Ex : anticoagulant, antihypertenseur…" style="min-height:52px"></textarea></div>
     <div class="field span-2"><label>Histoire de la maladie</label>
       <textarea id="crc-histoire" style="min-height:90px"></textarea></div>
 
@@ -2708,6 +2739,8 @@ function genereCourrier(silent) {
   if (g('crc-atcd'))      L.push('Antécédents : ' + g('crc-atcd'));
   if (g('atcd-rth'))      L.push('Antécédents de radiothérapie : ' + g('atcd-rth'));
   if (g('ttt-en-cours'))  L.push('Traitements en cours : ' + g('ttt-en-cours'));
+  var onco = oncoTexte();
+  if (onco)               L.push('Traitement oncologique en cours : ' + onco);
   if (g('crc-histoire'))  L.push('Histoire de la maladie : ' + g('crc-histoire'));
   var eg = [];
   if (g('crc-ps') !== '')    eg.push('PS ' + g('crc-ps'));
@@ -2730,6 +2763,7 @@ function genereCourrier(silent) {
   if (g('crc-suivi'))  L.push('Suivi proposé : ' + g('crc-suivi'));
   L.push('');
   if (g('crc-suite')) L.push('Pour la suite de sa prise en charge, nous prévoyons : ' + g('crc-suite'));
+  radioSyncLignes().forEach(function(x) { L.push(x); });
   if (g('crc-rdv'))   L.push('Nous notons en RDV déjà prévus : ' + g('crc-rdv'));
   out.value = L.join('\n');
   if (!silent) toast('Courrier régénéré');
@@ -7092,6 +7126,289 @@ function getCimLine() {
   return s;
 }
 
+// ── Traitement oncologique en cours et RadioSync (v82) ────────────────────────
+// #onco-data = JSON [{dci, nom}] (molécules choisies dans le tableau RadioSync) ;
+// #onco-libre = précisions. RadioSync donne, selon le type de radiothérapie, le délai
+// d'arrêt du traitement avant le début et de reprise après la fin de la radiothérapie.
+// RADIOSYNC-DEBUT (généré par outils/radiosync/maj_radiosync.js : ne pas modifier à la main)
+var RADIOSYNC = {
+  version: "14/10/2026",
+  // [DCI, nom commercial, catégorie, administration, normofractionné, palliatif, stéréotaxie extracrânienne, stéréotaxie intracrânienne]
+  d: [
+    ["Irinotecan","Campto","chimiothérapie","IV","48 h","48 h","48 h","48 h"],
+    ["Topotecan","Hycamtin","chimiothérapie","IV, Oral","24 h","24 h","24 h","24 h"],
+    ["Daunorubicine","Cerubidine","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Doxorubicine","Adriamycine","chimiothérapie","IV","7 jours","7 jours","7 jours","7 jours"],
+    ["Epirubicine","Farmorubicine","chimiothérapie","IV","7 jours","7 jours","7 jours","7 jours"],
+    ["Idarubicine","Zavedos","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Etoposide","Vepeside, Celltop","chimiothérapie","IV, Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Bleomycine","Bléomycine","chimiothérapie","IV, IM, SC","pas d'arrêt, sauf irradiation thoracique : 24 h","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Mercaptopurine","Purinethol","chimiothérapie","Oral","24 h","24 h","24 h","24 h"],
+    ["Fludarabine","Fludara","chimiothérapie","IV, Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Clofarabine","Evoltra","chimiothérapie","IV","48 h","48 h","48 h","48 h"],
+    ["Cisplatin","Cisplatine","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Carboplatin","Paraplatine","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Oxaliplatine","Eloxatine","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Chlorambucil","Leukeran","chimiothérapie","Oral","24 h","24 h","24 h","24 h"],
+    ["Melphalan","Alkeran","chimiothérapie","IV, Oral","24 h","24 h","24 h","24 h"],
+    ["Cyclophosphamide","Endoxan","chimiothérapie","IV, Oral","48 h","48 h","48 h","48 h"],
+    ["Ifosfamide","Holoxan","chimiothérapie","IV","48 h","48 h","48 h","48 h"],
+    ["5-Fluorouracil","Fluorouracile","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Capecitabine","Xeloda","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Trifluridine","Lonsurf (avec tipiracil)","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Tipiracil","Lonsurf (avec trifluridine)","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Gemcitabine","Gemzar","chimiothérapie","IV","7 jours, sauf radiochimiothérapie concomitante à 100 mg/m²","7 jours","7 jours","pas d'arrêt"],
+    ["Cytarabine","Aracytine","chimiothérapie","IV, SC, IT","24 h","24 h","24 h","24 h"],
+    ["Azacitidine","Vidaza","chimiothérapie","SC, IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Methotrexate","Methotrexate","chimiothérapie","Oral, IV, IM, IT","5 jours, 2 semaines si intrathécal","5 jours, 2 semaines si intrathécal","5 jours, 2 semaines si intrathécal","5 jours, 2 semaines si intrathécal"],
+    ["Pemetrexed","Alimta","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Raltitrexed","Tomudex","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Bendamustine","Levact, Bendeka","chimiothérapie","IV","24 h","24 h","24 h","24 h"],
+    ["Fotemustine","Muphoran","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Lomustine","Bélustine","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Trabectedine","Yondelis","chimiothérapie","IV","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Dacarbazine","Déticène","chimiothérapie","IV","24 h","24 h","24 h","24 h"],
+    ["Procarbazine","Natulan","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Mitomycin C","Amétycine","chimiothérapie","IV, Intravésical","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Temozolomide","Temodal","chimiothérapie","Oral, IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Hydroxyurea","Hydrea","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Mycophenolate mofetil","Cellcept","chimiothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Busulfan","Busilvex","chimiothérapie","IV","pas d'association concomitante : avis d'expert nécessaire avant l'irradiation","pas d'association concomitante : avis d'expert nécessaire avant l'irradiation","pas d'association concomitante : avis d'expert nécessaire avant l'irradiation","pas d'association concomitante : avis d'expert nécessaire avant l'irradiation"],
+    ["Paclitaxel","Taxol","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Nab-Paclitaxel","Abraxane","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Docetaxel","Taxotère","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Cabazitaxel","Jevtana","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Eribuline","Halaven","chimiothérapie","IV","5 jours","pas d'arrêt","5 jours","pas d'arrêt"],
+    ["Vinblastine","Velbé","chimiothérapie","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Vincristine","Oncovin","chimiothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Vinorelbine","Navelbine","chimiothérapie","IV, Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Goserelin","Zoladex","hormonothérapie","SC (implant)","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Leuprorelin","Eligard, Enantone","hormonothérapie","SC, IM","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Triptoreline","Décapeptyl","hormonothérapie","IM, SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Degarelix","Firmagon","hormonothérapie","SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Relugolix","Orgovyx, Relumina","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Bicalutamide","Casodex","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Apalutamide","Erleada","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Enzalutamide","Xtandi","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Darolutamide","Nubeqa","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Abiraterone acetate","Zytiga","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Tamoxifene","Nolvadex","hormonothérapie","Oral","pas d'arrêt, sauf radiosensibilité intrinsèque","pas d'arrêt, sauf radiosensibilité intrinsèque","pas d'arrêt, sauf radiosensibilité intrinsèque","pas d'arrêt, sauf radiosensibilité intrinsèque"],
+    ["Fulvestrant","Faslodex","hormonothérapie","IM","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Letrozole","Femara","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Anastrozole","Arimidex","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Exemestane","Aromasine","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Megestrol acetate","Megace","hormonothérapie","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Alectinib","Alecensa","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Brigatinib","Alunbrig","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Ceritinib","Zykadia","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Crizotinib","Xalkori","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Lorlatinib","Lorviqua","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Bosutinib","Bosulif","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Dasatinib","Sprycel","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Imatinib","Glivec","thérapie ciblée","Oral","4 jours","4 jours","4 jours","4 jours"],
+    ["Nilotinib","Tasigna","thérapie ciblée","Oral","4 jours","4 jours","4 jours","4 jours"],
+    ["Ponatinib","Iclusig","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Acalabrutinib","Calquence","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Ibrutinib","Imbruvica","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Pirtobrutinib","Jaypirca","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Zanubrutinib","Brukinsa","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Afatinib","Giotrif","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","pas d'arrêt"],
+    ["Gefitinib","Iressa","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Erlotinib","Tarceva","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Osimertinib","Tagrisso","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Futibatinib","Lytgobi","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Pemigatinib","Pemazyre","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Gilteritinib","Xospata","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Lapatinib","Tyverb","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Tucatinib","Tukysa","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Fedratinib","Inrebic","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Ruxolitinib","Jakavi","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Binimetinib","Mektovi","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Cobimetinib","Cotellic","thérapie ciblée","Oral","7 jours","7 jours","7 jours","7 jours"],
+    ["Trametinib","Mekinist","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Capmatinib","Tabrecta","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Cabozantinib","Cabometyx, Cometriq","thérapie ciblée","Oral","21 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","21 jours","pas d'arrêt"],
+    ["Tepotinib","Tepmetko","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Selpercatinib","Retsevmo","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Larotrectinib","Vitrakvi","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Axitinib","Inlyta","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Lenvatinib","Lenvima, Kisplyx","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Sorafenib","Nexavar","thérapie ciblée","Oral","7 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","7 jours","pas d'arrêt"],
+    ["Pazopanib","Votrient","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Ripretinib","Qinlock","thérapie ciblée","Oral","3 jours","3 jours","3 jours","3 jours"],
+    ["Sunitinib","Sutent","thérapie ciblée","Oral","21 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","21 jours","pas d'arrêt"],
+    ["Obinutuzumab","Gazyvaro","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Rituximab","MabThera, Rituxan","thérapie ciblée","IV, SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Cetuximab","Erbitux","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Panitumumab","Vectibix","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Pertuzumab","Perjeta","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Trastuzumab","Herceptin","thérapie ciblée","IV, SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Bevacizumab","Avastin","thérapie ciblée","IV","21 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","21 jours","pas d'arrêt"],
+    ["Ramucirumab","Cyramza","thérapie ciblée","IV","21 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","21 jours","pas d'arrêt"],
+    ["Daratumumab","Darzalex","thérapie ciblée","IV, SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Venetoclax","Venclyxto","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Dabrafenib","Tafinlar","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Encorafenib","Braftovi","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Vemurafenib","Zelboraf","thérapie ciblée","Oral","7 jours","7 jours","7 jours","7 jours"],
+    ["Niraparib","Zejula","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Olaparib","Lynparza","thérapie ciblée","Oral","3 jours","pas d'arrêt","3 jours","3 jours"],
+    ["Rucaparib","Rubraca","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Talazoparib","Talzenna","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Bortezomib","Velcade","thérapie ciblée","IV, SC","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Carfilzomib","Kyprolis","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Ixazomib","Ninlaro","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Vismodegib","Erivedge","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Sonidegib","Odomzo","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Alpelisib","Piqray","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Idelalisib","Zydelig","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Everolimus","Afinitor","thérapie ciblée","Oral","7 jours","7 jours","7 jours","7 jours"],
+    ["Sirolimus","Rapamune","thérapie ciblée","Oral","7 jours","7 jours","7 jours","7 jours"],
+    ["Ciclosporin","Neoral","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Tacrolimus","Prograf","thérapie ciblée","Oral","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Vandetanib","Caprelsa","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Abemaciclib","Verzenios","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Palbociclib","Ibrance","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Ribociclib","Kisqali","thérapie ciblée","Oral","5 jours","pas d'arrêt","5 jours","5 jours"],
+    ["Vorinostat","Zolinza","thérapie ciblée","Oral","24 h","24 h","24 h","24 h"],
+    ["Panobinostat","Farydak","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Ivosidenib","Tibsovo","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Enasidenib","Idhifa","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Adagrasib","Krazati","thérapie ciblée","Oral","5 jours","5 jours","5 jours","5 jours"],
+    ["Sotorasib","Lumykras","thérapie ciblée","Oral","48 h","48 h","48 h","48 h"],
+    ["Brentuximab vedotin","Adcetris","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Trastuzumab Emtansine","Kadcyla","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","7 jours"],
+    ["Trastuzumab Deruxtecan","Enhertu","thérapie ciblée","IV","7 jours","7 jours","7 jours","7 jours"],
+    ["Enfortumab Vedotin","Padcev","thérapie ciblée","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Sacituzumab govitecan","Trodelvy","thérapie ciblée","IV","5 jours","5 jours","5 jours","5 jours"],
+    ["Aflibercept","Zaltrap","thérapie ciblée","IV","21 jours","pas d'arrêt, sauf irradiation abdomino-pelvienne","21 jours","pas d'arrêt"],
+    ["Lenalidomide","Revlimid","immunothérapie","Oral","24 h","24 h","24 h","24 h"],
+    ["Pomalidomide","Imnovid","immunothérapie","Oral","48 h","48 h","48 h","48 h"],
+    ["Thalidomide","Thalidomide","immunothérapie","Oral","48 h","48 h","48 h","48 h"],
+    ["Nivolumab","Opdivo","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Pembrolizumab","Keytruda","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Cemiplimab","Libtayo","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Dostarlimab","Jemperli","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Atezolizumab","Tecentriq","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Avelumab","Bavencio","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Durvalumab","Imfinzi","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Ipilimumab","Yervoy","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"],
+    ["Tremelimumab","Imjudo","immunothérapie","IV","pas d'arrêt","pas d'arrêt","pas d'arrêt","pas d'arrêt"]
+  ]
+};
+// RADIOSYNC-FIN
+var RS_COL = { normo: 4, palliatif: 5, sbrt: 6, intra: 7 };
+var RS_LIB = { normo: 'radiothérapie normofractionnée', palliatif: 'radiothérapie palliative',
+               sbrt: 'stéréotaxie extracrânienne', intra: 'stéréotaxie intracrânienne' };
+function rsNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+function rsLibelle(r) { return r[0] + ' — ' + r[1]; }
+function rsTrouver(dci) { var n = rsNorm(dci); return RADIOSYNC.d.filter(function(r) { return rsNorm(r[0]) === n; })[0] || null; }
+function getOnco() {
+  try { var a = JSON.parse(document.getElementById('onco-data').value || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function setOnco(rows) { document.getElementById('onco-data').value = JSON.stringify(rows); renderOnco(); }
+// Choix dans la liste (ou nom tapé en entier : DCI ou nom commercial)
+function oncoAjouterSaisie(inp) {
+  var v = inp.value.trim(); if (!v) return;
+  var r = RADIOSYNC.d.filter(function(x) { return rsLibelle(x) === v; });
+  if (!r.length) {
+    var n = rsNorm(v);
+    r = RADIOSYNC.d.filter(function(x) {
+      return rsNorm(x[0]) === n || rsNorm(x[1]).split(/\s*[,(]\s*/).indexOf(n) >= 0;
+    });
+  }
+  if (r.length !== 1) {
+    toast(r.length ? 'Plusieurs molécules correspondent : choisissez-la dans la liste'
+                   : 'Molécule absente du tableau RadioSync : notez-la dans « Précisions »');
+    return;
+  }
+  inp.value = '';
+  var rows = getOnco();
+  if (rows.some(function(x) { return rsNorm(x.dci) === rsNorm(r[0][0]); })) { toast(r[0][0] + ' est déjà dans la liste'); return; }
+  rows.push({ dci: r[0][0], nom: r[0][1] });
+  setOnco(rows);
+}
+function removeOnco(i) { var r = getOnco(); r.splice(i, 1); setOnco(r); }
+function renderOnco() {
+  function e(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  var dl = document.getElementById('onco-liste');
+  if (dl && !dl.options.length) dl.innerHTML = RADIOSYNC.d.map(function(r) { return '<option value="' + e(rsLibelle(r)) + '">'; }).join('');
+  document.getElementById('onco-rows').innerHTML = getOnco().map(function(x, i) {
+    var r = rsTrouver(x.dci);
+    return '<div class="onco-row"><span><span class="onco-dci">' + e(x.dci) + '</span>' + (x.nom ? ' <span style="color:var(--muted)">(' + e(x.nom) + ')</span>' : '') + '</span>' +
+      '<span class="cim-role">' + (r ? e(r[2]) : 'absent de RadioSync') + '</span>' +
+      '<button type="button" class="ctf-del" title="Retirer" onclick="removeOnco(' + i + ')">✕</button></div>';
+  }).join('');
+  renderRadioSync();
+}
+// Ligne du courrier : « pembrolizumab (Keytruda), sunitinib (Sutent) ; précisions »
+function oncoTexte() {
+  var noms = getOnco().map(function(x) { return x.dci.toLowerCase() + (x.nom ? ' (' + x.nom + ')' : ''); }).join(', ');
+  return [noms, (document.getElementById('onco-libre').value || '').trim()].filter(Boolean).join(' ; ');
+}
+// Type de radiothérapie déduit de la saisie (corrigeable par le menu, comme le mode des contraintes OAR)
+function rsTypeDeduit() {
+  if (isStereotaxie()) {
+    return detectOARRegion() === 'encephale' ? { type: 'intra', raison: 'stéréotaxie, encéphale' }
+                                             : { type: 'sbrt', raison: 'technique stéréotaxie' };
+  }
+  var t = TEMPLATES[document.getElementById('template-select').value];
+  if (/palliati|antalgi|h[ée]mostati|d[ée]compress/i.test(((t && t.label) || '') + ' ' + g('indication')))
+    return { type: 'palliatif', raison: 'template ou indication palliatifs' };
+  if (parseInt(g('nb-seances'), 10) === 1 && parseFloat(String(g('dose-tot')).replace(',', '.')) === 8)
+    return { type: 'palliatif', raison: '8 Gy en 1 séance' };
+  return { type: 'normo', raison: 'ni stéréotaxie ni situation palliative repérée' };
+}
+function rsType() {
+  var v = document.getElementById('rs-type').value;
+  return RS_COL[v] ? v : rsTypeDeduit().type;
+}
+// Délai avec une condition (« sauf… », « si… », avis d'expert) : affiché en entier, signalé ⚠
+function rsConditionnel(v) { return /sauf|\bsi\b|avis/.test(v); }
+function rsPhrase(v) {
+  if (v === 'pas d\'arrêt') return 'pas d\'interruption nécessaire';
+  if (/^\d+ (h|jours)$/.test(v)) return 'interruption ' + v + ' avant le début et ' + v + ' après la fin de la radiothérapie';
+  if (/avis/.test(v)) return v;
+  return v + ' (délai avant le début et après la fin de la radiothérapie)';
+}
+function renderRadioSync() {
+  function e(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var choix = document.getElementById('rs-type').value, d = rsTypeDeduit(), type = rsType();
+  var aff = document.getElementById('rs-type-display');
+  aff.textContent = choix === 'auto' ? 'Auto : ' + RS_LIB[type] + ' (' + d.raison + ')'
+    : 'Choix manuel : ' + RS_LIB[type] + (type !== d.type ? ' · déduit : ' + RS_LIB[d.type] : '');
+  aff.style.background = choix === 'auto' ? 'var(--pale)' : '#FFF3E0';
+  aff.style.color = choix === 'auto' ? 'var(--muted)' : '#B8560B';
+  var rows = getOnco();
+  document.getElementById('rs-rows').innerHTML = rows.length ? rows.map(function(x) {
+    var r = rsTrouver(x.dci);
+    if (!r) return '<div class="rs-row"><span class="onco-dci">' + e(x.dci) + '</span><span style="color:var(--muted)">absent du tableau RadioSync : à vérifier sur radiosync.com</span></div>';
+    var v = r[RS_COL[type]], cond = rsConditionnel(v);
+    return '<div class="rs-row"><span class="onco-dci">' + e(r[0]) + '</span><span><span class="rs-delai' + (cond ? ' cond' : v === 'pas d\'arrêt' ? ' zero' : '') + '">'
+      + (cond ? '⚠ ' : '') + e(v.charAt(0).toUpperCase() + v.slice(1)) + '</span>'
+      + (v === 'pas d\'arrêt' ? '' : ' <span style="color:var(--muted)">avant le début et après la fin</span>') + '</span></div>';
+  }).join('') : '<div style="font-size:12px;color:var(--muted)">Aucune molécule : ajoutez le traitement oncologique ci-dessus.</div>';
+  document.getElementById('rs-source').textContent = 'Source : RadioSync (radiosync.com), tableau du ' + RADIOSYNC.version + '.';
+}
+// Lignes du courrier initial (après « Suite de prise en charge »)
+function radioSyncLignes() {
+  var rows = getOnco(); if (!rows.length) return [];
+  var type = rsType();
+  var L = rows.map(function(x) {
+    var r = rsTrouver(x.dci);
+    return '- ' + x.dci.toLowerCase() + (x.nom ? ' (' + x.nom + ')' : '') + ' : '
+      + (r ? rsPhrase(r[RS_COL[type]]) : 'non référencé dans RadioSync');
+  });
+  return ['Traitement oncologique et radiothérapie (RadioSync, ' + RS_LIB[type] + ') :'].concat(L);
+}
+// La déduction suit la saisie (technique, localisation, template, schéma…)
+['input', 'change', 'click'].forEach(function(ev) {
+  document.addEventListener(ev, function() {
+    clearTimeout(renderRadioSync._t);
+    renderRadioSync._t = setTimeout(renderRadioSync, 200);
+  });
+});
+
 // ── CR fin de traitement BIS ──────────────────────────────────────────────────
 function isStereotaxie() {
   var t = g('technique').toLowerCase();
@@ -7369,6 +7686,8 @@ function resetForm() {
   document.getElementById('tox-history').value = '[]';
   document.getElementById('ctcae-fin-data').value = '[]';
   renderCtf();
+  document.getElementById('onco-data').value = '[]';
+  renderOnco();
   document.getElementById('cim10-data').value = '[]';
   CIM10_FENETRE = null; CIM10_EN_ATTENTE = null;   // outil CIM-10 ouvert pour la fiche précédente
   renderCim();
@@ -8797,6 +9116,7 @@ function initFormulaire() {
   refreshToxHistoryDisplay();
   renderCtf();
   renderCim();
+  renderOnco();
   toggleIRM();
   toggleScan();
   updateModeDisplay();
