@@ -15,7 +15,7 @@
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
 | `extraire_stats.html` | Statistiques et export CSV à partir des fiches. |
 | `CTCAE_v6_cotation.html`, `CIM10_cotation.html` | Outils de cotation, liés depuis le Formulaire et la Fiche patient (chemins `file:///M:/patients/…`). |
-| `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick. |
+| `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick (v4 : objectifs à partir du PTV, puis validation). Le Formulaire en a sa propre copie (bloc « Conformité / gradient » du tableau OAR, fonctions `conform…`) : la garder alignée. L'ancienne ligne `_conform: 'gi_rtog'` (v75 → v83) reste dans les données des fiches mais n'est plus affichée. |
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
 | `outils/radiosync/` | Tableau RadioSync (arrêt des traitements systémiques autour de la RT) : CSV source et `maj_radiosync.js`, qui le recopie dans le Formulaire (voir son `README.md`). |
@@ -63,7 +63,7 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v83** (reprise enrichie : indication et courrier initial), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v84** (bloc conformité / gradient aligné sur `gradient_sbrt_v4.html`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.

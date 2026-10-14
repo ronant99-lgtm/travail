@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v83)</title>
-<meta name="formulaire-rt-version" content="83">
+<title>Fiche Patient — Radiothérapie (v84)</title>
+<meta name="formulaire-rt-version" content="84">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -4093,8 +4093,12 @@ function dosiUnit(r) {
 
 // Renvoie la liste des lignes OAR complétées (dose reçue renseignée)
 function getDosiFilledRows() {
-  return getOARData().filter(function(r) {
-    return !r._sectionHeader && !r._note && r.value && String(r.value).trim() !== '';
+  var rows = getOARData(), ce = conformEval(rows);
+  return rows.filter(function(r) {
+    if (r._sectionHeader || r._note) return false;
+    // GI de Paddick calculé à partir de V50 / V100 : repris même sans valeur TPS saisie
+    if (r._conform === 'gi' && ce.giCalc !== null) return true;
+    return r.value && String(r.value).trim() !== '';
   });
 }
 
@@ -4201,9 +4205,11 @@ function renderDosimetrie() {
   var confEval = conformEval(getOARData());
   rows.forEach(function(r) {
     if (r._conform) {
-      if (r._conform === 'v100' || r._conform === 'v50') return;
-      var isCalc = (r._conform === 'r100' || r._conform === 'r50' || r._conform === 'gi' || r._conform === 'gi_rtog');
-      var shown = (r._conform === 'ptv' && confEval.ptv !== null) ? conformFmt(confEval.ptv, 1) + ' cc' : String(r.value).replace('.', ',');
+      if (r._conform === 'v100' || r._conform === 'v50' || r._conform === 'gi_rtog') return;
+      var isCalc = (r._conform === 'r100' || r._conform === 'r50' || r._conform === 'gi');
+      var shown = (r._conform === 'ptv' && confEval.ptv !== null) ? conformFmt(confEval.ptv, 1) + ' cc'
+                : (r._conform === 'gi' && confEval.giUsed !== null) ? conformFmt(confEval.giUsed)
+                : String(r.value).replace('.', ',');
       var dref = r._conform === 'gi' ? GI_ILB.ref : r._ref;
       html += '<tr>'
         + '<td class="oar-name">' + r.name + '</td>'
@@ -4884,7 +4890,7 @@ function puckettHypoToRows(fx) {
 // Seuils R50% : interpolation linéaire en fonction du volume PTV (exigée par le protocole).
 // Classement : < seuil « aucune » → conforme ; < seuil « mineure » → déviation mineure ;
 // sinon → déviation majeure. Hors bornes (PTV < 1,8 ou > 163 cc) : ligne de bord, indicatif.
-var CONFORM_REF = 'RTOG 0813/0915';
+var CONFORM_REF = 'RTOG 0813/0915 · VALOR';
 var CONFORM_R100 = { none: 1.2, minor: 1.5 };
 // [volume PTV (cc), R50% aucune déviation, R50% déviation mineure]
 var CONFORM_R50_TABLE = [
@@ -4902,8 +4908,10 @@ var CONFORM_NAME = 'Conformité / gradient';
 // Classement : ≤ P75 pratique du service ; ≤ P90 au-dessus de l'habitude ; > P90 atypique.
 // Domaine observé : V100 3–145 cc (hors domaine : extrapolé, indicatif).
 // Établie sur des plans DCAT ; validité étendue au VMAT. Référence propre au service.
+// Présentation alignée sur gradient_sbrt_v4.html (v84) : objectifs (avant dosimétrie, à partir
+// du seul PTV) puis validation (après dosimétrie, avec V100 et V50).
 var GI_ILB = { a: 12.411, b: -0.2625, k75: 1.1702, k90: 1.4037, vmin: 3, vmax: 145,
-               ref: 'Réf. interne ILB, GI Paddick établi en DCAT (n = 151) — DCAT et VMAT' };
+               ref: 'Réf. interne ILB (n = 151)' };
 function giIlbRef(v100) {
   if (!(v100 > 0)) return null;
   var p50 = GI_ILB.a * Math.pow(v100, GI_ILB.b);
@@ -4925,8 +4933,9 @@ function conformToRows() {
     Object.assign({}, base, { metric: 'Volume isodose 50 % (V50%)',              _unit: 'cc', _conform: 'v50',  _info: true }),
     Object.assign({}, base, { metric: 'R100% = V100% / PTV',                     _unit: '',   _conform: 'r100', _ref: CONFORM_REF }),
     Object.assign({}, base, { metric: 'R50% = V50% / PTV',                       _unit: '',   _conform: 'r50',  _ref: CONFORM_REF }),
-    Object.assign({}, base, { metric: 'GI attendu (RTOG/VALOR) = seuil R50% / R100%', _unit: '', _conform: 'gi_rtog', _ref: CONFORM_REF + ' · VALOR' }),
-    Object.assign({}, base, { metric: 'GI Paddick = V50% / V100% (TPS)',         _unit: '',   _conform: 'gi',   _info: true, _ref: 'Paddick 2006' })
+    // (fiches v75 à v83 : une ligne « GI attendu RTOG/VALOR », _conform 'gi_rtog', gardée dans
+    //  les données mais plus affichée : en v4 ce seuil n'est qu'une note sous le R50%)
+    Object.assign({}, base, { metric: 'GI Paddick = V50% / V100% (ou valeur TPS)', _unit: '',  _conform: 'gi',   _info: true, _ref: 'Paddick 2006' })
   ];
 }
 
@@ -4993,6 +5002,10 @@ function conformEval(rows) {
   }
   e.giRef  = giIlbRef(v100);
   e.sgi    = giIlbClassify(e.giUsed, e.giRef);
+  // Objectifs (avant dosimétrie, PTV seul) : fourchette RTOG/VALOR (hypothèse R100% 1,2 → 1,0)
+  // et référence interne calculée sur le PTV (gradient_sbrt_v4)
+  e.giObj  = e.thr50 ? { noneLo: e.thr50.none / 1.2, noneHi: e.thr50.none, minorLo: e.thr50.minor / 1.2, minorHi: e.thr50.minor } : null;
+  e.refObj = giIlbRef(ptv);
   return e;
 }
 
@@ -5003,7 +5016,6 @@ function conformApply(rows) {
   rows.forEach(function(r) {
     if (r._conform === 'r100') r.value = e.r100 !== null ? e.r100.toFixed(2) : '';
     if (r._conform === 'r50')  r.value = e.r50  !== null ? e.r50.toFixed(2)  : '';
-    if (r._conform === 'gi_rtog') r.value = (e.sgiRtog && e.giUsed !== null) ? e.giUsed.toFixed(2) : '';
   });
   return e;
 }
@@ -5020,16 +5032,16 @@ var GI_ILB_STATUS = {
   minor: { cls: 'oar-minor', label: '◆ Au-dessus de l\'habitude', txt: 'au-dessus de l\'habitude (P75–P90)' },
   major: { cls: 'oar-over',  label: '▲ Atypique (> P90)', txt: 'atypique (> P90), à revoir' }
 };
-// Échelle du GI attendu RTOG/VALOR (réelle si R100% connu, sinon fourchette 1,2 → 1,0)
-function giRtogText(e, sep) {
-  var g = e.giRtog;
+function giObjText(e, sep) {
+  var g = e.giObj;
   if (!g) return 'selon volume PTV (à saisir)';
-  if (g.mode === 'reel') {
-    return 'conforme < ' + conformFmt(g.none) + sep + 'mineure < ' + conformFmt(g.minor) + sep + 'majeure ≥ ' + conformFmt(g.minor)
-         + ' (R100% réel ' + conformFmt(g.r100) + ', PTV ' + conformFmt(e.ptv, 1) + ' cc)';
-  }
   return 'conforme < ' + conformFmt(g.noneLo) + ' à ' + conformFmt(g.noneHi) + sep + 'mineure < ' + conformFmt(g.minorLo) + ' à ' + conformFmt(g.minorHi)
-       + sep + 'majeure au-delà (hypothèse R100% 1,2 à 1,0, PTV ' + conformFmt(e.ptv, 1) + ' cc)';
+       + sep + 'majeure au-delà (hypothèse R100% 1,2 à 1,0)';
+}
+function giObjIlbText(e, sep) {
+  var r = e.refObj;
+  if (!r) return 'selon volume PTV (à saisir)';
+  return 'médiane ' + conformFmt(r.p50) + sep + '≤ ' + conformFmt(r.p75) + ' (P75)' + sep + 'atypique > ' + conformFmt(r.p90) + ' (P90)';
 }
 function giIlbRefText(e, html) {
   var sep = html ? ' · ' : ' ; ';
@@ -5053,8 +5065,10 @@ function conformThrText(r, e, html) {
     if (e.thr50.out) t += sep + 'hors table ' + (e.thr50.out === 'low' ? '(< 1,8 cc)' : '(> 163 cc)') + ' : valeurs de bord, indicatif';
     return t;
   }
-  if (r._conform === 'gi') return giIlbRefText(e, html);
-  if (r._conform === 'gi_rtog') return giRtogText(e, sep);
+  if (r._conform === 'gi') {
+    if (e.giRef || !e.refObj) return giIlbRefText(e, html);
+    return 'objectif (calculé sur le PTV) : ' + giObjIlbText(e, sep);
+  }
   return '';
 }
 
@@ -5062,23 +5076,25 @@ function conformThrText(r, e, html) {
 function conformNotes(r, e) {
   var out = [];
   if (r._conform === 'r50' && e.r50src === 'gi') out.push('dérivé de GI × V100% / PTV (V50% non saisi)');
+  // Seuil R50% exprimé en GI de Paddick : fourchette avant dosimétrie, puis seuil exact (redondant)
+  if (r._conform === 'r50' && e.giRtog && e.giRtog.mode === 'reel')
+    out.push('seuil converti en GI (R100% réel ' + conformFmt(e.giRtog.r100) + ') : < ' + conformFmt(e.giRtog.none) + ', mineure < ' + conformFmt(e.giRtog.minor) + ' — redondant avec le R50%, même statut');
+  else if (r._conform === 'r50' && e.giObj)
+    out.push('en GI de Paddick (RTOG/VALOR) : ' + giObjText(e, ' ; '));
   if (r._conform === 'r100') out.push('non exigible pour très petites tumeurs (RTOG 0915)');
   if (r._conform === 'gi' && e.giCalc !== null) {
     var t = 'calculé V50/V100 : ' + conformFmt(e.giCalc);
     if (e.giGap !== null && e.giGap > 0.05) t += ' — écart ' + Math.round(e.giGap * 100) + ' % avec la valeur TPS';
     out.push(t);
   }
-  if (r._conform === 'gi' && e.giRef) out.push('référence propre au service, issue du GI de Paddick de plans DCAT (applicable DCAT et VMAT)');
-  if (r._conform === 'gi_rtog' && e.giRtog) out.push(e.giRtog.mode === 'reel'
-    ? 'équivalent exact du seuil R50% (GI du plan comparé)'
-    : 'fourchette tant que V100 n\'est pas saisi (R100% inconnu)');
+  if (r._conform === 'gi' && e.giRef) out.push('référence interne valable en DCAT et VMAT');
   return out;
 }
 
 // Ligne texte unique (CR, onglet Dosimétrie, copie). null = rien à écrire.
 function conformTextLine(r, e) {
   var k = r._conform;
-  if (k === 'v100' || k === 'v50') return null;
+  if (k === 'v100' || k === 'v50' || k === 'gi_rtog') return null;
   if (k === 'ptv') return e.ptv !== null ? CONFORM_NAME + ' — Volume PTV : ' + conformFmt(e.ptv, 1) + ' cc' : null;
   if (k === 'gi') {
     if (e.gi === null && e.giCalc === null) return null;
@@ -5087,13 +5103,6 @@ function conformTextLine(r, e) {
     if (e.sgi) gl += ' — ' + GI_ILB_STATUS[e.sgi].txt + ' (' + giIlbRefText(e, false) + ') [' + GI_ILB.ref + ']';
     else gl += ' (info)';
     return gl;
-  }
-  if (k === 'gi_rtog') {
-    if (!e.giRtog) return null;
-    var lr = { ok: 'conforme', minor: 'déviation mineure', major: 'déviation majeure' };
-    var gl2 = CONFORM_NAME + ' — GI attendu (RTOG/VALOR) : ' + giRtogText(e, ' ; ');
-    if (e.sgiRtog) gl2 += ' — GI du plan ' + conformFmt(e.giUsed) + ' : ' + lr[e.sgiRtog];
-    return gl2 + ' [' + CONFORM_REF + ' · VALOR]';
   }
   var val = k === 'r100' ? e.r100 : e.r50, st = k === 'r100' ? e.s100 : e.s50;
   if (val === null) return null;
@@ -5107,32 +5116,29 @@ function conformTextLine(r, e) {
 // Ligne destinée au mot pré-planification (objectifs, sans valeurs obtenues)
 function conformObjectiveLine(r, e) {
   // Mosaic : lignes courtes, sans préfixe (l'en-tête de section porte déjà « Conformité / gradient »).
-  // Le R50% n'est pas repris : il est exprimé par le GI attendu (GI = R50% / R100%).
-  if (r._conform === 'r100') return 'R100% (=V100%/PTV) < 1,2 (déviation mineure si < 1,5) [' + CONFORM_REF + ']';
-  if (r._conform === 'gi_rtog') {
-    var go = 'GI attendu (RTOG/VALOR, = seuil R50% / R100%)';
-    go += e.giRtog ? ' : ' + giRtogText(e, ' ; ') : ' : selon volume PTV (à renseigner)';
-    return go + ' [' + CONFORM_REF + ' · VALOR]';
-  }
+  // Objectifs de gradient_sbrt_v4, tirés du seul volume PTV : R100%, R50%, puis, sur la ligne du GI,
+  // le GI attendu RTOG/VALOR (fourchette selon R100% 1,2 à 1,0) et la référence interne (sur le PTV).
+  if (r._conform === 'ptv') return e.ptv !== null ? 'Objectifs dosimétriques (PTV ' + conformFmt(e.ptv, 1) + ' cc) :' : null;
+  if (r._conform === 'r100') return '- R100% (=V100%/PTV) < 1,2 (déviation mineure si < 1,5) [' + CONFORM_REF + ']';
+  if (r._conform === 'r50') return '- R50% (=V50%/PTV) ' + (e.thr50 ? '< ' + conformFmt(e.thr50.none) + ' (déviation mineure si < ' + conformFmt(e.thr50.minor) + ')' : ': selon volume PTV (à renseigner)') + ' [' + CONFORM_REF + ']';
   if (r._conform === 'gi') {
-    var rf = giIlbRef(e.v100);   // la référence exige le V100 (pas d'approximation par le PTV)
-    return 'GI Paddick (V50%/V100%) : '
-      + (rf ? 'médiane ' + conformFmt(rf.p50) + ', ≤ ' + conformFmt(rf.p75) + ' (P75) pour V100 ' + conformFmt(e.v100, 1) + ' cc' : 'selon V100 (à saisir)')
-      + ' [' + GI_ILB.ref + ']';
+    return '- GI attendu (RTOG/VALOR, = seuil R50% / R100%) : ' + giObjText(e, ' ; ') + ' [' + CONFORM_REF + ']\n'
+      + '- GI Paddick (V50%/V100%) : ' + giObjIlbText(e, ' ; ') + ' [' + GI_ILB.ref + ']';
   }
   return null;
 }
 
 // Rendu d'une ligne du bloc dans le tableau OAR (section 5)
 function conformRowHTML(r, idx, e) {
-  var k = r._conform, isCalc = (k === 'r100' || k === 'r50' || k === 'gi_rtog');
+  if (r._conform === 'gi_rtog') return '';   // ancienne ligne (v75 à v83), plus affichée
+  var k = r._conform, isCalc = (k === 'r100' || k === 'r50');
   var unit = r._unit ? ' ' + r._unit : '';
   var cst = (isCalc || k === 'gi') ? conformThrText(r, e, true) : '—';
   if (k === 'gi') cst += '<span style="display:block;font-size:9px;color:var(--muted);margin-top:1px">' + GI_ILB.ref + '</span>';
   else if (r._ref) cst += '<span style="display:block;font-size:9px;color:var(--muted);margin-top:1px">' + r._ref + '</span>';
   var valCell = isCalc
     ? '<span id="oar-conf-val-' + idx + '" style="font-weight:600">' + (r.value ? String(r.value).replace('.', ',') : '—') + '</span>'
-      + ' <span style="font-size:9px;color:var(--muted)">' + (k === 'gi_rtog' ? 'GI du plan' : 'calculé') + '</span>'
+      + ' <span style="font-size:9px;color:var(--muted)">calculé</span>'
     : '<input class="oar-val" type="text" inputmode="decimal" placeholder="—" value="' + (r.value || '') + '" oninput="updateOARValue(' + idx + ', this.value)">' + unit;
   valCell += '<span id="oar-conf-note-' + idx + '">' + conformNotesHTML(r, e) + '</span>';
   return '<tr style="background:rgba(14,116,144,0.035)">'
@@ -5150,7 +5156,7 @@ function conformStatusHTML(r, e) {
     if (!e.sgi) return '<span class="oar-status oar-empty">—</span>';
     return '<span class="oar-status ' + GI_ILB_STATUS[e.sgi].cls + '">' + GI_ILB_STATUS[e.sgi].label + '</span>';
   }
-  var st = r._conform === 'r100' ? e.s100 : (r._conform === 'r50' ? e.s50 : (r._conform === 'gi_rtog' ? e.sgiRtog : null));
+  var st = r._conform === 'r100' ? e.s100 : (r._conform === 'r50' ? e.s50 : null);
   if (!st) return '<span class="oar-status oar-empty">—</span>';
   return '<span class="oar-status ' + CONFORM_STATUS[st].cls + '">' + CONFORM_STATUS[st].label + '</span>';
 }
@@ -5168,7 +5174,7 @@ function refreshConformRows(rows, e) {
     var v = document.getElementById('oar-conf-val-' + i);
     if (v) v.textContent = r.value ? String(r.value).replace('.', ',') : '—';
     var c = document.getElementById('oar-conf-cst-' + i);
-    if (c && (r._conform === 'r100' || r._conform === 'r50' || r._conform === 'gi' || r._conform === 'gi_rtog')) {
+    if (c && (r._conform === 'r100' || r._conform === 'r50' || r._conform === 'gi')) {
       var rf = r._conform === 'gi' ? GI_ILB.ref : r._ref;
       c.innerHTML = conformThrText(r, e, true)
         + (rf ? '<span style="display:block;font-size:9px;color:var(--muted);margin-top:1px">' + rf + '</span>' : '');
