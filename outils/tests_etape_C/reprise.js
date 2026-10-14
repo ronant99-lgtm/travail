@@ -11,12 +11,23 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
   const o = await ctx.newPage(); C.suivre(o, errs, 'v77');
   await o.goto(base + 'anciennes/0__FORMULAIRE_v77.html');
   await o.evaluate(() => { const P = { nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', 'loc-hr': 'Sein G', 'dose-tot': '50', 'nb-seances': '25', 'date-debut': '2020-01-06', 'date-fin': '2020-02-14' };
-    Object.keys(P).forEach(k => document.getElementById(k).value = P[k]); document.getElementById('sexe').value = 'F'; });
+    Object.keys(P).forEach(k => document.getElementById(k).value = P[k]); document.getElementById('sexe').value = 'F';
+    // Données cliniques de l'ancienne fiche (2020) : seules les plus récentes doivent être reprises
+    document.getElementById('pathologie').value = 'Sein'; document.getElementById('histologie').value = 'carcinome lobulaire';
+    document.getElementById('crc-atcd').value = 'HTA, diabète'; document.getElementById('crc-histoire').value = 'Histoire 2020'; });
   const [dl] = await Promise.all([o.waitForEvent('download'), o.evaluate(() => sauvegarderFiche())]);
   await dl.saveAs(C.OUT + '/r1_old.html'); await o.close();
   await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html', fs.readFileSync(C.OUT + '/r1_old.html', 'utf8'));
   const v2 = async P => g.evaluate(P => { resetForm.call && 0; Object.keys(P).forEach(k => { const el = document.getElementById(k); if (el) el.value = P[k]; }); return ficheV2(serialiserDonnees(null)); }, P);
-  await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html', await v2({ nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', sexe: 'F', 'loc-hr': 'Rachis D8', 'dose-tot': '8', 'nb-seances': '1', 'date-debut': '2024-03-04', 'date-fin': '2024-03-04' }));
+  // Fiche récente (2024) : pathologie, histologie, métastases (dont une valeur inconnue), CIM-10 avec code cible, histoire de la maladie
+  await g.evaluate(() => {
+    document.querySelector('input[name="meta-statut"][value="oui"]').checked = true; toggleMeta();
+    ['Osseuse', 'Hépatique'].forEach(v => { document.querySelector('.meta-loc[value="' + v + '"]').checked = true; });
+    const fausse = document.querySelector('.meta-loc[value="Tronc"]'); fausse.checked = true; fausse.value = 'Locus inconnu';   // localisation d'une autre version
+    document.getElementById('cim10-data').value = JSON.stringify([{ c: 'C50.9', role: 'primitif', cible: false, prec: '', lib: 'sein' }, { c: 'C79.5', role: 'secondaire', cible: true, prec: '', lib: 'os' }]);
+  });
+  await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html', await v2({ nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', sexe: 'F', 'loc-hr': 'Rachis D8', 'dose-tot': '8', 'nb-seances': '1', 'date-debut': '2024-03-04', 'date-fin': '2024-03-04',
+    pathologie: 'Sein', histologie: 'carcinome canalaire', 'crc-histoire': 'Histoire 2024' }));
   await g.reload();
   await C.ecrireM(g, 'sans ttt/Fiche_Z5_ZETA_Zoe.html', await v2({ nom: 'ZETA Zoé', dossier: 'Z5', ddn: '1970-01-01', 'date-consult': '2025-06-01' }));
   await g.reload();
@@ -51,6 +62,13 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
   ok(r.nom === 'REPRISE Yvette' && r.dossier === 'R1' && r.ddn === '1950-05-05' && r.sexe === 'F', 'Formulaire : identité reprise');
   ok(r.atcd === 'Sein G, 50 Gy/25 fractions du 06/01/2020 au 14/02/2020\nRachis D8, 8 Gy/1 fraction du 04/03/2024 au 04/03/2024', 'Formulaire : antécédents (2 lignes, du plus ancien au plus récent)');
   ok(r.reirr && r.lab === '2024' && r.fx === '1', 'Formulaire : ré-irradiation cochée, bloc EQD2 pré-rempli (dernier traitement)');
+  const cl = await f.evaluate(() => ({ path: pathologie.value, histo: histologie.value, meta: metaIsOui(), locs: getMetaLocations().join('|'), cim: getCim(),
+    atcd: document.getElementById('crc-atcd').value, hist: document.getElementById('crc-histoire').value }));
+  ok(cl.path === 'Sein' && cl.histo === 'carcinome canalaire', 'Formulaire : pathologie et histologie de la fiche la plus récente');
+  ok(cl.meta && cl.locs === 'Hépatique|Osseuse|Locus inconnu', 'Formulaire : métastases reprises, valeur inconnue dans « Autre » (' + cl.locs + ')');
+  ok(cl.cim.length === 2 && cl.cim[1].c === 'C79.5' && cl.cim.every(x => !x.cible), 'Formulaire : codage CIM-10 repris, code cible à choisir');
+  ok(cl.atcd === 'HTA, diabète' && cl.hist === 'Histoire 2024', 'Formulaire : courrier initial — antécédents (seule fiche qui les a) et histoire la plus récente');
+  ok((f._dialogs || []).some(d => /Indication : pathologie, histologie, statut métastatique .*codage CIM-10/.test(d) && /Courrier initial : antécédents et histoire de la maladie repris/.test(d)), 'Formulaire : message de reprise complet');
   ok(!r.lien && r.url === '', 'Formulaire : pas encore enregistré, adresse nettoyée (recharger ne refait pas la reprise)');
   ok((f._dialogs || []).some(d => /Complétez le nouveau traitement/.test(d)), 'Formulaire : message final');
   await f.click('#m-barre .m-bt.prim'); await f.waitForTimeout(500);
