@@ -18,6 +18,7 @@
 | `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick. |
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
 | `templates_bibliotheque.json` | Bibliothèque de templates exportée du Formulaire. |
+| `outils/radiosync/` | Tableau RadioSync (arrêt des traitements systémiques autour de la RT) : CSV source et `maj_radiosync.js`, qui le recopie dans le Formulaire (voir son `README.md`). |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
 | `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js` (voir son `README.md`). |
@@ -39,6 +40,12 @@
 - **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 22 colonnes A→V de `post cslt.xlsx`, séparées par des tabulations ; indicateurs en 1/0 ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
 - **Images** : compressées à l'insertion (1600 px, JPEG 0,8) et stockées une seule fois dans la fiche.
 
+## Traitement oncologique et RadioSync (v82)
+- Saisie, section 1 : card « Traitement oncologique en cours » (`#onco-data` = JSON `[{dci, nom}]`, `#onco-libre`), puis card « Interruption autour de la radiothérapie » : type de RT `#rs-type` (`auto` = déduit par `rsTypeDeduit` : stéréotaxie + encéphale → intracrânien, stéréotaxie → extracrânien, template ou indication palliatifs ou 8 Gy/1 fr → palliatif, sinon normofractionné ; corrigeable dans le menu, comme le mode des contraintes OAR).
+- Délai RadioSync = arrêt **avant le début et après la fin** de la RT. Valeurs conditionnelles (« sauf… », « si… », avis d'expert) affichées en entier avec ⚠.
+- Courrier initial : « Traitements en cours » (`#ttt-en-cours`, même `id`, déplacé de la Saisie, toujours repris dans le CR en cours), « Traitement oncologique en cours » (`oncoTexte`) après les antécédents, lignes RadioSync (`radioSyncLignes`) après « Suite de prise en charge ».
+- Tableau `RADIOSYNC` entre les repères `RADIOSYNC-DEBUT` / `RADIOSYNC-FIN` : ne pas le modifier à la main, passer par `outils/radiosync/maj_radiosync.js`.
+
 ## Fiches au format 2 (étape C)
 - Contenu : `<meta name="fiche-rt" content="2">`, `<div id="page-saisie" hidden>` (repère cherché par `RT.html` et `extraire_stats`), `<div id="fiche-donnees" hidden>` avec **tous les champs du Formulaire, mêmes `id` et mêmes attributs** que dans une ancienne fiche (`value`, `checked`, `<option selected>`, texte des `<textarea>` ; cases sans `id` avec `name`/`class`/`value`), puis un lanceur qui redirige vers `0__FORMULAIRE.html?fiche=<chemin depuis M:\patients>`. Les lecteurs n'ont donc pas à changer : **ne pas modifier ces conventions** sans adapter et retester tous les lecteurs.
 - Ouverture (`mChargerFiche`) : valeurs (`appliquerDonnees`), puis `initFormulaire()`, puis bibliothèque de templates de la fiche, puis les listes restantes ; c'est l'ordre d'ouverture d'une ancienne fiche. Champs inconnus de la version actuelle : conservés tels quels.
@@ -56,7 +63,7 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 12/10/2026 : Formulaire **v81** (correctif du collage CIM-10), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v82** (traitement oncologique et RadioSync), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.
