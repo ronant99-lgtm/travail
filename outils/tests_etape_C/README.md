@@ -8,6 +8,7 @@ NODE_PATH=<…>/node_modules node outils/tests_etape_C/scenarios.js
 NODE_PATH=<…>/node_modules node outils/tests_etape_C/anciennes.js [filtre, ex. 'v7[0-7]']
 NODE_PATH=<…>/node_modules node outils/tests_etape_C/bibliotheque.js
 NODE_PATH=<…>/node_modules node outils/tests_etape_C/reprise.js
+NODE_PATH=<…>/node_modules node outils/tests_etape_C/ouverture.js
 ```
 
 | Test | Ce qu'il vérifie |
@@ -15,6 +16,7 @@ NODE_PATH=<…>/node_modules node outils/tests_etape_C/reprise.js
 | `fidelite.js` | Une fiche v77 « riche » (template, multi-lésions, ré-irradiation, métastases, image, courrier) ouverte à l'ancienne et ouverte par `0__FORMULAIRE.html?fiche=…` donne **exactement** les mêmes champs. Une simple consultation ne réécrit rien. Après modification : nouveau format, original gardé à l'identique, relecture identique. `RT.html`, la Fiche patient, les statistiques et la reprise lisent l'ancienne et la nouvelle fiche de la même façon. |
 | `scenarios.js` | Création dans M:, enregistrement en quittant l'onglet, copie du jour, nom déjà pris (`_2`), double-clic sur une fiche d'un sous-dossier, conflit entre deux onglets, nom ou n° de dossier changé, « Nouvelle fiche », alerte à la fermeture, « Autoriser », fiche introuvable, lecture et ouverture depuis `RT.html`, image recompressée à la conversion. |
 | `bibliotheque.js` | Étape C2 : création de `_rt\templates.json` à partir de fiches aux bibliothèques différentes (version la plus récente gardée, anciens templates « À trier », rapport), fiche ouverte non réécrite, fiches enregistrées sans copie, éditeur (écriture immédiate et copie de la version précédente), deux onglets, retour sur un onglet, template supprimé, fichier abîmé, poste sans accès à M:. |
+| `ouverture.js` | `RT.html` quand l'ouverture de M:\patients se passe mal (15/10/2026) : fichier de la racine impossible à ouvrir (ignoré et signalé, les autres fiches sont lues), dossier mémorisé introuvable (message clair, « Choisir un autre dossier… »), refus d'Edge du sélecteur de dossier (motif affiché). |
 | `reprise.js` | Étape C3 : « 🔎 Patient déjà traité » dans `RT.html` (recherche par nom, n° de dossier, sans accent ; fiches en cours, classées dont une ancienne v77, sans suite ; index gardé et non relu), « 📝 Nouveau traitement pour ce patient », reprise dans le Formulaire (identité, antécédents, ré-irradiation, adresse nettoyée), enregistrement de la nouvelle fiche, fiches reprises non modifiées, deux patients différents, autorisation. |
 | `anciennes.js` | Pour chaque Formulaire de `anciennes_versions/` : fiche fictive créée avec cette version, reprise par le Formulaire actuel (comparaison champ par champ), passage au nouveau format, original gardé, relecture et lecture par `RT.html`. |
 

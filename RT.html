@@ -2810,7 +2810,11 @@ async function lireRacine() {
   for await (var entry of DIR.values()) {
     if (entry.kind !== 'file' || !/\.html?$/i.test(entry.name)) continue;
     vus[entry.name] = true;
-    var file = await entry.getFile();
+    // Un fichier qu'Edge n'arrive pas à ouvrir (déplacé pendant la lecture, nom ou chemin trop long,
+    // fichier non disponible hors connexion…) est signalé, sans bloquer la lecture des autres
+    var file;
+    try { file = await entry.getFile(); }
+    catch (e) { erreurs.push(entry.name + ' : ' + (e.name === 'NotFoundError' ? 'fichier impossible à ouvrir (déplacé, renommé, nom trop long ?)' : (e.message || e))); continue; }
     var c = INDEX.fichiers[entry.name];
     var fiche;
     // L'étape (en attente, en cours, terminé…) dépend de la date du jour : l'index ne sert que le jour même
@@ -2953,7 +2957,14 @@ async function demarrer() {
 async function choisirDossier() {
   var h;
   try { h = await window.showDirectoryPicker({ id: 'rt-patients', mode: 'readwrite' }); }
-  catch (e) { return demarrer(); }   // annulé
+  catch (e) {
+    if (e && e.name === 'AbortError') return demarrer();   // annulé
+    // Refus d'Edge (réglage, règle de l'hôpital, dossier protégé) : afficher le motif
+    boot('⛔ Edge refuse l\'accès au dossier : ' + (e.name || '') + ' ' + (e.message || e)
+      + '\nVérifiez le réglage « Modification de fichiers » d\'Edge (edge://settings/content/fileEditing), ou demandez au service informatique.',
+      'Réessayer', choisirDossier);
+    return;
+  }
   if (h.name.toLowerCase() !== 'patients' &&
       !confirm('Le dossier choisi s\'appelle « ' + h.name + ' » et non « patients ».\nL\'utiliser quand même ?')) return demarrer();
   try { await idbDossier('readwrite', function(st) { return st.put(h, 'dossier'); }); } catch (e) {}
@@ -2992,8 +3003,12 @@ async function ouvrir(h) {
     if (!f) await ecrireStore();     // première ouverture : crée _rt\recap.json
     else statut('À jour · ' + resumeLecture(), 'ok');
   } catch (e) {
-    boot('⛔ Erreur à l\'ouverture de M:\\patients : ' + (e.name || '') + ' ' + (e.message || e)
-      + '\nVérifiez que le lecteur M: est accessible.', 'Réessayer', demarrer);
+    // Dossier mémorisé introuvable (déplacé, renommé, lecteur non connecté) : proposer d'en choisir un autre
+    boot(e && e.name === 'NotFoundError'
+      ? '⛔ Le dossier « ' + h.name + ' » mémorisé par Edge est introuvable.\nIl a peut-être été déplacé ou renommé, ou le lecteur M: n\'est pas connecté.\n'
+        + 'Vérifiez le lecteur M:, puis réessayez, ou choisissez à nouveau le dossier M:\\patients.'
+      : '⛔ Erreur à l\'ouverture de M:\\patients : ' + (e.name || '') + ' ' + (e.message || e) + '\nVérifiez que le lecteur M: est accessible.',
+      'Réessayer', demarrer, 'Choisir un autre dossier…', choisirDossier);
   }
 }
 
@@ -3296,7 +3311,9 @@ async function lireSansSuite() {
   for await (var entry of dir.values()) {
     if (entry.kind !== 'file' || !/\.html?$/i.test(entry.name)) continue;
     var cleIdx = pref + entry.name; vus[cleIdx] = true;
-    var file = await entry.getFile(), c = INDEX.fichiers[cleIdx], fiche = null;
+    var file;
+    try { file = await entry.getFile(); } catch (e) { continue; }   // fichier impossible à ouvrir : ignoré
+    var c = INDEX.fichiers[cleIdx], fiche = null;
     if (c && c.size === file.size && c.mtime === file.lastModified && c.jour === auj) fiche = c.fiche;
     else {
       try {
