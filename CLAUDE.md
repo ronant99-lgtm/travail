@@ -21,7 +21,7 @@
 | `outils/radiosync/` | Tableau RadioSync (arrêt des traitements systémiques autour de la RT) : CSV source et `maj_radiosync.js`, qui le recopie dans le Formulaire (voir son `README.md`). |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
-| `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js` (voir son `README.md`). |
+| `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js` (voir son `README.md`). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
@@ -60,12 +60,13 @@
 - **Toute modification de la lecture des fiches (`parseFicheRT`) impose d'incrémenter `RT_INDEX_VERSION`**, sinon l'index du jour garde l'ancienne lecture.
 - Étapes : en attente scanner → scanner, contours et dosimétrie « Non fait » ; en dosimétrie → scanner « Fait », contours et dosimétrie validés au clic ; en cours ou terminé → tout « Fait ».
 - **Recherche d'un patient déjà traité (C3)** : `ouvrirRecherche` / `rechIndexer` lit la racine, `fin de ttt faite` et `sans ttt` ; résumé de chaque fiche (`rechResume` : identité, dates, localisation, dose) gardé dans `INDEX.recherche` (relu si taille ou date change). « 📝 Nouveau traitement pour ce patient » ouvre `0__FORMULAIRE.html?reprise=<chemin>&reprise=<chemin>…` ; le Formulaire lit ces fiches (jamais modifiées), applique `repriseTraiter` (identitovigilance, identité, antécédents, ré-irradiation ; depuis la v83 aussi pathologie, histologie, statut métastatique, CIM-10 sans code cible ★, et `crc-atcd` / `crc-histoire` du courrier initial — fiche la plus récente qui les renseigne, champs vides seulement), puis efface `reprise` de l'adresse.
+- **Ouverture robuste (15/10/2026)** : un fichier de la racine ou de `sans ttt` qu'Edge n'arrive pas à ouvrir est ignoré et nommé dans « ⚠ détails » (il ne bloque plus la lecture) ; dossier mémorisé introuvable → message clair et « Choisir un autre dossier… » ; refus d'Edge du sélecteur (`showDirectoryPicker`, autre que `AbortError`) → motif affiché.
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
 - **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v84** (bloc conformité / gradient aligné sur `gradient_sbrt_v4.html`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
-  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
+  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.
   Ne jamais lancer `playwright install` : Chromium est déjà là (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
