@@ -1,6 +1,6 @@
 # Projet à long terme — fonctionnement pratique
 
-*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : C0, C1 et C2 validés, C3 livré — § 10 bis et § 6 bis).*
+*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : C0, C1 et C2 validés, C3 livré — § 10 bis et § 6 bis) et le 16/10/2026 (lignes de `post cslt.xlsx` dans les statistiques — § 4 et § 12).*
 
 ## 0. Faisabilité : validée
 
@@ -97,6 +97,7 @@ C'est la donnée la plus précieuse.
 - **L'application peut en revanche le lire, en option :**
   1. **Vérification à la clôture** : la case « ligne Excel faite » se coche seule quand la ligne est trouvée (par n° de dossier et date de début).
   2. **Historique complet depuis 2013** : en cherchant un patient, on voit aussi les traitements antérieurs aux fiches HTML. C'est utile pour une ré-irradiation (dose et date d'un traitement ancien).
+- **Premier usage, livré le 16/10/2026 (`extraire_stats.html` v3)** : pour les statistiques d'activité 2025-2026 (avant les fiches HTML), les lignes de l'Excel sont **copiées-collées** dans `extraire_stats.html`, qui les ajoute aux fiches (un traitement présent des deux côtés n'est compté qu'une fois) et affiche un **« Bilan d'activité »** : consultations, traités / non traités, type de traitement (VMAT, SBRT, protons), pathologie, par année et par mois. Pas de fiche préremplie (décision du 16/10/2026). La lecture directe du `.xlsx` (vérification à la clôture, historique dans la recherche) reste à faire, après un test sur le poste (comptages seulement).
 - **Sauvegarde** : vérifier auprès du service informatique que M: est bien sauvegardé et combien de jours d'historique sont gardés. En complément, faire une copie datée de l'Excel une fois par mois.
 
 ### Correspondance entre les colonnes de l'Excel et la ligne produite par le Formulaire
@@ -347,6 +348,15 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Mise en page du courrier (« le patient / la patiente », etc.) | À reprendre plus tard |
 | Référence interne du GI de Paddick | Établie sur des plans DCAT, propre au service ; validité étendue au VMAT (Formulaire v76, gradient v3) |
 | Calcul de la référence GI | Validation : exige le V100. **Depuis le 14/10/2026 (gradient v4, Formulaire v84)**, les **objectifs** donnés avant la dosimétrie situent le GI attendu sur le **volume PTV** (seule donnée disponible), présenté comme tel |
+
+### Décisions du 16/10/2026 (statistiques d'activité à partir de `post cslt.xlsx`)
+
+| Sujet | Décision |
+|---|---|
+| Récupérer 2025-2026 | Lignes de l'Excel collées dans `extraire_stats.html`, **pas de fiches préremplies** (volume, doublons, données partielles reprises ensuite par la reprise) |
+| Colonnes | Une ligne = un nouveau patient. I : 1 = traité, 2 = non. L (réirradiation) : 1 = oui, 2 ou vide = non. H (technique) : effacée dans l'extrait de 2025 (contenu hétérogène) ; en 2026 : VMAT, SBRT ou proton |
+| Type de traitement | Protons (K), sinon la technique écrite, sinon déduit de la dose : > 5 Gy/fr → SBRT (sauf fraction unique ≤ 10 Gy), sinon VMAT. Le nombre de types déduits est affiché |
+| Année d'un traitement | Date de **début** ; date de consultation si non traité |
 
 ### Décision du 09/10/2026 (nouveau traitement d'un patient déjà traité)
 
