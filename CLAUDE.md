@@ -13,7 +13,7 @@
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
-| `extraire_stats.html` | Statistiques et export CSV à partir des fiches. |
+| `extraire_stats.html` | Statistiques et export CSV à partir des fiches (v3, 16/10/2026 : plus les lignes de `post cslt.xlsx` collées depuis Excel, et thème « 0 — Bilan d'activité »). |
 | `CTCAE_v6_cotation.html`, `CIM10_cotation.html` | Outils de cotation, liés depuis le Formulaire et la Fiche patient (chemins `file:///M:/patients/…`). |
 | `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick (v4 : objectifs à partir du PTV, puis validation). Le Formulaire en a sa propre copie (bloc « Conformité / gradient » du tableau OAR, fonctions `conform…`) : la garder alignée. L'ancienne ligne `_conform: 'gi_rtog'` (v75 → v83) reste dans les données des fiches mais n'est plus affichée. |
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
@@ -21,6 +21,7 @@
 | `outils/radiosync/` | Tableau RadioSync (arrêt des traitements systémiques autour de la RT) : CSV source et `maj_radiosync.js`, qui le recopie dans le Formulaire (voir son `README.md`). |
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
+| `outils/tests_stats/excel.js` | Test des lignes Excel dans `extraire_stats.html` (faux patients). |
 | `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js` (voir son `README.md`). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
@@ -46,6 +47,15 @@
 - Courrier initial : « Traitements en cours » (`#ttt-en-cours`, même `id`, déplacé de la Saisie, toujours repris dans le CR en cours), « Traitement oncologique en cours » (`oncoTexte`) après les antécédents, lignes RadioSync (`radioSyncLignes`) après « Suite de prise en charge ».
 - Tableau `RADIOSYNC` entre les repères `RADIOSYNC-DEBUT` / `RADIOSYNC-FIN` : ne pas le modifier à la main, passer par `outils/radiosync/maj_radiosync.js`.
 
+## Lignes de `post cslt.xlsx` dans `extraire_stats.html` (v3)
+- Collage depuis Excel (colonnes A → V, tabulations ; intitulés et lignes sans date en A ignorés). Rien n'est enregistré ni lu dans le `.xlsx` lui-même.
+- Codes : I 1 = traité, 2 = non ; J, K, L : 1 = oui, 2 ou vide = non. Dates N et O souvent affichées sans année (« 13-janv. ») : `dateExcel` prend l'année la plus proche de la consultation (A).
+- Un traitement présent en fiche et dans l'Excel est compté une fois (`fusionnerExcel` : n° de dossier, sinon nom, puis date de début ; sans début, date de consultation). Les lignes Excel ne passent pas par `dedupliquer` (fiches seulement).
+- Type de traitement (`typeTraitement`) : case protons, sinon technique écrite (H vide en 2025 ; VMAT, SBRT ou proton en 2026), sinon déduit de la dose (> 5 Gy/fr → SBRT, sauf fraction unique ≤ 10 Gy). Pathologies : groupes de la colonne E ; celles des fiches y sont ramenées par `GROUPES_PATHO`.
+- Année du bilan (`dateRef`) : date de début, ou de consultation si non traité (décision de l'utilisateur) ; le filtre « Début du / au » suit la même règle.
+- Points à vérifier signalés sans rien corriger : date illisible, dose par fraction > 25 Gy, fin avant début, même traitement collé deux fois.
+- **Données réelles** : l'utilisateur a montré un extrait sans nom ni n° de dossier pour régler la lecture ; il ne doit jamais être committé. Les tests utilisent de faux patients.
+
 ## Fiches au format 2 (étape C)
 - Contenu : `<meta name="fiche-rt" content="2">`, `<div id="page-saisie" hidden>` (repère cherché par `RT.html` et `extraire_stats`), `<div id="fiche-donnees" hidden>` avec **tous les champs du Formulaire, mêmes `id` et mêmes attributs** que dans une ancienne fiche (`value`, `checked`, `<option selected>`, texte des `<textarea>` ; cases sans `id` avec `name`/`class`/`value`), puis un lanceur qui redirige vers `0__FORMULAIRE.html?fiche=<chemin depuis M:\patients>`. Les lecteurs n'ont donc pas à changer : **ne pas modifier ces conventions** sans adapter et retester tous les lecteurs.
 - Ouverture (`mChargerFiche`) : valeurs (`appliquerDonnees`), puis `initFormulaire()`, puis bibliothèque de templates de la fiche, puis les listes restantes ; c'est l'ordre d'ouverture d'une ancienne fiche. Champs inconnus de la version actuelle : conservés tels quels.
@@ -67,7 +77,8 @@
 - **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v84** (bloc conformité / gradient aligné sur `gradient_sbrt_v4.html`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
-  - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js`.
+  - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js` ;
+  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_stats/excel.js` (après toute modification d'`extraire_stats.html`).
   Ne jamais lancer `playwright install` : Chromium est déjà là (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
 - **Tester avant chaque PR**, dans Chromium headless (`playwright-core` dans le scratchpad, exécutable `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`) :
