@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analyse des fiches Formulaire_RT (v3)</title>
+<title>Analyse des fiches Formulaire_RT (v4)</title>
 <style>
   :root { --blue:#1F4E79; --mid:#2E75B6; --pale:#EAF2FA; --border:#C8DCF0; --text:#1A2B3C; --muted:#5A7A96; --red:#B42318; --amber:#B8560B; --green:#1E7B4A; }
   * { box-sizing:border-box; }
@@ -32,6 +32,11 @@
   .stat .l { font-size:12px; color:var(--muted); }
   .stat.warn .n { color:var(--amber); }
   .stat.bad .n { color:var(--red); }
+  #excel-valeurs h4 { margin:12px 0 4px; font-size:12.5px; color:var(--blue); }
+  #excel-valeurs .harmo { font-size:12px; color:var(--amber); margin:2px 0; }
+  #excel-valeurs .vals { columns:3 220px; column-gap:18px; font-size:12px; margin:4px 0; }
+  #excel-valeurs .vals div { break-inside:avoid; display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid var(--pale); padding:1px 0; }
+  #excel-valeurs .vals div.var { color:var(--amber); font-weight:600; }
   #errs { color:var(--red); font-size:12.5px; margin-top:10px; white-space:pre-wrap; }
   .note { font-size:12px; color:var(--amber); margin-top:8px; }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--blue); color:#fff; padding:8px 16px; border-radius:7px; font-size:13px; display:none; }
@@ -102,6 +107,7 @@
     <div class="row" style="margin-top:8px"><button class="btn" id="btn-excel">Ajouter ces lignes</button><button class="btn btn-ghost" id="btn-excel-clear" disabled>Retirer les lignes Excel</button></div>
     <div id="excel-res" class="hint" style="margin-top:10px"></div>
     <details id="excel-alertes" style="display:none;margin-top:6px"><summary class="note" style="cursor:pointer"></summary><ul class="hint" style="margin:6px 0 0;padding-left:18px"></ul></details>
+    <details id="excel-valeurs" style="display:none;margin-top:6px"><summary class="hint" style="cursor:pointer;color:var(--mid)"></summary><div></div></details>
   </div>
 
   <div class="card" id="step-opts">
@@ -552,7 +558,7 @@ function lireLignesExcel(txt) {
     var x = xVide();
     x.dateConsult = dc; x.dateSD = dSD; x.traite = traite; x.nouveau = ouiExcel(v(1)); x.inst = v(6);
     res.lignes.push({
-      fichier: 'post cslt.xlsx — ' + lib, _mtime: 0, _src: 'excel', _ligne: n, _lib: lib, _locM: v(5),
+      fichier: 'post cslt.xlsx — ' + lib, _mtime: 0, _src: 'excel', _ligne: n, _lib: lib, _locM: v(5), _cases: c.slice(0, 22).map(function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); }),
       version_formulaire: '', nom: v(2), dossier: v(3), sexe: '', age_debut_rt: '',
       date_consult: dc, date_debut: d0, date_fin: d1,
       duree_jours: p0 && p1 ? Math.round((p1.t - p0.t) / 86400000) : '',
@@ -1127,7 +1133,65 @@ function ajouterExcel() {
   rendre();
   toast(nNouv + ' ligne(s) Excel ajoutée(s)');
 }
+// Valeurs trouvées dans les lignes collées (pour harmoniser l'Excel avant l'analyse)
+var COLONNES_VALEURS = [[4, 'E', 'pathos prim', 1], [5, 'F', 'loc M', 1], [6, 'G', 'corres', 1], [7, 'H', 'ttt type', 1],
+  [8, 'I', 'Ttt fait', 0], [9, 'J', 'Pedia', 0], [10, 'K', 'proton', 0], [11, 'L', 'rerth', 0]];
+function cleValeur(s) { return sansAccent(s).toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ''); }
+function distanceEdition(a, b) {
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) d[i] = [i];
+  for (j = 1; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Deux libellés sont des variantes probables : mêmes lettres (majuscules, accents, espaces, ponctuation), l'un commence
+// par l'autre (≥ 4 lettres : « medullo » / « médulloblastome »), ou une à deux lettres de différence (≥ 5 lettres)
+function variantes(a, b) {
+  var x = cleValeur(a), y = cleValeur(b), m = Math.min(x.length, y.length);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  if (m >= 4 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)) return true;
+  return m >= 5 && distanceEdition(x, y) <= (m >= 8 ? 2 : 1);
+}
+// → [{ col, nom, valeurs: [[libellé, n]], groupes: [[[libellé, n], …]] }]
+function valeursExcel(lignes) {
+  return COLONNES_VALEURS.map(function (cv) {
+    var m = {}, ordre = [];
+    lignes.forEach(function (r) { var v = (r._cases || [])[cv[0]] || ''; if (!(v in m)) { m[v] = 0; ordre.push(v); } m[v]++; });
+    var vals = ordre.map(function (v) { return [v, m[v]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0], 'fr'); });
+    var groupes = [];
+    if (cv[3]) {
+      var chef = vals.map(function (p, i) { return i; });
+      var trouver = function (i) { while (chef[i] !== i) i = chef[i]; return i; };
+      for (var i = 0; i < vals.length; i++) for (var j = i + 1; j < vals.length; j++)
+        if (variantes(vals[i][0], vals[j][0])) chef[trouver(j)] = trouver(i);
+      var g = {};
+      vals.forEach(function (p, i) { var k = trouver(i); (g[k] = g[k] || []).push(p); });
+      groupes = Object.keys(g).map(function (k) { return g[k]; }).filter(function (x) { return x.length > 1; });
+    }
+    return { col: cv[1], nom: cv[2], valeurs: vals, groupes: groupes };
+  });
+}
+function rendreValeursExcel() {
+  var box = document.getElementById('excel-valeurs');
+  box.style.display = ETAT.excel.length ? '' : 'none';
+  if (!ETAT.excel.length) return;
+  var cols = valeursExcel(ETAT.excel), nH = 0;
+  function lib(v) { return v === '' ? '(vide)' : '« ' + v + ' »'; }
+  box.querySelector('div').innerHTML = '<div class="hint" style="margin-top:6px">Chaque libellé écrit dans l’Excel, avec son nombre de lignes. En orange : variantes probables d’un même libellé (majuscules, accents, espaces, abréviation, faute de frappe), à harmoniser dans Excel puis à recoller. Pour la pathologie (E), les majuscules et les accents sont déjà ignorés par l’outil.</div>' +
+    cols.map(function (c) {
+      var enVar = {};
+      c.groupes.forEach(function (g) { g.forEach(function (p) { enVar[p[0]] = 1; }); });
+      nH += c.groupes.length;
+      return '<h4>' + c.col + ' — ' + esc(c.nom) + ' (' + c.valeurs.length + ' libellé' + (c.valeurs.length > 1 ? 's' : '') + ')</h4>' +
+        c.groupes.map(function (g) { return '<div class="harmo">⚠ À harmoniser : ' + g.map(function (p) { return esc(lib(p[0])) + ' (' + p[1] + ')'; }).join(' · ') + '</div>'; }).join('') +
+        '<div class="vals">' + c.valeurs.map(function (p) { return '<div' + (enVar[p[0]] ? ' class="var"' : '') + '><span>' + esc(p[0] === '' ? '(vide)' : p[0]) + '</span><span>' + p[1] + '</span></div>'; }).join('') + '</div>';
+    }).join('');
+  box.querySelector('summary').textContent = 'Valeurs trouvées dans les colonnes E à L' + (nH ? ' — ⚠ ' + nH + ' groupe(s) de variantes à harmoniser' : ' — aucune variante repérée');
+}
 function rendreExcel() {
+  rendreValeursExcel();
   var res = document.getElementById('excel-res'), al = document.getElementById('excel-alertes');
   document.getElementById('btn-excel-clear').disabled = !ETAT.excel.length;
   if (!ETAT.excel.length) { res.textContent = ETAT.excelDernier ? ETAT.excelDernier : ''; } else {

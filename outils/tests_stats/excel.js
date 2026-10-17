@@ -73,6 +73,15 @@ const EXCEL = [
   // Recoller les mêmes lignes n'ajoute rien
   await s.fill('#excel-txt', EXCEL); await s.click('#btn-excel'); await s.waitForTimeout(300);
   egal(await s.evaluate(() => ETAT.excel.length), 10, 'mêmes lignes recollées : rien d’ajouté');
+  // Valeurs trouvées : variantes à harmoniser
+  const vx = await s.evaluate(() => { const c = valeursExcel(ETAT.excel); return { E: c[0].groupes, nE: c[0].valeurs.length, I: c[4].valeurs, L: c[7].valeurs, Hg: c[3].groupes.length }; });
+  egal(vx.E, [[['poumon', 1], ['Poumon', 1]]], 'colonne E : « poumon » et « Poumon » signalés comme variantes');
+  egal(vx.nE, 8, 'colonne E : 8 libellés différents');
+  egal(vx.I, [['1', 9], ['2', 1]], 'colonne I : valeurs comptées');
+  egal(vx.L, [['', 6], ['2', 3], ['1', 1]], 'colonne L : vides comptés');
+  const pr = await s.evaluate(() => [['medullo', 'Médulloblastome'], ['méningiome', 'meningiomme'], ['ependymome', 'épendymome '], ['GBM', 'DIPG'], ['sein', 'SV'], ['os', 'os '], ['prostate', 'poumon'], ['ORL', 'orl'], ['crane', 'cranioph']].map(p => variantes(p[0], p[1])));
+  egal(pr, [true, true, true, false, false, true, false, true, false], 'variantes : abréviation, faute de frappe, accent, espace, majuscules ; pas de faux rapprochement (crane ≠ cranioph)');
+  ok(/1 groupe\(s\) de variantes/.test(await s.textContent('#excel-valeurs summary')), 'résumé « Valeurs trouvées » affiché');
 
   const bilan = await s.evaluate(() => thBilan(selection()).map(b => ({ t: b.titre, rows: b.rows })));
   const an = bilan[0].rows;
