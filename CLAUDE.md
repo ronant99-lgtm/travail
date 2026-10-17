@@ -13,7 +13,7 @@
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
-| `extraire_stats.html` | Statistiques et export CSV à partir des fiches (v3, 16/10/2026 : plus les lignes de `post cslt.xlsx` collées depuis Excel, et thème « 0 — Bilan d'activité »). |
+| `extraire_stats.html` | Statistiques et export CSV à partir des fiches (v3, 16/10/2026 : plus les lignes de `post cslt.xlsx` collées depuis Excel, et thème « 0 — Bilan d'activité » ; v4, 17/10/2026 : « Valeurs trouvées » pour harmoniser l'Excel). |
 | `CTCAE_v6_cotation.html`, `CIM10_cotation.html` | Outils de cotation, liés depuis le Formulaire et la Fiche patient (chemins `file:///M:/patients/…`). |
 | `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick (v4 : objectifs à partir du PTV, puis validation). Le Formulaire en a sa propre copie (bloc « Conformité / gradient » du tableau OAR, fonctions `conform…`) : la garder alignée. L'ancienne ligne `_conform: 'gi_rtog'` (v75 → v83) reste dans les données des fiches mais n'est plus affichée. |
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
@@ -47,13 +47,14 @@
 - Courrier initial : « Traitements en cours » (`#ttt-en-cours`, même `id`, déplacé de la Saisie, toujours repris dans le CR en cours), « Traitement oncologique en cours » (`oncoTexte`) après les antécédents, lignes RadioSync (`radioSyncLignes`) après « Suite de prise en charge ».
 - Tableau `RADIOSYNC` entre les repères `RADIOSYNC-DEBUT` / `RADIOSYNC-FIN` : ne pas le modifier à la main, passer par `outils/radiosync/maj_radiosync.js`.
 
-## Lignes de `post cslt.xlsx` dans `extraire_stats.html` (v3)
+## Lignes de `post cslt.xlsx` dans `extraire_stats.html` (v3, v4)
 - Collage depuis Excel (colonnes A → V, tabulations ; intitulés et lignes sans date en A ignorés). Rien n'est enregistré ni lu dans le `.xlsx` lui-même.
 - Codes : I 1 = traité, 2 = non ; J, K, L : 1 = oui, 2 ou vide = non. Dates N et O souvent affichées sans année (« 13-janv. ») : `dateExcel` prend l'année la plus proche de la consultation (A).
 - Un traitement présent en fiche et dans l'Excel est compté une fois (`fusionnerExcel` : n° de dossier, sinon nom, puis date de début ; sans début, date de consultation). Les lignes Excel ne passent pas par `dedupliquer` (fiches seulement).
 - Type de traitement (`typeTraitement`) : case protons, sinon technique écrite (H vide en 2025 ; VMAT, SBRT ou proton en 2026), sinon déduit de la dose (> 5 Gy/fr → SBRT, sauf fraction unique ≤ 10 Gy). Pathologies : groupes de la colonne E ; celles des fiches y sont ramenées par `GROUPES_PATHO`.
 - Année du bilan (`dateRef`) : date de début, ou de consultation si non traité (décision de l'utilisateur) ; le filtre « Début du / au » suit la même règle.
 - Points à vérifier signalés sans rien corriger : date illisible, dose par fraction > 25 Gy, fin avant début, même traitement collé deux fois.
+- **« Valeurs trouvées » (v4)** : chaque libellé des colonnes E à L des lignes collées (`_cases`), avec son nombre de lignes ; variantes probables (`variantes` : mêmes lettres sans majuscules, accents, espaces ni ponctuation ; l'un commence par l'autre, ≥ 4 lettres ; 1 lettre de différence dès 5 lettres, 2 dès 8) regroupées « À harmoniser » pour E, F, G, H. Sert au nettoyage de l'Excel par l'utilisateur ; ne change pas les comptages.
 - **Données réelles** : l'utilisateur a montré un extrait sans nom ni n° de dossier pour régler la lecture ; il ne doit jamais être committé. Les tests utilisent de faux patients.
 
 ## Fiches au format 2 (étape C)
