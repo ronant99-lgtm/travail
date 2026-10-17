@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v84)</title>
-<meta name="formulaire-rt-version" content="84">
+<title>Fiche Patient — Radiothérapie (v85)</title>
+<meta name="formulaire-rt-version" content="85">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -7595,7 +7595,7 @@ function buildExcelCols() {
     g('dossier'),                                                 // D num
     gResolve('pathologie'),                                       // E pathos prim
     (typeof getMetaLocations === 'function' && metaIsOui()) ? getMetaLocations().join(' / ') : '', // F loc M
-    g('corresp-nom') + (gResolve('corresp-inst') ? ' — ' + gResolve('corresp-inst') : ''),       // G corres
+    gResolve('corresp-inst'),                                                                     // G corres : hôpital seul, comme dans post cslt.xlsx (v85)
     g('technique'),                                               // H ttt type
     g('traite'),                                                  // I Ttt fait (1/0)
     gChk('flag-pedia')  ? '1' : '0',                              // J Pedia
