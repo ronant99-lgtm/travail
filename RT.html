@@ -3494,7 +3494,7 @@ async function copierLigneExcel(id, btn) {
       });
     }
     var cols = [dt(val('date-consult')), chk('flag-nouveau') ? '1' : '0', val('nom'), val('dossier'), res('pathologie'),
-      locs.join(' / '), val('corresp-nom') + (res('corresp-inst') ? ' — ' + res('corresp-inst') : ''), val('technique'), val('traite'),
+      locs.join(' / '), res('corresp-inst'), val('technique'), val('traite'),   // G : hôpital seul, comme dans post cslt.xlsx
       chk('flag-pedia') ? '1' : '0', chk('flag-proton') ? '1' : '0', chk('flag-rerth') ? '1' : '0',
       dt(val('date-irm')), dt(val('date-sd')), dt(val('date-debut')), dt(val('date-fin')), nb(val('dose-tot')), nb(val('nb-seances')),
       (val('s6m') || val('s12m') || val('slibre')) ? '1' : '0', '', '', ''];

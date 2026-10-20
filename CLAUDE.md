@@ -38,7 +38,7 @@
 - **`RT.html` ne modifie jamais une fiche.** Il les lit, et les **déplace** seulement : copie vérifiée octet par octet, puis suppression de l'original. Garde-fous `isSameEntry` : un sous-dossier ne doit pas pouvoir être confondu avec la racine, ni la source avec la destination. Il n'efface jamais rien : « Supprimer » déplace dans `_rt\corbeille`.
 - **Contrat implicite entre outils** : `RT.html`, la Fiche patient, `extraire_stats` et les Transmissions lisent les fiches par les **`id` HTML du Formulaire** (`nom`, `dossier`, `ddn`, `date-sd`, `date-debut`, `dose-tot`, `tox-history`, `cim10-data`…). Ne jamais renommer un `id` sans adapter tous les lecteurs.
 - **Numéros de version** : nouvelle version = nouveau nom de fichier (`git mv` vNN → vNN+1) et mise à jour du `<title>`, **sauf pour le Formulaire** : nom fixe `0__FORMULAIRE.html` (les fiches au format 2 l'ouvrent par ce nom) ; sa version est dans le `<title>` « (vNN) » (lu par `extraire_stats`) et `<meta name="formulaire-rt-version">`. L'utilisateur peut demander de **ne pas changer la version** pour une petite évolution.
-- **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 22 colonnes A→V de `post cslt.xlsx`, séparées par des tabulations ; indicateurs en 1/0 ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
+- **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 22 colonnes A→V de `post cslt.xlsx`, séparées par des tabulations ; indicateurs en 1/0 ; G = hôpital du correspondant seul (`corresp-inst`, sans le nom du médecin, depuis la v85) ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
 - **Images** : compressées à l'insertion (1600 px, JPEG 0,8) et stockées une seule fois dans la fiche.
 
 ## Traitement oncologique et RadioSync (v82)
@@ -75,7 +75,7 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 14/10/2026 : Formulaire **v84** (bloc conformité / gradient aligné sur `gradient_sbrt_v4.html`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 17/10/2026 : Formulaire **v85** (colonne G de la ligne Excel : hôpital seul), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js` ;
