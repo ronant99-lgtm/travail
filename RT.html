@@ -3468,6 +3468,26 @@ function majBandeauARevoir() {
 }
 
 // ── Ligne Excel (post cslt.xlsx) recalculée depuis la fiche, comme le Formulaire v72+ ──
+// (même règle que le Formulaire v86) Colonne F « loc M » de post cslt.xlsx : le site métastatique TRAITÉ, c'est-à-dire le code
+// CIM-10 cible (★) s'il s'agit d'une métastase (C77–C79), écrit avec les mots des cases
+// « Localisations des métastases » (Osseuse, Cérébrale…). Code cible primitif : vide.
+// Sans code cible (fiches antérieures à la v69, ou ★ non coché) : liste des cases cochées.
+var EXCEL_LOCM_CIM = { 'C77': 'Ganglionnaire', 'C78.0': 'Pulmonaire', 'C78.1': 'Médiastinale', 'C78.2': 'Pleurale',
+  'C78.6': 'Péritonéale', 'C78.7': 'Hépatique', 'C79.0': 'Rénale', 'C79.2': 'Cutanée', 'C79.3': 'Cérébrale',
+  'C79.5': 'Osseuse', 'C79.6': 'Ovarienne', 'C79.7': 'Surrénalienne' };
+function excelLocM(cim, casesCochees) {
+  var c = (Array.isArray(cim) ? cim : []).filter(function(r) { return r && r.cible && r.role !== 'morphologie'; })[0];
+  if (!c) return casesCochees.join(' / ');
+  var code = String(c.c || '').toUpperCase();
+  if (!/^C7[789]/.test(code) && c.role !== 'secondaire') return '';
+  var mot = EXCEL_LOCM_CIM[code.slice(0, 5)] || EXCEL_LOCM_CIM[code.slice(0, 3)];
+  if (mot) return mot;
+  // Autres sièges : précision saisie, sinon libellé CIM-10 raccourci
+  if (String(c.prec || '').trim()) return String(c.prec).trim();
+  var l = String(c.lib || code).replace(/^Tumeur maligne secondaire\s+/i, '').replace(/^(du|de la|des|de l'|d')\s*/i, '');
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
+
 async function copierLigneExcel(id, btn) {
   var p = trouverPatient(id); if (!p || !p._sourceFile) return;
   try {
@@ -3493,8 +3513,9 @@ async function copierLigneExcel(id, btn) {
         else locs.push(v);
       });
     }
+    var cimFiche = []; try { cimFiche = JSON.parse(val('cim10-data') || '[]'); } catch (e) {}
     var cols = [dt(val('date-consult')), chk('flag-nouveau') ? '1' : '0', val('nom'), val('dossier'), res('pathologie'),
-      locs.join(' / '), res('corresp-inst'), val('technique'), val('traite'),   // G : hôpital seul, comme dans post cslt.xlsx
+      excelLocM(cimFiche, locs), res('corresp-inst'), val('technique'), val('traite'),   // G : hôpital seul, comme dans post cslt.xlsx
       chk('flag-pedia') ? '1' : '0', chk('flag-proton') ? '1' : '0', chk('flag-rerth') ? '1' : '0',
       dt(val('date-irm')), dt(val('date-sd')), dt(val('date-debut')), dt(val('date-fin')), nb(val('dose-tot')), nb(val('nb-seances')),
       (val('s6m') || val('s12m') || val('slibre')) ? '1' : '0', '', '', ''];

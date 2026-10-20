@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v85)</title>
-<meta name="formulaire-rt-version" content="85">
+<title>Fiche Patient — Radiothérapie (v86)</title>
+<meta name="formulaire-rt-version" content="86">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -7581,6 +7581,25 @@ function copierCRbis() {
 // Colonnes A→V dans l'ordre exact de post cslt.xlsx. Indicateurs en 1/0.
 // T (date suite), U (DC au suivi), V (constat au suivi) concernent le suivi :
 // laissées vides à la clôture, elles sont complétées plus tard dans l'Excel.
+// Colonne F « loc M » de post cslt.xlsx : le site métastatique TRAITÉ, c'est-à-dire le code
+// CIM-10 cible (★) s'il s'agit d'une métastase (C77–C79), écrit avec les mots des cases
+// « Localisations des métastases » (Osseuse, Cérébrale…). Code cible primitif : vide.
+// Sans code cible (fiches antérieures à la v69, ou ★ non coché) : liste des cases cochées.
+var EXCEL_LOCM_CIM = { 'C77': 'Ganglionnaire', 'C78.0': 'Pulmonaire', 'C78.1': 'Médiastinale', 'C78.2': 'Pleurale',
+  'C78.6': 'Péritonéale', 'C78.7': 'Hépatique', 'C79.0': 'Rénale', 'C79.2': 'Cutanée', 'C79.3': 'Cérébrale',
+  'C79.5': 'Osseuse', 'C79.6': 'Ovarienne', 'C79.7': 'Surrénalienne' };
+function excelLocM(cim, casesCochees) {
+  var c = (Array.isArray(cim) ? cim : []).filter(function(r) { return r && r.cible && r.role !== 'morphologie'; })[0];
+  if (!c) return casesCochees.join(' / ');
+  var code = String(c.c || '').toUpperCase();
+  if (!/^C7[789]/.test(code) && c.role !== 'secondaire') return '';
+  var mot = EXCEL_LOCM_CIM[code.slice(0, 5)] || EXCEL_LOCM_CIM[code.slice(0, 3)];
+  if (mot) return mot;
+  // Autres sièges : précision saisie, sinon libellé CIM-10 raccourci
+  if (String(c.prec || '').trim()) return String(c.prec).trim();
+  var l = String(c.lib || code).replace(/^Tumeur maligne secondaire\s+/i, '').replace(/^(du|de la|des|de l'|d')\s*/i, '');
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
 var EXCEL_COLONNES = ['date','nouveau','nom','num','pathos prim','loc M','corres','ttt type','Ttt fait',
   'Pedia','proton','rerth','IRM','SD','TTT deb','TTT fin','Dose','Nbre','suivi prévu','date suite','DC au suivi','constat au suivi'];
 
@@ -7594,7 +7613,7 @@ function buildExcelCols() {
     g('nom'),                                                     // C nom
     g('dossier'),                                                 // D num
     gResolve('pathologie'),                                       // E pathos prim
-    (typeof getMetaLocations === 'function' && metaIsOui()) ? getMetaLocations().join(' / ') : '', // F loc M
+    excelLocM(getCim(), metaIsOui() ? getMetaLocations() : []),   // F loc M : site métastatique traité (CIM-10 ★), v86
     gResolve('corresp-inst'),                                                                     // G corres : hôpital seul, comme dans post cslt.xlsx (v85)
     g('technique'),                                               // H ttt type
     g('traite'),                                                  // I Ttt fait (1/0)
