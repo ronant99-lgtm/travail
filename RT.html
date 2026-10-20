@@ -3518,7 +3518,8 @@ async function copierLigneExcel(id, btn) {
       excelLocM(cimFiche, locs), res('corresp-inst'), val('technique'), val('traite'),   // G : hôpital seul, comme dans post cslt.xlsx
       chk('flag-pedia') ? '1' : '0', chk('flag-proton') ? '1' : '0', chk('flag-rerth') ? '1' : '0',
       dt(val('date-irm')), dt(val('date-sd')), dt(val('date-debut')), dt(val('date-fin')), nb(val('dose-tot')), nb(val('nb-seances')),
-      (val('s6m') || val('s12m') || val('slibre')) ? '1' : '0', '', '', ''];
+      (val('s6m') || val('s12m') || val('slibre')) ? '1' : '0', '', '', '',
+      val('indication')];   // W : résumé indication (colonne ajoutée à l'Excel, v86)
     await navigator.clipboard.writeText(cols.map(function(v) { return String(v).replace(/[\t\r\n]+/g, ' ').trim(); }).join('\t'));
     if (btn) { var t = btn.textContent; btn.textContent = '✓ Copiée — collez dans post cslt.xlsx'; setTimeout(function() { btn.textContent = t; }, 2500); }
   } catch (e) { alert('Copie impossible : ' + (e.message || e)); }

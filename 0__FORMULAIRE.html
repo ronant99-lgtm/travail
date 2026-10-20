@@ -1466,7 +1466,7 @@
     <div class="section-head">Instructions collage Excel</div>
     <div class="section-body" style="font-size:13px;color:var(--muted);line-height:1.9">
       <strong style="color:var(--text)">Option A — Coller directement (recommandé) :</strong><br>
-      Cliquer sur la première cellule vide de la colonne « date » → Ctrl+V. Les 22 colonnes se remplissent seules (séparateur tabulation).<br>
+      Cliquer sur la première cellule vide de la colonne « date » → Ctrl+V. Les 23 colonnes (A → W) se remplissent seules (séparateur tabulation).<br>
       Les colonnes « date suite », « DC au suivi » et « constat au suivi » restent vides : elles se complètent au fil du suivi.<br><br>
       <strong style="color:var(--text)">Option B — Depuis le .csv :</strong><br>
       Données → À partir d'un fichier texte/CSV → sélectionner le fichier → délimiteur = point-virgule.
@@ -7601,7 +7601,7 @@ function excelLocM(cim, casesCochees) {
   return l.charAt(0).toUpperCase() + l.slice(1);
 }
 var EXCEL_COLONNES = ['date','nouveau','nom','num','pathos prim','loc M','corres','ttt type','Ttt fait',
-  'Pedia','proton','rerth','IRM','SD','TTT deb','TTT fin','Dose','Nbre','suivi prévu','date suite','DC au suivi','constat au suivi'];
+  'Pedia','proton','rerth','IRM','SD','TTT deb','TTT fin','Dose','Nbre','suivi prévu','date suite','DC au suivi','constat au suivi','résumé indication'];
 
 function excelNombre(v) { return String(v == null ? '' : v).trim().replace('.', ','); }
 
@@ -7629,12 +7629,13 @@ function buildExcelCols() {
     suiviPrevu ? '1' : '0',                                       // S suivi prévu
     '',                                                           // T date suite (suivi)
     '',                                                           // U DC au suivi (suivi)
-    ''                                                            // V constat au suivi (suivi)
+    '',                                                           // V constat au suivi (suivi)
+    g('indication')                                               // W résumé indication (v86, colonne ajoutée à l'Excel)
   ];
 }
 
 // Ligne pour le presse-papiers : séparée par des tabulations → Excel répartit seul
-// les 22 colonnes au collage. Tabulations / retours à la ligne internes neutralisés.
+// les 23 colonnes (A → W) au collage. Tabulations / retours à la ligne internes neutralisés.
 function buildCSVRow() {
   return buildExcelCols().map(function(v) { return String(v).replace(/[\t\r\n]+/g, ' ').trim(); }).join('\t');
 }
