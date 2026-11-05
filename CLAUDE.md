@@ -42,6 +42,10 @@
 - **Ligne Excel** (Formulaire, onglet Export, et `RT.html` « Copier la ligne Excel ») : 23 colonnes A→W de `post cslt.xlsx` (W = « résumé indication », `#indication`, colonne ajoutée par l'utilisateur, v86), séparées par des tabulations ; indicateurs en 1/0 ; F = site métastatique traité (code CIM-10 cible ★ en C77–C79, mots des cases ; `excelLocM`, dupliquée dans `RT.html`, depuis la v86 ; sans ★ : cases cochées) ; G = hôpital du correspondant seul (`corresp-inst`, sans le nom du médecin, depuis la v85) ; N = scanner de centrage (`date-sd`) ; T, U, V vides à la clôture.
 - **Images** : compressées à l'insertion (1600 px, JPEG 0,8) et stockées une seule fois dans la fiche.
 
+## Contraintes encéphale en stéréotaxie (v88)
+- Carte OAR, région encéphale, mode stéréotaxie : OAR Timmerman 2022 (`TIMMERMAN_DATA`, identiques au tableau OAR du MO neuro), puis `NEURO_BRAIN_CONSTRAINTS` en **1, 3 et 5 fx** (rien en 2 et 4 fx) : une section par situation (« lésion en place », « lésion en place et lit opératoire », « lit opératoire »), **toutes affichées** (décision de l'utilisateur). Source : « Critères dosimétriques » du MO neuro 2026 (dépôt `neuro`, version du 05/11/2026). Le nom de la ligne = la structure TPS de l'étude source (Encéphale − GTV, Encéphale + cible, GTV + 1 cm, PTV + 1 cm, Marge PTV − CTV).
+- V18 3 fx « si possible » = 24 cc ; V12 1 fx « obligatoire » porte l'estimation HyTEC (`HYTEC_ATTACH`, plus de section HyTEC séparée en encéphale) ; pas de note de risque sous les lignes (décisions du 05/11/2026). Les libellés `V12 Gy (obligatoire)`, `V20 Gy (par patient)`, `V24 Gy (par patient)` sont lus par `HYTEC_ATTACH` : ne pas les modifier seuls. Les fiches déjà remplies gardent leurs anciennes lignes.
+
 ## Traitement oncologique et RadioSync (v82)
 - Saisie, section 1 : card « Traitement oncologique en cours » (`#onco-data` = JSON `[{dci, nom}]`, `#onco-libre`), puis card « Interruption autour de la radiothérapie » : type de RT `#rs-type` (`auto` = déduit par `rsTypeDeduit` : stéréotaxie + encéphale → intracrânien, stéréotaxie → extracrânien, template ou indication palliatifs ou 8 Gy/1 fr → palliatif, sinon normofractionné ; corrigeable dans le menu, comme le mode des contraintes OAR).
 - Délai RadioSync = arrêt **avant le début et après la fin** de la RT. Valeurs conditionnelles (« sauf… », « si… », avis d'expert) affichées en entier avec ⚠.
@@ -77,7 +81,7 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 05/11/2026 : Formulaire **v87** (nouvelles fiches dans `M:\patients\en cours`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 05/11/2026 : Formulaire **v88** (contraintes encéphale en stéréotaxie alignées sur le MO neuro 2026), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js` ;

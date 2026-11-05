@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 05/11/2026 08:57:03 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 05/11/2026 20:21:25 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
 **47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 4 remarque(s) ℹ️.
 
@@ -13,9 +13,9 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Primitifs — Os | [POAN](#poan) | 7 Gy / 1 fx | VMAT | pelvis (timmerman, 19) |  | 2 | 2 |
 | Primitifs — Neuro | [GBM — Stupp 60 Gy / 30 fr](#gbm--stupp-60-gy--30-fr) | 60 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
 | Primitifs — Neuro | [GBM sujet âgé — 40 Gy / 15 fr](#gbm-sujet-âgé--40-gy--15-fr) | 40 Gy / 15 fx | VMAT | encephale (quantec, 17) |  |  |  |
-| Métastases — Cérébrales / IET | [Méta cérébrale — SRS 18 Gy / 1 fr](#méta-cérébrale--srs-18-gy--1-fr) | 18 Gy / 1 fx | Stéréotaxie CyberKnife | encephale (timmerman, 16) |  |  |  |
-| Métastases — Cérébrales / IET | [Méta cérébrale — SRT 27 Gy / 3 fr](#méta-cérébrale--srt-27-gy--3-fr) | 27 Gy / 3 fx | Stéréotaxie CyberKnife | encephale (timmerman, 15) |  |  |  |
-| Métastases — Cérébrales / IET | [Méta cérébrale — SRT 30 Gy / 5 fr](#méta-cérébrale--srt-30-gy--5-fr) | 30 Gy / 5 fx | Stéréotaxie CyberKnife | encephale (timmerman, 15) |  |  |  |
+| Métastases — Cérébrales / IET | [Méta cérébrale — SRS 18 Gy / 1 fr](#méta-cérébrale--srs-18-gy--1-fr) | 18 Gy / 1 fx | Stéréotaxie CyberKnife | encephale (timmerman, 15) |  |  |  |
+| Métastases — Cérébrales / IET | [Méta cérébrale — SRT 27 Gy / 3 fr](#méta-cérébrale--srt-27-gy--3-fr) | 27 Gy / 3 fx | Stéréotaxie CyberKnife | encephale (timmerman, 19) |  |  |  |
+| Métastases — Cérébrales / IET | [Méta cérébrale — SRT 30 Gy / 5 fr](#méta-cérébrale--srt-30-gy--5-fr) | 30 Gy / 5 fx | Stéréotaxie CyberKnife | encephale (timmerman, 19) |  |  |  |
 | Métastases — Rachis | [Méta rachis — palliatif 8 Gy / 1 fr](#méta-rachis--palliatif-8-gy--1-fr) | 8 Gy / 1 fx | VMAT | rachis (timmerman, 11) |  |  |  |
 | Métastases — Rachis | [Méta rachis compliquée — palliatif 8 Gy / 1 fr](#méta-rachis-compliquée--palliatif-8-gy--1-fr) | 8 Gy / 1 fx | VMAT | rachis (timmerman, 11) |  |  |  |
 | Métastases — Rachis | [Méta rachis — compression 30 Gy / 10 fr](#méta-rachis--compression-30-gy--10-fr) | 30 Gy / 10 fx | VMAT | rachis (quantec, 7) |  |  |  |
