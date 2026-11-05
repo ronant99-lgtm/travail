@@ -26,7 +26,7 @@ const lib = async (p) => { const f = await C.lireM(p, '_rt/templates.json'); ret
   await g.evaluate(({ X, Y }) => { TEMPLATES[X].courrier.justification = 'NOUVELLE VERSION'; delete TEMPLATES[Y];
     TEMPLATE_GROUPS.forEach(gr => { gr.ids = gr.ids.filter(i => i !== Y); }); syncLibraryField(); }, { X, Y });
   await g.fill('#nom', 'NEW Lib'); await g.fill('#dossier', 'L2'); await g.click('#m-barre .m-bt.prim'); await g.waitForTimeout(500);
-  const avantCreation = await C.lireM(g, 'Fiche_L2_NEW_Lib.html');
+  const avantCreation = await C.lireM(g, 'en cours/Fiche_L2_NEW_Lib.html');
   ok(/id="template-library"/.test(avantCreation.texte), '2 tant que la bibliothèque commune n\'existe pas, la fiche garde sa copie');
   // 3. Création à partir des fiches
   await g.click('text=Créer à partir des fiches de M:'); await g.waitForTimeout(800);
@@ -39,14 +39,14 @@ const lib = async (p) => { const f = await C.lireM(p, '_rt/templates.json'); ret
      && aTrier.includes('tpl_ancien_seul') && aTrier.includes(Y), '3 templates.json créé : version la plus récente gardée, anciens ajoutés « À trier » (' + Object.keys(L.templates).length + ' templates)');
   ok(/2 template\(s\) présent\(s\) seulement/.test(rapport) && /1 template\(s\) avec une autre version/.test(rapport), '3 rapport : 2 repris, 1 différence signalée');
   await g.evaluate(() => mEnregistrer('test').then(() => M.chaine));
-  const apresCreation = await C.lireM(g, 'Fiche_L2_NEW_Lib.html');
+  const apresCreation = await C.lireM(g, 'en cours/Fiche_L2_NEW_Lib.html');
   ok(apresCreation.texte === avantCreation.texte, '3 la création ne réécrit pas la fiche ouverte');
   ok(!/n'existe pas encore/.test(await g.textContent('#m-barre')), '3 bandeau à jour');
   // 4. Fiche rouverte : bibliothèque commune ; modifiée → plus de copie dans la fiche
-  const t1 = await C.ouvrirFiche(ctx, base, 'Fiche_L2_NEW_Lib.html', errs);
+  const t1 = await C.ouvrirFiche(ctx, base, 'en cours/Fiche_L2_NEW_Lib.html', errs);
   ok(await t1.evaluate(() => !!TEMPLATES.tpl_ancien_seul && JSON.parse(document.getElementById('template-library').value).format === 1), '4 fiche rouverte avec la bibliothèque commune');
   await t1.fill('#notes', 'modif'); await t1.evaluate(() => mEnregistrer('test').then(() => M.chaine));
-  const fl = await C.lireM(t1, 'Fiche_L2_NEW_Lib.html');
+  const fl = await C.lireM(t1, 'en cours/Fiche_L2_NEW_Lib.html');
   ok(!/id="template-library"/.test(fl.texte) && fl.texte.length < 20000, '4 fiche enregistrée sans copie de la bibliothèque : ' + Math.round(fl.texte.length / 1024) + ' Ko (avant : ' + Math.round(avantCreation.texte.length / 1024) + ' Ko)');
   // 5. Éditeur : enregistrement immédiat + copie de la version précédente
   const avantEd = (await C.lireM(t1, '_rt/templates.json')).texte;
@@ -73,7 +73,7 @@ const lib = async (p) => { const f = await C.lireM(p, '_rt/templates.json'); ret
   await t1.fill('#notes', 'avec template'); await t1.evaluate(() => mEnregistrer('test').then(() => M.chaine));
   await t1.evaluate(() => { editorLoad('tpl_ancien_seul'); editorDelete(); }); await t1.waitForTimeout(600);
   ok(!(await lib(t1)).templates.tpl_ancien_seul, '8 template supprimé de la bibliothèque commune');
-  const t3 = await C.ouvrirFiche(ctx, base, 'Fiche_L2_NEW_Lib.html', errs);
+  const t3 = await C.ouvrirFiche(ctx, base, 'en cours/Fiche_L2_NEW_Lib.html', errs);
   ok(await t3.evaluate(() => { const s = document.getElementById('template-select'); return s.value + ' / ' + s.options[s.selectedIndex].text; }) === 'tpl_ancien_seul / Ancien seul', '8 la fiche garde son template (supprimé) affiché');
   await t3.close(); await t2.close();
   // 9. Fichier abîmé : jamais réécrit

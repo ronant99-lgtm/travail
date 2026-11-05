@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v86)</title>
-<meta name="formulaire-rt-version" content="86">
+<title>Fiche Patient — Radiothérapie (v87)</title>
+<meta name="formulaire-rt-version" content="87">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -8488,6 +8488,9 @@ var FORMULAIRE_FICHIER = '0__FORMULAIRE.html';
 var M_AUTO_MS = 30000;                       // enregistrement automatique
 var M_JOURS_SAUVEGARDE = 30;                 // copies quotidiennes gardées
 var M_DOSSIER_SV = ['_rt', 'sauvegardes'];
+// Nouvelles fiches : dans M:\patients\en cours (v87), créé s'il n'existe pas. Les fiches déjà à la
+// racine y restent et y sont enregistrées ; RT.html lit les deux jusqu'à leur classement.
+var M_DOSSIER_EN_COURS = 'en cours';
 
 // Lien entre ce Formulaire et un fichier de M: (null = fiche pas encore dans M:)
 // { racine, dir, fh, chemin, mtime, texte (dernier contenu écrit/lu), sig (dernières
@@ -8917,22 +8920,29 @@ async function enregistrerDansM() {
   var racine = await mRacine(true);
   if (!racine) { alert('Accès au dossier M:\\patients refusé : la fiche n\'est pas enregistrée.\nVous pouvez la télécharger en secours (bouton « Télécharger »).'); return; }
   if (!libCommune()) await libCharger(racine);
+  var enCours;
+  try {
+    enCours = await racine.getDirectoryHandle(M_DOSSIER_EN_COURS, { create: true });
+    if (await enCours.isSameEntry(racine)) throw new Error('le dossier « ' + M_DOSSIER_EN_COURS + ' » n\'a pas pu être distingué de M:\\patients');
+  } catch (e) { alert('Enregistrement impossible : ' + ((e && e.message) || e) + '\nVous pouvez télécharger la fiche en secours.'); return; }
+  // Nom libre à la fois dans « en cours » et à la racine (où se trouvent encore des fiches plus anciennes)
   var base = mNomFichier(), nom = base + '.html', i = 2;
-  while (await mExiste(racine, nom)) nom = base + '_' + (i++) + '.html';
+  while (await mExiste(enCours, nom) || await mExiste(racine, nom)) nom = base + '_' + (i++) + '.html';
+  var chemin = M_DOSSIER_EN_COURS + '/' + nom;
   var sig = mSignature(), sigHL = mSignatureHorsLib(), html = ficheV2(serialiserDonnees(null));
   try {
-    var fh = await racine.getFileHandle(nom, { create: true });
+    var fh = await enCours.getFileHandle(nom, { create: true });
     var w = await fh.createWritable(); await w.write(html); await w.close();
     M.lien = {
-      racine: racine, dir: racine, fh: fh, chemin: nom, mtime: (await fh.getFile()).lastModified, texte: html,
+      racine: racine, dir: enCours, fh: fh, chemin: chemin, mtime: (await fh.getFile()).lastModified, texte: html,
       sig: sig, sigHL: sigHL, identite: mIdentite(), ancien: false, ancienVersion: '', converti: false, inconnus: [],
       etat: 'ok', erreur: null, heure: new Date()
     };
   } catch (e) { alert('Enregistrement impossible : ' + ((e && e.message) || e) + '\nVous pouvez télécharger la fiche en secours.'); return; }
-  mAdresse(nom);
+  mAdresse(chemin);
   mBarre();
-  if (nom !== base + '.html') alert('Une fiche « ' + base + '.html » existe déjà dans M:\\patients.\nLa nouvelle fiche s\'appelle « ' + nom + ' ».\nVérifiez qu\'il ne s\'agit pas d\'un doublon.');
-  else toast('Fiche enregistrée dans M:\\patients : ' + nom);
+  if (nom !== base + '.html') alert('Une fiche « ' + base + '.html » existe déjà dans M:\\patients (ou dans « ' + M_DOSSIER_EN_COURS + ' »).\nLa nouvelle fiche s\'appelle « ' + nom + ' ».\nVérifiez qu\'il ne s\'agit pas d\'un doublon.');
+  else toast('Fiche enregistrée dans M:\\patients\\' + M_DOSSIER_EN_COURS + ' : ' + nom);
 }
 // Le nom ou le n° de dossier a changé depuis l'ouverture
 function mIdentiteCorrection() { var l = M.lien; if (!l) return; l.identite = mIdentite(); l.etat = 'ok'; mEnregistrer('correction'); }
@@ -9146,9 +9156,10 @@ async function libCreer() {
     }
   }
   await lireDossier(racine);
-  for (var i = 0; i < ['fin de ttt faite', 'sans ttt'].length; i++) {
+  var sousDossiers = [M_DOSSIER_EN_COURS, 'fin de ttt faite', 'sans ttt'];
+  for (var i = 0; i < sousDossiers.length; i++) {
     try {
-      var sd = await racine.getDirectoryHandle(['fin de ttt faite', 'sans ttt'][i]);
+      var sd = await racine.getDirectoryHandle(sousDossiers[i]);
       if (!(await sd.isSameEntry(racine))) await lireDossier(sd);
     } catch (e) {}
   }

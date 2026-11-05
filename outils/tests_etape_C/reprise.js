@@ -73,7 +73,7 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
   ok((f._dialogs || []).some(d => /Complétez le nouveau traitement/.test(d)), 'Formulaire : message final');
   await f.click('#m-barre .m-bt.prim'); await f.waitForTimeout(500);
   const liste = await C.listerM(f);
-  ok(liste.includes('Fiche_R1_REPRISE_Yvette.html'), 'nouvelle fiche enregistrée à la racine');
+  ok(liste.includes('en cours/Fiche_R1_REPRISE_Yvette.html'), 'nouvelle fiche enregistrée dans « en cours »');
   const apres = { a: await C.lireM(f, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html'), b: await C.lireM(f, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html') };
   ok(apres.a.texte === avant.a.texte && apres.a.mtime === avant.a.mtime && apres.b.texte === avant.b.texte && apres.b.mtime === avant.b.mtime, 'les fiches reprises ne sont pas modifiées');
   // Identité différente entre fiches : alerte, refus → rien n'est repris

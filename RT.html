@@ -964,7 +964,7 @@ body {
   <div class="empty-state" id="empty-state">
     <div class="empty-icon">📋</div>
     <p>Aucun patient pour le moment</p>
-    <p class="hint">Aucune fiche de traitement à la racine de M:\patients. Les fiches y sont lues automatiquement ; « 📝 Nouveau traitement » pour en créer une.</p>
+    <p class="hint">Aucune fiche de traitement dans M:\patients\en cours (ni à la racine). Les fiches y sont lues automatiquement ; « 📝 Nouveau traitement » pour en créer une.</p>
   </div>
 
   <footer class="page-footer">
@@ -1525,7 +1525,7 @@ function openFicheRT(id) {
 function copyFichePath(btn, id) {
   const p = patients.find(x => x.id === id);
   if (!p || !p._sourceFile) return;
-  const path = FICHES_BASE_WIN + p._sourceFile;
+  const path = FICHES_BASE_WIN + p._sourceFile.split('/').join('\\');
   navigator.clipboard.writeText(path).then(() => {
     const orig = btn.textContent;
     btn.textContent = '✓ Copié';
@@ -2805,10 +2805,18 @@ function clePatient(p) {
   return 'N:' + n + '|' + (p._ddn || '');
 }
 
+// Traitements en cours : fiches de la racine (anciennes) et du dossier « en cours » (nouvelles
+// fiches depuis le Formulaire v87). Clé d'index et _sourceFile : « nom » à la racine,
+// « en cours/nom » dans le dossier.
 async function lireRacine() {
   var auj = jourISO(), fiches = [], erreurs = [], vus = {}, lues = 0, cache = 0, outils = 0;
-  for await (var entry of DIR.values()) {
-    if (entry.kind !== 'file' || !/\.html?$/i.test(entry.name)) continue;
+  var sources = [{ dir: DIR, pref: '' }], enCours = await dossierEnCours(false);
+  if (enCours) sources.push({ dir: enCours, pref: DOSSIER_EN_COURS + '/' });
+  for (var si = 0; si < sources.length; si++) {
+  var src = sources[si];
+  for await (var ent of src.dir.values()) {
+    if (ent.kind !== 'file' || !/\.html?$/i.test(ent.name)) continue;
+    var entry = { name: src.pref + ent.name, getFile: function(h) { return function() { return h.getFile(); }; }(ent) };
     vus[entry.name] = true;
     // Un fichier qu'Edge n'arrive pas à ouvrir (déplacé pendant la lecture, nom ou chemin trop long,
     // fichier non disponible hors connexion…) est signalé, sans bloquer la lecture des autres
@@ -2834,7 +2842,8 @@ async function lireRacine() {
     if (fiche) fiches.push(JSON.parse(JSON.stringify(fiche)));   // copie : l'index n'est jamais modifié par la fusion
     else outils++;
   }
-  Object.keys(INDEX.fichiers).forEach(function(n) { if (n.indexOf('/') < 0 && !vus[n]) delete INDEX.fichiers[n]; });
+  }
+  Object.keys(INDEX.fichiers).forEach(function(n) { if (estEnCours(n) && !vus[n]) delete INDEX.fichiers[n]; });
   return { fiches: fiches, erreurs: erreurs, lues: lues, cache: cache, outils: outils };
 }
 
@@ -2891,8 +2900,8 @@ function afficherDetailsLecture() {
   m.push(L.lues + ' fichier(s) lu(s), ' + L.cache + ' repris de l\'index (inchangés)');
   if (B.news) m.push('• ' + B.news + ' nouveau(x) patient(s)');
   if (B.updates) m.push('• ' + B.updates + ' mise(s) à jour');
-  if (D.revenus) m.push('• ' + D.revenus + ' patient(s) revenu(s) à la racine (notes retrouvées)');
-  if (D.sortis.length) m.push('• Sorti(s) du Récap (fiche plus à la racine) : ' + D.sortis.join(', '));
+  if (D.revenus) m.push('• ' + D.revenus + ' patient(s) revenu(s) en cours (notes retrouvées)');
+  if (D.sortis.length) m.push('• Sorti(s) du Récap (fiche ni en cours ni à la racine) : ' + D.sortis.join(', '));
   if (B.ignorees.length) m.push('\nVersions ignorées (une plus récente existe) :\n  • ' + B.ignorees.join('\n  • '));
   if (B.conflits.length) m.push('\nTexte modifié à la main ET dans la fiche (les deux conservés) :\n  • ' + B.conflits.join('\n  • '));
   if (L.erreurs.length) m.push('\nFichiers illisibles :\n  • ' + L.erreurs.join('\n  • '));
@@ -3026,6 +3035,7 @@ document.addEventListener('visibilitychange', function() {
 // ══════════════════════════════════════════════════════════════
 const DOSSIER_CLOS = 'fin de ttt faite';
 const DOSSIER_SANS_SUITE = 'sans ttt';
+const DOSSIER_EN_COURS = 'en cours';   // nouvelles fiches du Formulaire (v87) ; la racine reste lue
 const JOURS_AVANT_RAPPEL_CLASSEMENT = 14;   // carte « terminé » non classée depuis plus de N jours → signalée
 const JOURS_BANDEAU_A_REVOIR = 7;           // bandeau : échéances des N prochains jours (et retards)
 
@@ -3033,12 +3043,38 @@ let SANS_SUITE = [];   // fiches lues dans « sans ttt » : [{ fiche, nom }]
 
 function trouverPatient(id) { return patients.find(function(x) { return x.id === id; }); }
 
-// Toutes les fiches d'un patient présentes à la racine (y compris les anciennes versions)
+// Chemin d'une fiche « en cours » : à la racine (« nom ») ou dans le dossier (« en cours/nom »)
+function estEnCours(chemin) { return chemin.indexOf('/') < 0 || chemin.indexOf(DOSSIER_EN_COURS + '/') === 0; }
+// Dossier « en cours » (null s'il n'existe pas et creer est faux)
+async function dossierEnCours(creer) {
+  var h;
+  try { h = await DIR.getDirectoryHandle(DOSSIER_EN_COURS, { create: !!creer }); }
+  catch (e) { if (e && e.name === 'NotFoundError' && !creer) return null; throw e; }
+  if (await h.isSameEntry(DIR)) throw new Error('le dossier « ' + DOSSIER_EN_COURS + ' » n\'a pas pu être distingué de M:\\patients');
+  return h;
+}
+// Lecture d'une fiche en cours par son chemin
+async function lireFicheEnCours(chemin) {
+  var i = chemin.indexOf('/');
+  if (i < 0) return lireFichier(DIR, chemin);
+  var d = await dossierEnCours(false);
+  return d ? lireFichier(d, chemin.slice(i + 1)) : null;
+}
+// Déplace des fiches en cours (racine et/ou « en cours ») vers dstDir, dossier par dossier
+async function deplacerEnCours(chemins, dstDir) {
+  var racine = [], dossier = [], faits = [];
+  chemins.forEach(function(c) { if (c.indexOf('/') < 0) racine.push(c); else dossier.push(c.slice(c.indexOf('/') + 1)); });
+  if (racine.length) faits = faits.concat(await deplacerFichiers(racine, DIR, dstDir));
+  if (dossier.length) faits = faits.concat(await deplacerFichiers(dossier, await dossierEnCours(false), dstDir));
+  return faits;
+}
+
+// Toutes les fiches en cours d'un patient (racine et « en cours », y compris les anciennes versions)
 function fichiersRacineDuPatient(p) {
   var k = clePatient(p), noms = [];
   Object.keys(INDEX.fichiers).forEach(function(n) {
     var e = INDEX.fichiers[n];
-    if (n.indexOf('/') < 0 && e.fiche && clePatient(e.fiche) === k) noms.push(n);
+    if (estEnCours(n) && e.fiche && clePatient(e.fiche) === k) noms.push(n);
   });
   if (p._sourceFile && noms.indexOf(p._sourceFile) < 0) noms.push(p._sourceFile);
   return noms;
@@ -3104,7 +3140,7 @@ async function classerPatient(id) {
   if (!confirm('Classer ' + (p.nom || '?') + ' dans « ' + DOSSIER_CLOS + ' » ?\n\nFichier(s) déplacé(s) :\n• ' + noms.join('\n• ')
     + '\n\nLe patient sortira du Récap (ses notes sont conservées).')) return;
   try {
-    var faits = await deplacerFichiers(noms, DIR, await sousDossierPatients(DOSSIER_CLOS));
+    var faits = await deplacerEnCours(noms, await sousDossierPatients(DOSSIER_CLOS));
     statut('Classé : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
   } catch (e) { alert('⛔ Classement interrompu : ' + (e.message || e) + '\nRien n\'a été perdu : vérifiez le dossier.'); }
   await relireFiches();
@@ -3121,10 +3157,10 @@ async function supprimerPatient(id) {
   var noms = fichiersRacineDuPatient(p);
   if (!confirm('Supprimer ' + (p.nom || '?') + (p.numero ? ' (' + p.numero + ')' : '') + ' ?\n\n'
     + 'Fichier(s) déplacé(s) dans la corbeille M:\\patients\\_rt\\corbeille :\n• ' + noms.join('\n• ')
-    + '\n\nRécupérable en le remettant à la main à la racine de M:\\patients.'
+    + '\n\nRécupérable en le remettant à la main dans M:\\patients\\' + DOSSIER_EN_COURS + '.'
     + '\nSi la fiche est ouverte dans le Formulaire, fermez d\'abord son onglet.')) return;
   try {
-    var faits = await deplacerFichiers(noms, DIR, await dossierRT('corbeille'));
+    var faits = await deplacerEnCours(noms, await dossierRT('corbeille'));
     statut('Mis à la corbeille : ' + (p.nom || '?') + ' (' + faits.length + ' fichier(s))', 'ok');
   } catch (e) { alert('⛔ Suppression interrompue : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
   await relireFiches();
@@ -3162,7 +3198,7 @@ function rechResume(txt) {
 async function rechIndexer(maj) {
   INDEX.recherche = INDEX.recherche || {};
   var vus = {}, lues = 0, total = 0;
-  var dossiers = ['', DOSSIER_CLOS, DOSSIER_SANS_SUITE];
+  var dossiers = ['', DOSSIER_EN_COURS, DOSSIER_CLOS, DOSSIER_SANS_SUITE];
   for (var i = 0; i < dossiers.length; i++) {
     var sous = dossiers[i], dir;
     if (!sous) dir = DIR;
@@ -3210,7 +3246,7 @@ function rechAfficher(zone, q) {
   RECH = rechChercher(q);
   if (rechNorm(q).length < 2) { zone.innerHTML = ''; return; }
   if (!RECH.length) { zone.innerHTML = '<p>Aucune fiche trouvée.</p>'; return; }
-  var LIB = {}; LIB[''] = 'En cours'; LIB[DOSSIER_CLOS] = 'Classé'; LIB[DOSSIER_SANS_SUITE] = 'Sans suite';
+  var LIB = {}; LIB[''] = 'En cours'; LIB[DOSSIER_EN_COURS] = 'En cours'; LIB[DOSSIER_CLOS] = 'Classé'; LIB[DOSSIER_SANS_SUITE] = 'Sans suite';
   zone.innerHTML = RECH.slice(0, 30).map(function(p, i) {
     return '<div class="rt-rech-pat"><div class="rt-rech-tete"><span><b>' + escHtml(p.nom) + '</b>'
       + (p.dossier ? ' · ' + escHtml(p.dossier) : '') + (p.ddn ? ' · DDN ' + rechDate(p.ddn) : '') + '</span>'
@@ -3261,7 +3297,7 @@ async function mettreSansSuite(id) {
     libelleOk: 'Déplacer en « sans suite »',
     ok: async function(date, motif) {
       try {
-        await deplacerFichiers(noms, DIR, await sousDossierPatients(DOSSIER_SANS_SUITE));
+        await deplacerEnCours(noms, await sousDossierPatients(DOSSIER_SANS_SUITE));
         STORE.sansSuite = STORE.sansSuite || {};
         STORE.sansSuite[clePatient(p)] = { aRevoir: date, motif: motif };
       } catch (e) { alert('⛔ Déplacement interrompu : ' + (e.message || e) + '\nRien n\'a été perdu.'); }
@@ -3284,7 +3320,7 @@ async function supprimerSansSuite(i) {
   if (noms.indexOf(s.nom) < 0) noms.push(s.nom);
   if (!confirm('Supprimer ' + (s.fiche.nom || '?') + (s.fiche.numero ? ' (' + s.fiche.numero + ')' : '') + ' ?\n\n'
     + 'Fichier(s) déplacé(s) dans la corbeille M:\\patients\\_rt\\corbeille :\n• ' + noms.join('\n• ')
-    + '\n\nRécupérable en le remettant à la main dans « ' + DOSSIER_SANS_SUITE + ' » ou à la racine.')) return;
+    + '\n\nRécupérable en le remettant à la main dans « ' + DOSSIER_SANS_SUITE + ' » ou dans « ' + DOSSIER_EN_COURS + ' ».')) return;
   try {
     await deplacerFichiers(noms, await sousDossierPatients(DOSSIER_SANS_SUITE), await dossierRT('corbeille'));
     if (STORE.sansSuite) delete STORE.sansSuite[k];
@@ -3296,9 +3332,9 @@ async function supprimerSansSuite(i) {
 
 async function reactiver(i) {
   var s = SANS_SUITE[i]; if (!s) return;
-  if (!confirm('Réactiver ' + (s.fiche.nom || '?') + ' ? La fiche revient à la racine et réapparaît dans le Récap.')) return;
+  if (!confirm('Réactiver ' + (s.fiche.nom || '?') + ' ? La fiche revient dans « ' + DOSSIER_EN_COURS + ' » et réapparaît dans le Récap.')) return;
   try {
-    await deplacerFichiers([s.nom], await sousDossierPatients(DOSSIER_SANS_SUITE), DIR);
+    await deplacerFichiers([s.nom], await sousDossierPatients(DOSSIER_SANS_SUITE), await dossierEnCours(true));
     if (STORE.sansSuite) delete STORE.sansSuite[clePatient(s.fiche)];
   } catch (e) { alert('⛔ Réactivation interrompue : ' + (e.message || e)); }
   await relireFiches();
@@ -3491,8 +3527,8 @@ function excelLocM(cim, casesCochees) {
 async function copierLigneExcel(id, btn) {
   var p = trouverPatient(id); if (!p || !p._sourceFile) return;
   try {
-    var f = await lireFichier(DIR, p._sourceFile);
-    if (!f) throw new Error('fiche introuvable à la racine');
+    var f = await lireFicheEnCours(p._sourceFile);
+    if (!f) throw new Error('fiche introuvable (' + p._sourceFile + ')');
     var doc = new DOMParser().parseFromString(await f.text(), 'text/html');
     var val = function(i) {
       var el = doc.getElementById(i); if (!el) return '';

@@ -9,7 +9,7 @@
 ## Les fichiers
 | Fichier | Rôle |
 |---|---|
-| `0__FORMULAIRE.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Nom fixe depuis la v78** (version dans le `<title>` et `<meta name="formulaire-rt-version">`). Depuis l'étape C, chaque traitement = une fiche `Fiche_<dossier>_<Nom>.html` **au format 2** (données seules + lanceur), enregistrée directement dans M: ; les anciennes fiches (copie complète d'un Formulaire v18 → v77) restent lisibles. Bouton « Reprendre un patient déjà traité » (`reprendrePatient`). |
+| `0__FORMULAIRE.html` | Outil principal : saisie, courriers, Mosaic, contraintes OAR, CR. **Nom fixe depuis la v78** (version dans le `<title>` et `<meta name="formulaire-rt-version">`). Depuis l'étape C, chaque traitement = une fiche `Fiche_<dossier>_<Nom>.html` **au format 2** (données seules + lanceur), enregistrée directement dans `M:\patients\en cours` (v87 ; avant : à la racine) ; les anciennes fiches (copie complète d'un Formulaire v18 → v77) restent lisibles. Bouton « Reprendre un patient déjà traité » (`reprendrePatient`). |
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
@@ -22,11 +22,12 @@
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
 | `outils/tests_stats/excel.js` | Test des lignes Excel dans `extraire_stats.html` (faux patients). |
-| `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js` (voir son `README.md`). |
+| `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js` (voir son `README.md`). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
 ## Organisation de M:\patients
-- **Racine** : fiches des traitements en cours, plus les outils.
+- **Racine** : les outils, plus les fiches en cours créées **avant la v87** (elles y restent jusqu'à leur classement).
+- **`en cours\`** (créé par l'utilisateur le 05/11/2026 ; créé aussi par le Formulaire s'il manque) : **nouvelles fiches de traitement depuis la v87**. Nom sans accent.
 - **`fin de ttt faite\`** : traitements clos. Contient aussi **`post cslt.xlsx`**, une ligne par traitement depuis 2013, colonnes A à V.
 - **`sans ttt\`** : consultations sans traitement. Nom **sans accent**, volontairement.
 - **`fiches patients\`** : fiches de suivi.
@@ -71,13 +72,14 @@
 - **Toute modification de la lecture des fiches (`parseFicheRT`) impose d'incrémenter `RT_INDEX_VERSION`**, sinon l'index du jour garde l'ancienne lecture.
 - Étapes : en attente scanner → scanner, contours et dosimétrie « Non fait » ; en dosimétrie → scanner « Fait », contours et dosimétrie validés au clic ; en cours ou terminé → tout « Fait ».
 - **Recherche d'un patient déjà traité (C3)** : `ouvrirRecherche` / `rechIndexer` lit la racine, `fin de ttt faite` et `sans ttt` ; résumé de chaque fiche (`rechResume` : identité, dates, localisation, dose) gardé dans `INDEX.recherche` (relu si taille ou date change). « 📝 Nouveau traitement pour ce patient » ouvre `0__FORMULAIRE.html?reprise=<chemin>&reprise=<chemin>…` ; le Formulaire lit ces fiches (jamais modifiées), applique `repriseTraiter` (identitovigilance, identité, antécédents, ré-irradiation ; depuis la v83 aussi pathologie, histologie, statut métastatique, CIM-10 sans code cible ★, et `crc-atcd` / `crc-histoire` du courrier initial — fiche la plus récente qui les renseigne, champs vides seulement), puis efface `reprise` de l'adresse.
+- **Fiches en cours = racine + `en cours\` (v87)** : `lireRacine` lit les deux (clé d'index et `_sourceFile` : `nom` à la racine, `en cours/nom` dans le dossier ; `estEnCours`). Classer, Sans suite, Supprimer passent par `deplacerEnCours` (dossier par dossier, mêmes garde-fous) ; Réactiver remet dans `en cours` (`dossierEnCours(true)`) ; la recherche parcourt aussi `en cours` ; « Copier la ligne Excel » lit par `lireFicheEnCours`. Dossier absent : la racine seule est lue, comme avant.
 - **Ouverture robuste (15/10/2026)** : un fichier de la racine ou de `sans ttt` qu'Edge n'arrive pas à ouvrir est ignoré et nommé dans « ⚠ détails » (il ne bloque plus la lecture) ; dossier mémorisé introuvable → message clair et « Choisir un autre dossier… » ; refus d'Edge du sélecteur (`showDirectoryPicker`, autre que `AbortError`) → motif affiché.
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 20/10/2026 : Formulaire **v86** (ligne Excel : F site métastatique traité, G hôpital seul, nouvelle colonne W résumé d'indication), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 05/11/2026 : Formulaire **v87** (nouvelles fiches dans `M:\patients\en cours`), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
 - **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
-  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
+  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js` ;
   - `NODE_PATH=<scratchpad>/node_modules node outils/tests_stats/excel.js` (après toute modification d'`extraire_stats.html`).
   Ne jamais lancer `playwright install` : Chromium est déjà là (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
