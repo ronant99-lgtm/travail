@@ -355,6 +355,14 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Référence interne du GI de Paddick | Établie sur des plans DCAT, propre au service ; validité étendue au VMAT (Formulaire v76, gradient v3) |
 | Calcul de la référence GI | Validation : exige le V100. **Depuis le 14/10/2026 (gradient v4, Formulaire v84)**, les **objectifs** donnés avant la dosimétrie situent le GI attendu sur le **volume PTV** (seule donnée disponible), présenté comme tel |
 
+### Décisions du 06/11/2026 (gestion des templates)
+
+| Sujet | Décision |
+|---|---|
+| Où créer et modifier les templates en session Claude | Directement dans `templates_bibliotheque.json` (même contenu que `_rt\templates.json`), une PR par lot, avec `rapport_templates.md` régénéré ; pas de dossier séparé (deux sources risqueraient de diverger). Retour sur M: par « Importer » dans l'éditeur |
+| Identifiant d'un template revu | Conservé (les fiches notent l'identifiant du template utilisé) ; seuls le nom et les textes changent |
+| Template `p03_lgg_enfant_504_28` | Refait : « Astrocytome pilocytique / LGG enfant — 50,4 Gy / 28 fr », références vérifiées sur PubMed (SIOP-E-BTG/GPOH 2019, HIT-LGG 1996, St Jude, ACNS0221, pseudo-progression, endocrinien, moyamoya). La référence « SIOPE 2024 (Roka) » de l'ancienne version, introuvable, est retirée |
+
 ### Décisions du 16/10/2026 (statistiques d'activité à partir de `post cslt.xlsx`)
 
 | Sujet | Décision |
