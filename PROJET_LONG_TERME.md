@@ -359,6 +359,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
 | Sujet | Décision |
 |---|---|
+| Circuit d'un template (règle de l'organisation) | 1. Claude propose le texte dans la conversation (références vérifiées) ; 2. **relecture et validation du texte** par l'utilisateur ; 3. seulement ensuite : écriture dans le JSON, rapport régénéré, PR. Rien n'est poussé avant validation |
 | Où créer et modifier les templates en session Claude | Directement dans `templates_bibliotheque.json` (même contenu que `_rt\templates.json`), une PR par lot, avec `rapport_templates.md` régénéré ; pas de dossier séparé (deux sources risqueraient de diverger). Retour sur M: par « Importer » dans l'éditeur |
 | Identifiant d'un template revu | Conservé (les fiches notent l'identifiant du template utilisé) ; seuls le nom et les textes changent |
 | Template `p03_lgg_enfant_504_28` | Refait : « Astrocytome pilocytique / LGG enfant — 50,4 Gy / 28 fr », références vérifiées sur PubMed (SIOP-E-BTG/GPOH 2019, HIT-LGG 1996, St Jude, ACNS0221, pseudo-progression, endocrinien, moyamoya). La référence « SIOPE 2024 (Roka) » de l'ancienne version, introuvable, est retirée |

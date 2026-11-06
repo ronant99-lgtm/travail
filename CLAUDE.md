@@ -93,6 +93,7 @@
   - pour tout ce qui lit les fiches (et l'étape C), tester aussi avec des fiches générées par les **anciennes versions** de `anciennes_versions/` ;
   - pour `RT.html` : servir les fichiers en `http://127.0.0.1`, et remplacer `showDirectoryPicker` par un dossier OPFS (`navigator.storage.getDirectory()`). **Attention** : dans ce bac à sable OPFS, un nom de dossier **accentué** renvoie le dossier parent. Tester avec des noms sans accent ;
   - vérifier l'absence d'erreur JavaScript et regarder une capture d'écran.
+- **Créer ou modifier un template** : proposer d'abord le texte dans la conversation et attendre la **relecture et la validation** de l'utilisateur ; seulement ensuite l'écrire dans `templates_bibliotheque.json` (même identifiant pour un template revu), régénérer le rapport, puis pousser et ouvrir la PR (règle de l'organisation, 06/11/2026).
 - **Templates** : `node outils/verifier_templates.js` (avec `NODE_PATH` vers `playwright-core`) régénère `rapport_templates.md` sur la dernière version du Formulaire.
 
 ## Idées en attente (voir aussi PROJET_LONG_TERME.md)
