@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 06/11/2026 21:02:52 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 06/11/2026 21:17:37 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
 **47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 4 remarque(s) ℹ️.
 
@@ -636,18 +636,18 @@ Je vois ce jour en consultation le patient pour [indication du patient].
 
 Modalités du traitement :
 Nous discutons d'un traitement 50.4 Gy en 28 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome de bas grade de l'enfant (astrocytome pilocytique, OMS grade 1), progressif ou symptomatique, non résécable sans séquelle, après échec ou intolérance des traitements médicaux (chimiothérapie, thérapie ciblée anti-BRAF/MEK selon le profil moléculaire), conformément aux recommandations SIOP-E-BTG / GPOH (Gnekow et al., Klin Padiatr 2019 ; doi:10.1055/a-0889-8256) et après discussion en RCP de neuro-oncologie pédiatrique.
-Dose de 50,4 Gy en 28 fractions de 1,8 Gy : dans l'étude prospective HIT-LGG 1996, une dose supérieure à 50,4 Gy n'améliorait pas la survie sans progression des astrocytomes pilocytiques (Müller et al., Strahlenther Onkol 2013 ; doi:10.1007/s00066-013-0357-7). La dose de référence des essais nord-américains reste 54 Gy (Merchant, J Clin Oncol 2009 ; ACNS0221).
-Radiothérapie conformationnelle guidée par IRM, CTV = tumeur + 5 mm adaptés aux barrières anatomiques (ACNS0221 : pas de récidive marginale ; Cherlow et al., Int J Radiat Oncol Biol Phys 2019 ; doi:10.1016/j.ijrobp.2018.11.004). Protonthérapie à discuter pour réduire la dose à l'encéphale en développement, à l'hypothalamus, aux voies optiques et au polygone de Willis.
+Justification : Gliome de bas grade de l’enfant (astrocytome pilocytique, OMS grade 1), progressif ou symptomatique, non résécable sans séquelle, après échec ou intolérance des traitements médicaux, conformément aux recommandations SIOP-E-BTG / GPOH (Gnekow et al., 2019) et après discussion en RCP de neuro-oncologie pédiatrique.
+Dose de 50,4 Gy en 28 fractions de 1,8 Gy : dans l’étude prospective HIT-LGG 1996, une dose supérieure à 50,4 Gy n’améliorait pas la survie sans progression des astrocytomes pilocytiques (Müller et al., 2013). La dose de référence des essais nord-américains reste 54 Gy (Merchant, J Clin Oncol 2009 ; ACNS0221).
+Protonthérapie à discuter pour réduire la dose à l’encéphale en développement, à l’hypothalamus, aux voies optiques et au polygone de Willis.
 Efficacité attendue : Pour les astrocytomes pilocytiques irradiés dans HIT-LGG 1996 : survie sans progression à 10 ans de 70 % et survie globale à 10 ans de 97 % (Müller 2013).
-Série prospective de St Jude (54 Gy, CTV 10 mm) : survie sans événement à 10 ans de 74 % et survie globale à 10 ans de 96 % (Merchant et al., J Clin Oncol 2009 ; doi:10.1200/JCO.2008.20.9494).
+Série prospective de St Jude (54 Gy, CTV 10 mm) : survie sans événement à 10 ans de 74 % et survie globale à 10 ans de 96 % (Merchant et al., 2009).
 La réponse est lente : stabilisation ou diminution progressive sur plusieurs mois à plusieurs années.
 Tolérance attendue : Précoce : asthénie, alopécie en regard des faisceaux, érythème cutané, céphalées et nausées transitoires (œdème).
-Pseudo-progression fréquente dans la première année (augmentation transitoire de volume ou de la composante kystique, environ 1 cas sur 3, plus fréquente après protonthérapie : Ludmir et al., Neuro Oncol 2019 ; doi:10.1093/neuonc/noz042) : ne pas conclure trop vite à un échec.
-Tardive : déficits hypothalamo-hypophysaires (déficit en hormone de croissance chez plus d'un tiers des enfants, puberté précoce ; risque accru si dose moyenne à l'hypothalamus ≥ 36 Gy : van Iersel et al., Pediatr Blood Cancer 2020 ; doi:10.1002/pbc.28723), troubles neurocognitifs et des apprentissages, atteinte visuelle selon la topographie.
-Vasculopathie (syndrome de moyamoya) : environ 5 % à 6 ans, risque plus élevé avant 5 ans, en cas de NF1 et pour les tumeurs proches du polygone de Willis (Merchant 2009 ; Ullrich et al., Neurology 2007 ; doi:10.1212/01.wnl.0000257095.33125.48).
+Pseudo-progression fréquente dans la première année (augmentation transitoire de volume ou de la composante kystique, environ 1 cas sur 3, plus fréquente après protonthérapie : Ludmir et al.,2019).
+Tardive : déficits hypothalamo-hypophysaires (déficit en hormone de croissance chez plus d’un tiers des enfants, puberté précoce ; risque accru si dose moyenne à l’hypothalamus ≥ 36 Gy : van Iersel et al.,2020), troubles neurocognitifs et des apprentissages, atteinte visuelle selon la topographie.
+Vasculopathie (syndrome de moyamoya) : environ 5 % à 6 ans, risque plus élevé avant 5 ans, en cas de NF1 et pour les tumeurs proches du polygone de Willis (Merchant 2009 ; Ullrich et al., 2007).
 Rares : radionécrose, second cancer radio-induit, transformation maligne exceptionnelle.
-Suivi proposé : IRM cérébrale et consultation à 3 mois, puis tous les 3 à 6 mois pendant 2 ans, puis tous les 6 à 12 mois (pseudo-progression possible dans la première année : à confirmer avant tout changement de traitement).
+Suivi proposé : IRM cérébrale et consultation à 3 mois, puis tous les 3 à 6 mois pendant 2 ans, puis tous les 6 à 12 mois (pseudo-progression possible dans la première année).
 Bilan endocrinien annuel (croissance, puberté, axes thyréotrope et corticotrope), examen ophtalmologique (acuité et champ visuels) si tumeur des voies optiques, évaluation neuropsychologique.
 Surveillance vasculaire : ARM en cas de symptôme neurologique ou de tumeur proche du polygone de Willis. Suivi à long terme dans une consultation de suivi des survivants (recommandations COG).
 
