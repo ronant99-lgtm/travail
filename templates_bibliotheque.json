@@ -430,7 +430,7 @@
       }
     },
     "p07_medullo_ics_234": {
-      "label": "Médulloblastome — ICS 23,4 Gy (+ boost)",
+      "label": "Médulloblastome risque standard — ICS 23,4 Gy / 13 fr (+ boost à ajouter)",
       "contexte": "primitif",
       "pathologie": "Médulloblastome",
       "pedia": true,
@@ -438,14 +438,15 @@
       "technique": "VMAT",
       "oarRegion": "medullo",
       "courrier": {
-        "justification": "Médulloblastome de l'enfant à risque standard, irradiation cranio-spinale (ICS) 23,4 Gy suivie d'un boost sur la fosse postérieure / le lit tumoral (à ajouter), selon le guideline SIOPE 2025 (Bailey) ; contourage selon Ajithkumar 2018.",
-        "efficacite": "Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).",
-        "tolerance": "Précoce : hématotoxicité (association chimio), asthénie, alopécie, nausées, œsophagite/mucite selon niveau. Tardive : troubles neurocognitifs, endocriniens, de croissance (rachis), ototoxicité, risque cardiaque/gonadique, second cancer.",
-        "suivi": "IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours."
-      }
+        "justification": "Médulloblastome de l’enfant de plus de 3 ans à risque standard, en association à la chimiothérapie selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).\nIrradiation cranio-spinale (ICS) de 23,4 Gy en 13 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy (le boost limité au lit tumoral n’est pas inférieur au boost de toute la fosse postérieure : Michalski et al., 2021).\nVolumes de l’ICS selon le consensus SIOPE (Ajithkumar et al., 2018).\nRadiothérapie à débuter dans les 28 jours suivant la chirurgie, au plus tard à 40 jours (SFCE 2026) ; un délai de plus de 7 semaines aggrave le pronostic (Lannering et al., 2012).",
+        "efficacite": "HIT-SIOP PNET 4 : survie sans événement à 5 ans de 77 % et survie globale à 5 ans de 87 % (Lannering et al., 2012).\nCOG A9961 (23,4 Gy) : survie sans événement à 5 ans de 81 % et survie globale à 5 ans de 86 % (Packer et al., 2006).\nACNS0331 : survie sans événement à 5 ans de 82,5 % avec boost du lit tumoral (Michalski et al., 2021).",
+        "tolerance": "Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).\nTardive :\nophtalmologique : cataracte précoce ;\ncognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;\ndéficits hormonaux (hormone de croissance, thyroïde) ;\ntroubles de croissance : taille adulte inférieure à la taille attendue ;\nauditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux cochlées) ;\natteintes gonadique et cardiaque ;\nvasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;\nsecond cancer radio-induit, notamment méningiomes.",
+        "suivi": "IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.\nAudiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.\nSuivi à long terme (recommandations COG)."
+      },
+      "modifieLe": "2026-11-07"
     },
     "p08_medullo_ics_36": {
-      "label": "Médulloblastome — ICS 36 Gy (+ boost)",
+      "label": "Médulloblastome haut risque — ICS 36 Gy / 20 fr (+ boost à ajouter)",
       "contexte": "primitif",
       "pathologie": "Médulloblastome",
       "pedia": true,
@@ -453,11 +454,12 @@
       "technique": "VMAT",
       "oarRegion": "medullo",
       "courrier": {
-        "justification": "Médulloblastome de l'enfant à haut risque, ICS 36 Gy suivie d'un boost (à ajouter), selon SIOPE 2025 (Bailey) ; contourage Ajithkumar 2018.",
-        "efficacite": "Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).",
-        "tolerance": "Mêmes principes que le risque standard, avec une toxicité tardive potentiellement majorée par la dose ICS plus élevée (neurocognitif, endocrinien, croissance rachidienne).",
-        "suivi": "IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours."
-      }
+        "justification": "Médulloblastome de l’enfant de plus de 3 ans à haut risque, en association à une chimiothérapie intensive selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).\nICS de 36 Gy en 20 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy, et des sites résiduels et métastatiques selon la SFCE 2026 : résidu 59,4 Gy ; métastases rachidiennes au-dessus du cône médullaire 39,6 Gy ; métastases sus-tentorielles ou sous le cône 54 Gy.",
+        "efficacite": "COG ACNS0332 (ICS 36 Gy) : survie sans événement à 5 ans de 63 % et survie globale à 5 ans de 73 %.",
+        "tolerance": "Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).\nTardive :\nophtalmologique : cataracte précoce ;\ncognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;\ndéficits hormonaux (hormone de croissance, thyroïde) ;\ntroubles de croissance : taille adulte inférieure à la taille attendue ;\nauditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux cochlées) ;\natteintes gonadique et cardiaque ;\nvasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;\nsecond cancer radio-induit, notamment méningiomes.",
+        "suivi": "IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.\nAudiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.\nSuivi à long terme (recommandations COG)."
+      },
+      "modifieLe": "2026-11-07"
     },
     "p09_nsclc_i_30_1": {
       "label": "NSCLC stade I — SBRT 30 Gy / 1 fr",

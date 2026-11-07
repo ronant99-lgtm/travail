@@ -1,8 +1,8 @@
 # Rapport de vérification des templates
 
-*Généré le 06/11/2026 21:17:37 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 07/11/2026 17:11:07 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
-**47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 4 remarque(s) ℹ️.
+**47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 20 remarque(s) ℹ️.
 
 Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vérifier · ℹ️ pour information.
 
@@ -39,8 +39,8 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Primitifs — Neuro | [HGG enfant — 54 Gy / 30 fr](#hgg-enfant--54-gy--30-fr) | 54 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
 | Primitifs — Neuro | [DIPG — 54 Gy / 30 fr](#dipg--54-gy--30-fr) | 54 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
 | Primitifs — Neuro | [Craniopharyngiome — 54 Gy / 30 fr](#craniopharyngiome--54-gy--30-fr) | 54 Gy / 30 fx | Protonthérapie | encephale (quantec, 17) |  |  |  |
-| Primitifs — Neuro | [Médulloblastome — ICS 23,4 Gy (+ boost)](#médulloblastome--ics-234-gy--boost) | 23.4 Gy / 13 fx | VMAT | medullo (quantec, 77) |  |  |  |
-| Primitifs — Neuro | [Médulloblastome — ICS 36 Gy (+ boost)](#médulloblastome--ics-36-gy--boost) | 36 Gy / 20 fx | VMAT | medullo (quantec, 77) |  |  |  |
+| Primitifs — Neuro | [Médulloblastome risque standard — ICS 23,4 Gy / 13 fr (+ boost à ajouter)](#médulloblastome-risque-standard--ics-234-gy--13-fr--boost-à-ajouter) | 23.4 Gy / 13 fx | VMAT | medullo (quantec, 77) |  |  | 8 |
+| Primitifs — Neuro | [Médulloblastome haut risque — ICS 36 Gy / 20 fr (+ boost à ajouter)](#médulloblastome-haut-risque--ics-36-gy--20-fr--boost-à-ajouter) | 36 Gy / 20 fx | VMAT | medullo (quantec, 77) |  |  | 8 |
 | Primitifs — Poumon | [NSCLC stade I — SBRT 30 Gy / 1 fr](#nsclc-stade-i--sbrt-30-gy--1-fr) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
 | Primitifs — Poumon | [NSCLC stade I — SBRT 54 Gy / 3 fr](#nsclc-stade-i--sbrt-54-gy--3-fr) | 54 Gy / 3 fx | Stéréotaxie CyberKnife | thorax (timmerman, 38) |  |  |  |
 | Primitifs — Poumon | [NSCLC stade I — SBRT 50 Gy / 5 fr](#nsclc-stade-i--sbrt-50-gy--5-fr) | 50 Gy / 5 fx | Stéréotaxie CyberKnife | thorax (timmerman, 38) |  |  |  |
@@ -721,11 +721,18 @@ Suivi proposé : IRM + consultation à 3 mois, puis /6–12 mois ; suivi endocri
 
 </details>
 
-### Médulloblastome — ICS 23,4 Gy (+ boost)
+### Médulloblastome risque standard — ICS 23,4 Gy / 13 fr (+ boost à ajouter)
 
 Famille : Primitifs — Neuro · contexte : primitif · pathologie : Médulloblastome · pédiatrique · identifiant : `p07_medullo_ics_234`
 
-- ✅ aucun problème détecté
+- ℹ️ Tolérance : ligne 3 commence par une minuscule (« ophtalmologique : cataracte précoce ;… »)
+- ℹ️ Tolérance : ligne 4 commence par une minuscule (« cognitive : troubles d’apprentissage, pl… »)
+- ℹ️ Tolérance : ligne 5 commence par une minuscule (« déficits hormonaux (hormone de croissanc… »)
+- ℹ️ Tolérance : ligne 6 commence par une minuscule (« troubles de croissance : taille adulte i… »)
+- ℹ️ Tolérance : ligne 7 commence par une minuscule (« auditive, avec appareillage pouvant être… »)
+- ℹ️ Tolérance : ligne 8 commence par une minuscule (« atteintes gonadique et cardiaque ;… »)
+- ℹ️ Tolérance : ligne 9 commence par une minuscule (« vasculaire : risque d’accident vasculair… »)
+- ℹ️ Tolérance : ligne 10 commence par une minuscule (« second cancer radio-induit, notamment mé… »)
 
 <details><summary>Aperçu du courrier généré</summary>
 
@@ -734,20 +741,43 @@ Je vois ce jour en consultation le patient pour [indication du patient].
 
 Modalités du traitement :
 Nous discutons d'un traitement 23.4 Gy en 13 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Médulloblastome de l'enfant à risque standard, irradiation cranio-spinale (ICS) 23,4 Gy suivie d'un boost sur la fosse postérieure / le lit tumoral (à ajouter), selon le guideline SIOPE 2025 (Bailey) ; contourage selon Ajithkumar 2018.
-Efficacité attendue : Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).
-Tolérance attendue : Précoce : hématotoxicité (association chimio), asthénie, alopécie, nausées, œsophagite/mucite selon niveau. Tardive : troubles neurocognitifs, endocriniens, de croissance (rachis), ototoxicité, risque cardiaque/gonadique, second cancer.
-Suivi proposé : IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours.
+Justification : Médulloblastome de l’enfant de plus de 3 ans à risque standard, en association à la chimiothérapie selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
+Irradiation cranio-spinale (ICS) de 23,4 Gy en 13 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy (le boost limité au lit tumoral n’est pas inférieur au boost de toute la fosse postérieure : Michalski et al., 2021).
+Volumes de l’ICS selon le consensus SIOPE (Ajithkumar et al., 2018).
+Radiothérapie à débuter dans les 28 jours suivant la chirurgie, au plus tard à 40 jours (SFCE 2026) ; un délai de plus de 7 semaines aggrave le pronostic (Lannering et al., 2012).
+Efficacité attendue : HIT-SIOP PNET 4 : survie sans événement à 5 ans de 77 % et survie globale à 5 ans de 87 % (Lannering et al., 2012).
+COG A9961 (23,4 Gy) : survie sans événement à 5 ans de 81 % et survie globale à 5 ans de 86 % (Packer et al., 2006).
+ACNS0331 : survie sans événement à 5 ans de 82,5 % avec boost du lit tumoral (Michalski et al., 2021).
+Tolérance attendue : Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
+Tardive :
+ophtalmologique : cataracte précoce ;
+cognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;
+déficits hormonaux (hormone de croissance, thyroïde) ;
+troubles de croissance : taille adulte inférieure à la taille attendue ;
+auditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux cochlées) ;
+atteintes gonadique et cardiaque ;
+vasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;
+second cancer radio-induit, notamment méningiomes.
+Suivi proposé : IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
+Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.
+Suivi à long terme (recommandations COG).
 
 ```
 
 </details>
 
-### Médulloblastome — ICS 36 Gy (+ boost)
+### Médulloblastome haut risque — ICS 36 Gy / 20 fr (+ boost à ajouter)
 
 Famille : Primitifs — Neuro · contexte : primitif · pathologie : Médulloblastome · pédiatrique · identifiant : `p08_medullo_ics_36`
 
-- ✅ aucun problème détecté
+- ℹ️ Tolérance : ligne 3 commence par une minuscule (« ophtalmologique : cataracte précoce ;… »)
+- ℹ️ Tolérance : ligne 4 commence par une minuscule (« cognitive : troubles d’apprentissage, pl… »)
+- ℹ️ Tolérance : ligne 5 commence par une minuscule (« déficits hormonaux (hormone de croissanc… »)
+- ℹ️ Tolérance : ligne 6 commence par une minuscule (« troubles de croissance : taille adulte i… »)
+- ℹ️ Tolérance : ligne 7 commence par une minuscule (« auditive, avec appareillage pouvant être… »)
+- ℹ️ Tolérance : ligne 8 commence par une minuscule (« atteintes gonadique et cardiaque ;… »)
+- ℹ️ Tolérance : ligne 9 commence par une minuscule (« vasculaire : risque d’accident vasculair… »)
+- ℹ️ Tolérance : ligne 10 commence par une minuscule (« second cancer radio-induit, notamment mé… »)
 
 <details><summary>Aperçu du courrier généré</summary>
 
@@ -756,10 +786,22 @@ Je vois ce jour en consultation le patient pour [indication du patient].
 
 Modalités du traitement :
 Nous discutons d'un traitement 36 Gy en 20 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Médulloblastome de l'enfant à haut risque, ICS 36 Gy suivie d'un boost (à ajouter), selon SIOPE 2025 (Bailey) ; contourage Ajithkumar 2018.
-Efficacité attendue : Survie sans événement / survie globale favorables dans le risque standard (association à la chimiothérapie).
-Tolérance attendue : Mêmes principes que le risque standard, avec une toxicité tardive potentiellement majorée par la dose ICS plus élevée (neurocognitif, endocrinien, croissance rachidienne).
-Suivi proposé : IRM cérébro-médullaire + consultation à 3 mois, puis /3–6 mois ; suivi endocrinien, auditif, neurocognitif et de croissance au long cours.
+Justification : Médulloblastome de l’enfant de plus de 3 ans à haut risque, en association à une chimiothérapie intensive selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
+ICS de 36 Gy en 20 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy, et des sites résiduels et métastatiques selon la SFCE 2026 : résidu 59,4 Gy ; métastases rachidiennes au-dessus du cône médullaire 39,6 Gy ; métastases sus-tentorielles ou sous le cône 54 Gy.
+Efficacité attendue : COG ACNS0332 (ICS 36 Gy) : survie sans événement à 5 ans de 63 % et survie globale à 5 ans de 73 %.
+Tolérance attendue : Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
+Tardive :
+ophtalmologique : cataracte précoce ;
+cognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;
+déficits hormonaux (hormone de croissance, thyroïde) ;
+troubles de croissance : taille adulte inférieure à la taille attendue ;
+auditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux cochlées) ;
+atteintes gonadique et cardiaque ;
+vasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;
+second cancer radio-induit, notamment méningiomes.
+Suivi proposé : IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
+Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.
+Suivi à long terme (recommandations COG).
 
 ```
 
