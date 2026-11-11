@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analyse des fiches Formulaire_RT (v4)</title>
+<title>Analyse des fiches Formulaire_RT (v5)</title>
 <style>
   :root { --blue:#1F4E79; --mid:#2E75B6; --pale:#EAF2FA; --border:#C8DCF0; --text:#1A2B3C; --muted:#5A7A96; --red:#B42318; --amber:#B8560B; --green:#1E7B4A; }
   * { box-sizing:border-box; }
@@ -423,8 +423,10 @@ function extraX(doc, val, chk, cim, ctcae) {
     jload(val('reirr-data')).forEach(function (r) {
       if (!r || !r.nom || !String(r.nom).trim()) return;
       var ab = parseFloat(r.ab) || null;
-      var eA = (r.eqdAntOvr !== '' && r.eqdAntOvr != null) ? parseFloat(r.eqdAntOvr) : eqd2(r.dAnt, nAnt, ab);
-      var eN = (r.eqdNewOvr !== '' && r.eqdNewOvr != null) ? parseFloat(r.eqdNewOvr) : eqd2(r.dNew, nNew, ab);
+      // EQD2 forcé : lu avec la virgule décimale, comme le Formulaire v89 (« 45,5 » était lu 45)
+      var oA = parseNum(r.eqdAntOvr), oN = parseNum(r.eqdNewOvr);
+      var eA = (r.eqdAntOvr !== '' && r.eqdAntOvr != null && !isNaN(oA)) ? oA : eqd2(r.dAnt, nAnt, ab);
+      var eN = (r.eqdNewOvr !== '' && r.eqdNewOvr != null && !isNaN(oN)) ? oN : eqd2(r.dNew, nNew, ab);
       var plaf = parseFloat(r.plafond);
       var cumul = (eA !== null || eN !== null) ? (eA || 0) + (eN || 0) : null;
       if (isNaN(plaf) || cumul === null) return;

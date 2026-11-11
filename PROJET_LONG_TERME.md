@@ -1,6 +1,6 @@
 # Projet à long terme — fonctionnement pratique
 
-*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : C0, C1 et C2 validés, C3 livré — § 10 bis et § 6 bis) et le 16/10/2026 (lignes de `post cslt.xlsx` dans les statistiques — § 4 et § 12).*
+*Document de travail — version du 28/09/2026, mise à jour le 11/10/2026 (étape 2 « C » : C0, C1 et C2 validés, C3 livré — § 10 bis et § 6 bis) le 16/10/2026 (lignes de `post cslt.xlsx` dans les statistiques — § 4 et § 12) et le 11/11/2026 (revue d'ensemble, Formulaire v89, pistes pour la Fiche patient — § 14).*
 
 ## 0. Faisabilité : validée
 
@@ -295,6 +295,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | **C3** | **« + Nouveau traitement pour ce patient »** dans `RT.html` : recherche dans les archives, puis reprise de l'identité et des antécédents (décision du 09/10/2026) | ✅ **Livré le 11/10/2026 (Formulaire v80 et `RT.html`), à tester sur M:**. Bouton « 🔎 Patient déjà traité » : recherche par nom ou n° de dossier dans la racine, `fin de ttt faite` et `sans ttt` (index gardé dans `_rt\index.json`, seules les fiches nouvelles ou modifiées sont relues), traitements du patient avec dates, localisation et dose, « 📄 Ouvrir », « 📝 Nouveau traitement pour ce patient ». Reste pour l'étape 4 : lignes de `post cslt.xlsx` et OAR des traitements antérieurs. Tests : `outils/tests_etape_C/reprise.js` |
 
 ### Retours des premiers essais sur M:
+- **11/11/2026, Formulaire v89 : deux défauts trouvés à la revue d'ensemble (§ 14), corrigés.** (1) **Dates de suivi (section 6)** : la date « fin de traitement + n mois » était rendue **un jour trop tôt** quand la fin tombait en heure d'hiver et le suivi en heure d'été (fin le 10/02, suivi à 3 mois : 09/05 au lieu du 10/05) ; le calcul se fait maintenant sur le calendrier seul. Mois plus court : dernier jour du mois (31/08 + 6 mois → 28/02, au lieu du 03/03). Les dates déjà enregistrées dans les fiches ne sont pas modifiées. (2) **Ré-irradiation, EQD2 forcé** : une valeur saisie avec une virgule (« 45,5 ») était lue 45 ; elle est lue correctement (aussi dans les fiches déjà enregistrées, et dans `extraire_stats.html` v5), et une saisie illisible est refusée avec un message. Nouveau test : `outils/tests_calculs/calculs.js` (à l'heure de Paris).
 - **12/10/2026, Formulaire v81 : collage de la session CIM-10 refusé** sur une nouvelle fiche (lecture du presse-papiers refusée par Edge, ou zone de collage manuel qui demandait un second clic). Corrigé : quand l'outil CIM-10 est ouvert par « ↗ Coder CIM-10 », « Copier la session » **envoie aussi directement** les codes au Formulaire (sans le presse-papiers ; ajoutés au retour sur l'onglet du Formulaire). Collage manuel (Ctrl+V) dans la zone : codes ajoutés aussitôt, sans second clic (idem zone CTCAE).
 - **14/10/2026, Formulaire v82 : traitement oncologique et RadioSync** (demande de l'utilisateur). « Traitements en cours » (traitement habituel) passe dans le Courrier initial, après les antécédents, et reste repris dans le CR en cours. Nouvelle card « Traitement oncologique en cours » dans la Saisie (molécules du tableau RadioSync + précisions), reprise dans le courrier initial. Card « Interruption autour de la radiothérapie » : délai RadioSync (radiosync.com, libre de droit, 158 molécules, tableau du 14/10/2026) **avant le début et après la fin** de la radiothérapie, selon le type de radiothérapie déduit de la saisie et corrigeable dans un menu (comme le mode des contraintes OAR) ; repris dans le courrier après « Suite de prise en charge ». Mise à jour du tableau : `outils/radiosync/`.
 - **05/11/2026, Formulaire v88 : contraintes encéphale en stéréotaxie (1, 3, 5 fx) alignées sur le MO neuro 2026** (fiche de modifications préparée dans le dépôt `neuro`, et MO du 05/11/2026, plus récent, qui fait foi). Structures corrigées (encéphale − GTV / + cible, GTV + 1 cm, PTV + 1 cm), Upadhyay 2024 (V20 et nouveau V23 < 15 cc), Andruska V30 < 10 cc ajouté, seuil interne V30 < 14 cc retiré, contraintes du lit opératoire ajoutées (Minniti 2026 et 2013, Tanenbaum 2020). Décisions de l'utilisateur : toutes les situations affichées sous des en-têtes (« lésion en place », « lésion en place et lit opératoire », « lit opératoire ») ; V18 3 fx « si possible » = 24 cc ; V12 1 fx fusionné avec l'estimation HyTEC ; pas de note de risque sous les lignes. OAR Timmerman inchangés (identiques au MO). Points restant ouverts dans le dépôt `neuro` : ancre HyTEC 30 cc → 20 % (V20 / V24) à confirmer sur le texte HyTEC.
@@ -382,4 +383,43 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 
 ## 13. Questions en suspens
 
-Aucune pour l'instant.
+Voir § 14 : questions posées le 11/11/2026 sur la suite de la Fiche patient et sur les rendez-vous Outlook.
+
+## 14. Revue d'ensemble du 11/11/2026
+
+### Ce qui a été vérifié
+- **Tous les tests automatiques passent**, à l'heure universelle et à l'heure de Paris : étape C (fidélité, scénarios, bibliothèque, reprise, ouverture, `en cours`, anciennes versions v18 → v77), lignes Excel des statistiques, 47 templates (0 erreur), sans aucune erreur JavaScript.
+- **Essais complémentaires** : texte avec guillemets, chevrons, balises et retours à la ligne (fiche relue à l'identique, rien d'injecté, nom de fichier valable sous Windows) ; les champs lus par `RT.html`, la Fiche patient et les statistiques existent tous dans le Formulaire actuel ; calculs EQD2 et leur inverse sur des cas de référence.
+- **Deux défauts corrigés (Formulaire v89)** : dates de suivi décalées d'un jour, EQD2 forcé saisi avec une virgule (§ 10 bis).
+
+### Points relevés, non modifiés (à décider)
+| Point | Constat | Proposition |
+|---|---|---|
+| Rendez-vous Outlook du Formulaire et de la Fiche patient | Le titre contient le **nom complet et le n° de dossier**, la description du Formulaire l'**indication**. `RT.html` n'écrit que le n° de dossier et les initiales (règle du § 3 bis) | Aligner les trois outils sur la règle minimale, ou l'assumer |
+| Transmissions (`transmissions-v8.html`) | Dernier outil qui garde des données patients dans le stockage d'Edge, hors de M: | Étape 5 : export à partir de `RT.html` |
+| « Copier la ligne » (Formulaire) | Aucun message si Edge refuse le presse-papiers | Message et copie de secours |
+| Texte commençant par « = », « + » ou « - » dans la ligne Excel (résumé d'indication) | Excel peut l'interpréter comme une formule | Le faire précéder d'une apostrophe à la copie |
+| Changer la date de fin de traitement | Recalcule les dates de suivi, même corrigées à la main | Ne recalculer que les dates encore vides, ou demander |
+| Calculs | Seuls EQD2, ré-irradiation et dates ont des cas de référence | Étape 6 : PENTEC et conformité / gradient dans `outils/tests_calculs/` |
+
+### Fiche patient (v7) : état
+Outil d'avant l'étape C, en pause. Il fonctionne (aucune erreur), mais :
+- il s'enregistre par **téléchargement**, puis déplacement à la main dans `fiches patients\` — le circuit supprimé partout ailleurs ;
+- les traitements y sont **importés à la main et recopiés** (OAR compris) : la copie ne suit pas une fiche corrigée ensuite, et le lien suppose `fin de ttt faite` ;
+- un traitement **multi-lésions** n'affiche que la lésion principale ;
+- les échéances restent dans chaque fichier : **aucune vue d'ensemble** de qui est à revoir, en retard ou perdu de vue ;
+- rien n'en sort : ni courrier de consultation, ni les colonnes S à V de `post cslt.xlsx`, ni lien avec les recommandations COG ;
+- « date + n mois » déborde en fin de mois (31/01 + 1 mois → 03/03).
+
+### Fiche patient : proposition (à valider, rien n'est engagé)
+**Principe** : une **vue patient calculée**, ouverte depuis la recherche de `RT.html`. Les traitements sont **lus en direct** dans les fiches (jamais recopiés) ; seul le **suivi** est enregistré, dans un petit fichier par patient de `fiches patients\`, avec les mêmes sécurités que les fiches de traitement (enregistrement automatique dans M:, détection de conflit, copie du jour).
+
+| Lot | Contenu | Ce que cela apporte |
+|---|---|---|
+| **S1** | Fiche de suivi enregistrée dans M: (données seules, comme les fiches au format 2) ; ouverture depuis « 🔎 Patient déjà traité » ; traitements lus en direct, multi-lésions comprises ; reprise des fiches patients v7 existantes | Plus de téléchargement ni d'import ; une seule vérité |
+| **S2** | Onglet « Suivi » dans `RT.html` : échéances de tous les patients (à venir, en retard, sans échéance), avec le bandeau « à revoir » | Ne perdre personne de vue |
+| **S3** | Sorties : courrier de consultation de suivi (templates), colonnes S à V prêtes à coller dans l'Excel, toxicités tardives CTCAE | Le suivi sert au courrier et à l'Excel |
+| **S4** | Traitements d'avant les fiches : lecture de `post cslt.xlsx` (depuis 2013) ; OAR des traitements antérieurs pour une ré-irradiation | Historique complet |
+| **S5** | Recommandations COG pour les patients traités enfants, selon les zones et les doses reçues | Suivi à long terme pédiatrique |
+
+Chaque lot est utilisable seul. L'ordre S2 / S3 dépend du besoin principal (questions posées à l'utilisateur le 11/11/2026 : usage actuel de la Fiche patient, besoin principal du suivi, patients concernés, courrier de suivi).

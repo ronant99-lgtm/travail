@@ -19,8 +19,86 @@ function serveur(port) {
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(d); } });
   }).listen(port);
 }
+// Navigateur : CHROME_PATH, sinon l'ancien Chromium du bac à sable s'il est encore là, sinon celui de Playwright.
+function executable() {
+  return [process.env.CHROME_PATH, '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].filter(Boolean).find(c => fs.existsSync(c));
+}
+// Certains Chromium récents (153 dans le bac à sable de novembre 2026) PLANTENT en relisant dans IndexedDB
+// le « lien » vers un dossier OPFS — ce que font RT.html et le Formulaire pour retrouver M:\patients.
+// Ce n'est pas un défaut des outils (Edge 119 et le vrai lecteur M: ne sont pas concernés).
+// On essaie donc une fois ; si le navigateur plante, la base « rt-recap » est remplacée, dans les tests
+// seulement, par une imitation qui garde le chemin du dossier OPFS au lieu du lien lui-même.
+async function idbPlante(opts) {
+  const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<p>essai'); });
+  await new Promise(res => srv.listen(0, '127.0.0.1', res));
+  const b = await chromium.launch(opts);
+  try {
+    const p = await b.newPage();
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/');
+    await p.evaluate(async () => {
+      const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('essai-idb', { create: true });
+      await new Promise(res => { const r = indexedDB.open('essai-idb', 1); r.onupgradeneeded = () => r.result.createObjectStore('h');
+        r.onsuccess = () => { const tx = r.result.transaction('h', 'readwrite'); tx.objectStore('h').put(d, 'dossier'); tx.oncomplete = res; }; });
+      return new Promise(res => { const r = indexedDB.open('essai-idb', 1);
+        r.onsuccess = () => { const q = r.result.transaction('h').objectStore('h').get('dossier'); q.onsuccess = () => res(q.result.name); }; });
+    });
+    return false;
+  } catch (e) { return true; }
+  finally { await b.close().catch(() => {}); srv.close(); }
+}
+const FAUX_IDB = () => {
+  const vraiOpen = IDBFactory.prototype.open, PRE = 'faux-idb:';
+  const racine = () => navigator.storage.getDirectory();
+  async function relire(cle) {
+    const brut = localStorage.getItem(PRE + cle); if (brut == null) return undefined;
+    const v = JSON.parse(brut); if (!v.opfs) return v.val;
+    let d = await racine();
+    for (const nom of v.opfs) {
+      try { d = await d.getDirectoryHandle(nom); }
+      // dossier supprimé depuis : on rend un lien « mort », comme le ferait IndexedDB
+      catch (e) { const parent = d; d = await parent.getDirectoryHandle(nom, { create: true }); await parent.removeEntry(nom, { recursive: true }); return d; }
+    }
+    return d;
+  }
+  async function ranger(val, cle) {
+    if (val && typeof val === 'object' && typeof val.queryPermission === 'function')
+      localStorage.setItem(PRE + cle, JSON.stringify({ opfs: (await (await racine()).resolve(val)) || [val.name] }));
+    else localStorage.setItem(PRE + cle, JSON.stringify({ val: val }));
+  }
+  IDBFactory.prototype.open = function(nom) {
+    if (nom !== 'rt-recap') return vraiOpen.apply(this, arguments);
+    const req = {}, plusTard = (o) => setTimeout(() => { if (o.onsuccess) o.onsuccess({ target: o }); }, 0);
+    const db = { createObjectStore() {}, close() {},
+      transaction() {
+        const tx = {}, ops = [];
+        tx.objectStore = () => ({
+          get(cle) { const q = {}; ops.push(relire(cle).then(v => { q.result = v; plusTard(q); })); return q; },
+          put(val, cle) { const q = {}; ops.push(ranger(val, cle).then(() => plusTard(q))); return q; },
+          delete(cle) { const q = {}; localStorage.removeItem(PRE + cle); plusTard(q); return q; }
+        });
+        setTimeout(() => Promise.all(ops).then(() => { if (tx.oncomplete) tx.oncomplete({ target: tx }); },
+          e => { tx.error = e; if (tx.onerror) tx.onerror({ target: tx }); }), 0);
+        return tx;
+      } };
+    setTimeout(() => {
+      req.result = db;
+      if (!localStorage.getItem(PRE + 'base')) { localStorage.setItem(PRE + 'base', '1'); if (req.onupgradeneeded) req.onupgradeneeded({ target: req }); }
+      if (req.onsuccess) req.onsuccess({ target: req });
+    }, 0);
+    return req;
+  };
+};
 async function navigateur() {
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const opts = { executablePath: executable() };
+  const faux = await idbPlante(opts);
+  if (faux) console.log('(navigateur de test : lien vers le dossier imité, voir commun.js)');
+  const b = await chromium.launch(opts);
+  if (faux) {
+    // tous les contextes du test (y compris ceux qu'il crée lui-même) reçoivent l'imitation
+    const nc = b.newContext.bind(b);
+    b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(FAUX_IDB); return c; };
+    b.newPage = async (o) => (await b.newContext(o)).newPage();
+  }
   const ctx = await b.newContext({ acceptDownloads: true });
   return { b, ctx };
 }

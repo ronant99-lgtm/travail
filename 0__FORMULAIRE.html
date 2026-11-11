@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v88)</title>
-<meta name="formulaire-rt-version" content="88">
+<title>Fiche Patient — Radiothérapie (v89)</title>
+<meta name="formulaire-rt-version" content="89">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -3325,12 +3325,17 @@ function autoNiveauxDoses() {
 function calcSuivi() {
   const fin = document.getElementById('date-fin').value;
   if (!fin) return;
-  const base = new Date(fin);
+  // v89 : calcul sur le calendrier seul (sans heure). L'ancien calcul passait par l'heure
+  // universelle et rendait la veille quand la fin tombait en heure d'hiver et le suivi en
+  // heure d'été (10/02 + 3 mois → 09/05). Mois plus court : dernier jour du mois (31/08 + 6 mois → 28/02).
+  const p = fin.split('-').map(Number);
+  if (p.length !== 3 || p.some(isNaN)) return;
   const add = m => {
-    if (!m || isNaN(parseInt(m))) return '';
-    const r = new Date(base);
-    r.setMonth(r.getMonth() + parseInt(m));
-    return r.toISOString().split('T')[0];
+    const n = parseInt(m);
+    if (!m || isNaN(n)) return '';
+    const cible = new Date(p[0], p[1] - 1 + n, 1);
+    const dernier = new Date(cible.getFullYear(), cible.getMonth() + 1, 0).getDate();
+    return cible.getFullYear() + '-' + String(cible.getMonth() + 1).padStart(2, '0') + '-' + String(Math.min(p[2], dernier)).padStart(2, '0');
   };
   const d1 = document.getElementById('s1-delai').value;
   const d2 = document.getElementById('s2-delai').value;
@@ -3657,8 +3662,10 @@ function reirrCompute(r) {
   var ab   = parseFloat(r.ab) || null;
   var nAnt = reirrAntFx();
   var nNew = reirrNewFx();
-  var eqdAnt = (r.eqdAntOvr !== '' && r.eqdAntOvr != null) ? parseFloat(r.eqdAntOvr) : eqd2(r.dAnt, nAnt, ab);
-  var eqdNew = (r.eqdNewOvr !== '' && r.eqdNewOvr != null) ? parseFloat(r.eqdNewOvr) : eqd2(r.dNew, nNew, ab);
+  // EQD2 forcé : lu avec la virgule décimale (v89 ; « 45,5 » était lu 45)
+  var ovrAnt = reirrOvr(r.eqdAntOvr), ovrNew = reirrOvr(r.eqdNewOvr);
+  var eqdAnt = ovrAnt !== null ? ovrAnt : eqd2(r.dAnt, nAnt, ab);
+  var eqdNew = ovrNew !== null ? ovrNew : eqd2(r.dNew, nNew, ab);
   // EQD2 de la dose validée : calculée pour l'affichage/le report, sans effet sur le cumul
   var eqdNewVal = eqd2(r.dNewVal, nNew, ab);
   var plaf   = parseFloat(r.plafond);
@@ -3669,7 +3676,13 @@ function reirrCompute(r) {
   var over   = (plaf !== null && cumul !== null && cumul > plaf);
   return { ab:ab, eqdAnt:eqdAnt, eqdNew:eqdNew, eqdNewVal:eqdNewVal,
            plafond:plaf, budget:budget, maxPhys:maxPhys, cumul:cumul, over:over,
-           ovrAnt:(r.eqdAntOvr !== '' && r.eqdAntOvr != null), ovrNew:(r.eqdNewOvr !== '' && r.eqdNewOvr != null) };
+           ovrAnt:ovrAnt !== null, ovrNew:ovrNew !== null };
+}
+// Valeur d'un EQD2 forcé : nombre (virgule ou point), ou null si vide ou illisible
+function reirrOvr(v) {
+  if (v === '' || v == null) return null;
+  var x = parseFloat(String(v).replace(',', '.').trim());
+  return isNaN(x) ? null : x;
 }
 
 function toggleReirr() {
@@ -3852,7 +3865,9 @@ function forcerEQD2(idx, champ) {
   var actuel = arr[idx][champ] || '';
   var v = prompt('Forcer l\'EQD2 (Gy) — laisser vide pour revenir au calcul automatique :', actuel);
   if (v === null) return;
-  arr[idx][champ] = v.trim();
+  v = v.trim().replace(',', '.');
+  if (v !== '' && reirrOvr(v) === null) { alert('Valeur non reconnue : saisir un nombre (ex. 45,5), ou laisser vide pour revenir au calcul automatique.'); return; }
+  arr[idx][champ] = v === '' ? '' : String(reirrOvr(v));
   setReirr(arr);
   renderReirrTable();
   genereMotOAR();
