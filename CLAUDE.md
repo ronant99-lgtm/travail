@@ -13,7 +13,7 @@
 | `RT.html` | Récap automatique. Lit les fiches de `M:\patients` via l'accès direct au dossier ; gère le cycle de vie (classer, sans suite, à revoir). |
 | `FICHE_PATIENT_vN.html` | Suivi au long cours d'un patient (plusieurs traitements). |
 | `recap-v7.html`, `transmissions-v8.html` | Anciens outils (stockage dans le navigateur, import manuel). `RT.html` remplace le Récap. |
-| `extraire_stats.html` | Statistiques et export CSV à partir des fiches (v3, 16/10/2026 : plus les lignes de `post cslt.xlsx` collées depuis Excel, et thème « 0 — Bilan d'activité » ; v4, 17/10/2026 : « Valeurs trouvées » pour harmoniser l'Excel). |
+| `extraire_stats.html` | Statistiques et export CSV à partir des fiches (v3, 16/10/2026 : plus les lignes de `post cslt.xlsx` collées depuis Excel, et thème « 0 — Bilan d'activité » ; v4, 17/10/2026 : « Valeurs trouvées » pour harmoniser l'Excel ; v5, 11/11/2026 : EQD2 forcé lu avec la virgule, comme le Formulaire v89). |
 | `CTCAE_v6_cotation.html`, `CIM10_cotation.html` | Outils de cotation, liés depuis le Formulaire et la Fiche patient (chemins `file:///M:/patients/…`). |
 | `gradient_sbrt_vN.html` | Gradient SBRT pulmonaire : RTOG/VALOR + référence interne du GI de Paddick (v4 : objectifs à partir du PTV, puis validation). Le Formulaire en a sa propre copie (bloc « Conformité / gradient » du tableau OAR, fonctions `conform…`) : la garder alignée. L'ancienne ligne `_conform: 'gi_rtog'` (v75 → v83) reste dans les données des fiches mais n'est plus affichée. |
 | `COG_LTFU_RadiationLateEffects.html` | Recommandations COG de suivi à long terme (intégration à venir). |
@@ -22,6 +22,7 @@
 | `outils/verifier_templates.js`, `rapport_templates.md` | Vérification des templates et rapport lisible sur GitHub. |
 | `test_etape_C.html` | Test de faisabilité de l'étape C (validé le 11/10/2026 sous Edge 119). |
 | `outils/tests_stats/excel.js` | Test des lignes Excel dans `extraire_stats.html` (faux patients). |
+| `outils/tests_calculs/calculs.js` | Test des calculs du Formulaire sur des cas de référence, **à l'heure de Paris** (dates de suivi, EQD2 et son inverse, cumul de ré-irradiation, EQD2 forcé). Début de l'étape 6 : à compléter (PENTEC, conformité). |
 | `outils/tests_etape_C/` | Tests automatiques de l'étape C : `fidelite.js`, `scenarios.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js` (voir son `README.md`). |
 | `anciennes_versions/` | Formulaires **vierges** des anciennes versions (v18 → v77), pour tester la lecture des anciennes fiches. Voir son `README.md` (champs apparus selon la version). Jamais pour créer une fiche. |
 
@@ -81,12 +82,16 @@
 - Groupe d'affichage **« En attente ttt »** (`groupeAffichage`) : patient en dosimétrie dont l'étape dosimétrie est validée. L'étape enregistrée reste `dosimetrie` ; seul l'affichage change (Récap, filtres, frise, export).
 
 ## Méthode de travail
-- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions). État au 05/11/2026 : Formulaire **v88** (contraintes encéphale en stéréotaxie alignées sur le MO neuro 2026), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
-- **Préparer les tests dans une nouvelle session** (le scratchpad est vide à chaque session) : `cd <scratchpad> && npm init -y && npm install playwright-core`, puis lancer depuis la racine du dépôt avec `NODE_PATH=<scratchpad>/node_modules`. Exemples :
-  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ;
-  - `NODE_PATH=<scratchpad>/node_modules node outils/verifier_templates.js` ;
-  - `NODE_PATH=<scratchpad>/node_modules node outils/tests_stats/excel.js` (après toute modification d'`extraire_stats.html`).
-  Ne jamais lancer `playwright install` : Chromium est déjà là (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
+- **Où en est-on ?** Lire d'abord `PROJET_LONG_TERME.md` : § 10 (étapes livrées, en cours, à venir), § 10 bis (étape C en détail), § 12 (décisions), § 14 (revue d'ensemble du 11/11/2026 et pistes pour la Fiche patient). État au 11/11/2026 : Formulaire **v89** (dates de suivi et EQD2 forcé corrigés), étape C terminée (C3 à tester sur M:) ; prochaine étape possible : 4 (vue patient).
+- **Préparer les tests dans une nouvelle session** : Playwright et Chromium sont déjà installés dans le bac à sable ; rien à installer. Lancer depuis la racine du dépôt avec `NODE_PATH=/opt/node-tools/node_modules` (ou, à défaut, le dossier `node_modules` qui contient `playwright-core`). Exemples :
+  - `NODE_PATH=/opt/node-tools/node_modules node outils/tests_etape_C/scenarios.js` (idem `fidelite.js`, `anciennes.js`, `bibliotheque.js`, `reprise.js`, `ouverture.js`, `en_cours.js`) ; `TESTS_C_DIR` choisit le dossier temporaire ; `anciennes.js` dure une dizaine de minutes ;
+  - `NODE_PATH=/opt/node-tools/node_modules node outils/verifier_templates.js` ;
+  - `NODE_PATH=/opt/node-tools/node_modules node outils/tests_stats/excel.js` (après toute modification d'`extraire_stats.html`) ;
+  - `NODE_PATH=/opt/node-tools/node_modules node outils/tests_calculs/calculs.js` (après toute modification d'un calcul du Formulaire).
+  Ne jamais lancer `playwright install`, et **ne pas installer un autre `playwright-core`** (`npm install`) : une version plus récente ne trouve pas le Chromium du bac à sable. Les scripts trouvent seuls le navigateur (`CHROME_PATH` pour en imposer un).
+- **Pièges du bac à sable (11/11/2026)** :
+  - son Chromium (153) **plante** en relisant dans IndexedDB le lien vers un dossier OPFS (ce que font `RT.html` et le Formulaire pour retrouver M:) : `commun.js` le détecte et imite alors la base `rt-recap` dans les tests. Ce n'est pas un défaut des outils ;
+  - il est à l'**heure universelle**, alors que l'hôpital est à l'heure de Paris : tout test d'un calcul de date doit ouvrir le navigateur avec `timezoneId: 'Europe/Paris'` (c'est ainsi qu'a été trouvé le décalage d'un jour corrigé en v89). Ne jamais calculer une date avec `toISOString()`.
 - Développer sur la branche indiquée par la session ; **une PR par lot de changements**, que l'utilisateur fusionne. Repartir de `origin/main` après chaque fusion.
 - **Tester avant chaque PR**, dans Chromium headless (`playwright-core` dans le scratchpad, exécutable `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`) :
   - générer de vraies fiches avec le Formulaire (remplir les champs, puis `sauvegarderFiche()` et récupérer le téléchargement) ;
@@ -100,4 +105,5 @@
 - **Étape 2 « C » (enregistrement direct dans M:)** : C0, C1, C2 validés ; C3 (« 🔎 Patient déjà traité » → « Nouveau traitement pour ce patient ») livré, à tester sur M:. Ensuite, selon la feuille de route : étape 4 (vue patient, `post cslt.xlsx`, OAR antérieurs, COG), étape 5 (Transmissions et Statistiques dans l'application). `PROJET_LONG_TERME.md`, § 10 et § 10 bis.
 - Mise en page du courrier : « le patient » / « la patiente » selon le sexe saisi (reportée).
 - Dose dans l'aperçu du CR en cours écrite avec un point (« 23.4 Gy ») : passage à la virgule proposé, non demandé.
+- **Revue du 11/11/2026** (`PROJET_LONG_TERME.md`, § 14) : points relevés et non modifiés, en attente de décision — rendez-vous Outlook du Formulaire et de la Fiche patient (nom complet et indication, alors que `RT.html` n'écrit que le n° de dossier et les initiales) ; Fiche patient (enregistrement par téléchargement, traitements recopiés, multi-lésions non affichées, « + n mois » qui déborde en fin de mois).
 - Template POAN : référence ASTRO restée en brouillon (DOI manquant), à corriger par l'utilisateur dans l'éditeur.

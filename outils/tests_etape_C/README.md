@@ -1,6 +1,7 @@
 # Tests de l'étape C (Formulaire v78 et fiches au format 2)
 
-Patients **fictifs** uniquement. Lancer depuis la racine du dépôt, avec `playwright-core` installé quelque part :
+Patients **fictifs** uniquement. Lancer depuis la racine du dépôt, avec `playwright-core` installé quelque part
+(dans le bac à sable Claude : `NODE_PATH=/opt/node-tools/node_modules`, rien à installer) :
 
 ```
 NODE_PATH=<…>/node_modules node outils/tests_etape_C/fidelite.js
@@ -23,3 +24,11 @@ NODE_PATH=<…>/node_modules node outils/tests_etape_C/en_cours.js
 | `anciennes.js` | Pour chaque Formulaire de `anciennes_versions/` : fiche fictive créée avec cette version, reprise par le Formulaire actuel (comparaison champ par champ), passage au nouveau format, original gardé, relecture et lecture par `RT.html`. |
 
 Résultat attendu (11/10/2026) : aucune différence pour v41 à v77. Pour v18 à v22, la « localisation » (une liste à l'époque, un champ calculé aujourd'hui) et la liste d'OAR qui en découle sont recalculées par le Formulaire actuel ; l'original reste dans `_rt\sauvegardes\conversions\`.
+
+## Navigateur de test (11/11/2026)
+
+`commun.js` choisit le navigateur : `CHROME_PATH` s'il est donné, sinon l'ancien Chromium du bac à sable s'il existe encore, sinon celui de Playwright.
+
+Le Chromium 153 du bac à sable **plante** quand une page relit dans IndexedDB le « lien » vers un dossier OPFS — ce que font `RT.html` et le Formulaire pour retrouver `M:\patients`. Ce n'est pas un défaut des outils (Edge 119 et le vrai lecteur M: ne sont pas concernés). `commun.js` fait donc un essai au démarrage ; si le navigateur plante, il remplace la base `rt-recap`, **dans les tests seulement**, par une imitation qui garde le chemin du dossier au lieu du lien. Le test affiche alors « lien vers le dossier imité ».
+
+Les calculs de dates se testent à l'heure de Paris : `outils/tests_calculs/calculs.js`.
