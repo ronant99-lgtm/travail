@@ -45,3 +45,6 @@ Testé le 11/10/2026 avec `outils/tests_etape_C/anciennes.js` : une fiche créé
 - **v41 à v77 : aucune différence.**
 - **v18 à v22** : la « localisation » était une liste ; le Formulaire actuel la calcule autrement et recalcule la liste d'OAR avec ses propres tables. L'original reste dans `_rt\sauvegardes\conversions\`.
 
+
+## Ancienne Fiche patient (v7)
+`FICHE_PATIENT_v7.html` est la Fiche patient d'avant le 11/11/2026 (enregistrement par téléchargement, traitements importés à la main). Elle sert seulement à fabriquer d'anciennes fiches patients fictives pour `outils/tests_suivi/suivi.js`, qui vérifie que `FICHE_PATIENT.html` (v8) les lit et les convertit sans rien perdre. Elle n'est pas un Formulaire : `anciennes.js` l'ignore.

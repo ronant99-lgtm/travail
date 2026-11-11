@@ -73,7 +73,7 @@ const REMPLIR = () => {
   const ancienModifie = ancien.replace('Note de départ', 'Note modifiée');
   const lecteurs = [
     ['RT.html', t => { const r = parseFicheRT(t, 'x.html'); if (r) { delete r.id; delete r.importedAt; delete r._importedAt; } return r; }],
-    ['FICHE_PATIENT_v7.html', t => { const r = parseFicheTraitement(t, 'x.html'); if (r) { delete r.id; delete r.importeLe; } return r; }],
+    ['FICHE_PATIENT.html', t => { const r = parseFicheTraitement(t, 'x.html'); if (r) { delete r.id; delete r.importeLe; } return r; }],
     ['extraire_stats.html', t => { const r = extraire(t, 'x.html', 0); return r; }]
   ];
   for (const [page, fn] of lecteurs) {

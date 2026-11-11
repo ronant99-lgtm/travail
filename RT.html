@@ -866,7 +866,8 @@ body {
 .rt-rech-res { max-height:55vh; overflow-y:auto; margin:6px 0 10px; }
 .rt-rech-pat { border:1px solid var(--card-border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
 .rt-rech-tete { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between; margin-bottom:6px; }
-.rt-rech-tete .btn-primary { font-size:12.5px; padding:6px 12px; margin:0; }
+.rt-rech-tete .btn-primary, .rt-rech-tete .btn-secondary { font-size:12.5px; padding:6px 12px; margin:0; }
+.rt-rech-actions { display:flex; gap:6px; flex-wrap:wrap; }
 .rt-rech-ligne { display:flex; gap:10px; align-items:baseline; font-size:13px; padding:5px 0; border-top:1px dashed var(--card-border); }
 .rt-rech-ligne .rt-rech-dos { flex:0 0 92px; font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
 .rt-rech-ligne .rt-rech-txt { flex:1; }
@@ -928,6 +929,7 @@ body {
     <button class="btn-danger" onclick="resetAll()">⟲ Repartir à zéro</button>
     <button class="btn-secondary" id="btn-frise" onclick="toggleFriseView()">📅 Frise</button>
     <button class="btn-secondary" id="btn-sans-suite" onclick="toggleSansSuite()" title="Fiches du dossier « sans ttt »">🗂 Sans suite</button>
+    <button class="btn-secondary" onclick="ouvrirSuivis()" title="Patients suivis après leur radiothérapie (dossier « fiches patients ») : prochaines échéances, consultations de suivi">🩺 Suivis</button>
     <div class="action-spacer"></div>
     <span class="rt-statut" id="rt-statut" onclick="afficherDetailsLecture()" title="Détails de la dernière lecture"></span>
     <input class="search-input" id="search-box" placeholder="Rechercher un patient…" oninput="applyFilters()">
@@ -1513,6 +1515,7 @@ const FICHES_BASE_URL = 'file:///M:/patients/';
 // Étape C : toute fiche (ancienne ou nouvelle) s'ouvre dans le Formulaire actuel, qui l'enregistre
 // directement dans M: (une ancienne fiche n'est réécrite au nouveau format que si on la modifie).
 const FORMULAIRE_FICHIER = '0__FORMULAIRE.html';
+const FICHE_PATIENT_FICHIER = 'FICHE_PATIENT.html';   // nom fixe : les fiches de suivi l'ouvrent par ce nom
 function ouvrirDansFormulaire(chemin) {
   window.open(FICHES_BASE_URL + FORMULAIRE_FICHIER + (chemin ? '?fiche=' + encodeURIComponent(chemin) : ''), '_blank');
 }
@@ -3250,7 +3253,8 @@ function rechAfficher(zone, q) {
   zone.innerHTML = RECH.slice(0, 30).map(function(p, i) {
     return '<div class="rt-rech-pat"><div class="rt-rech-tete"><span><b>' + escHtml(p.nom) + '</b>'
       + (p.dossier ? ' · ' + escHtml(p.dossier) : '') + (p.ddn ? ' · DDN ' + rechDate(p.ddn) : '') + '</span>'
-      + '<button class="btn-primary" onclick="rechNouveau(' + i + ')">📝 Nouveau traitement pour ce patient</button></div>'
+      + '<span class="rt-rech-actions"><button class="btn-secondary" onclick="rechSuivi(' + i + ')" title="Fiche patient : préparer et saisir une consultation de suivi, éditer le compte rendu">🩺 Suivi de ce patient</button>'
+      + '<button class="btn-primary" onclick="rechNouveau(' + i + ')">📝 Nouveau traitement pour ce patient</button></span></div>'
       + p.fiches.map(function(f, j) {
           var r = f.r, dos = f.chemin.indexOf('/') < 0 ? '' : f.chemin.slice(0, f.chemin.indexOf('/'));
           var quand = r.debut ? 'du ' + rechDate(r.debut) + (r.fin ? ' au ' + rechDate(r.fin) : '') : (r.consult ? 'consultation du ' + rechDate(r.consult) : 'dates non renseignées');
@@ -3265,13 +3269,20 @@ function rechNouveau(i) {
   var p = RECH[i]; if (!p) return;
   window.open(FICHES_BASE_URL + FORMULAIRE_FICHIER + '?' + p.fiches.map(function(f) { return 'reprise=' + encodeURIComponent(f.chemin); }).join('&'), '_blank');
 }
+// Fiche patient (suivi) : elle lit elle-même les fiches de traitement du patient, sans les modifier
+function rechSuivi(i) {
+  var p = RECH[i]; if (!p) return;
+  window.open(FICHES_BASE_URL + FICHE_PATIENT_FICHIER + '?' + p.fiches.map(function(f) { return 'fiches=' + encodeURIComponent(f.chemin); }).join('&'), '_blank');
+}
+function ouvrirSuivis() { window.open(FICHES_BASE_URL + FICHE_PATIENT_FICHIER, '_blank'); }
 async function ouvrirRecherche() {
   if (!DIR) return;
   var fond = document.createElement('div');
   fond.className = 'rt-boot';
   fond.innerHTML = '<div class="rt-boot-card rt-rech-card"><h2>🔎 Patient déjà traité</h2>'
     + '<p>Nom ou n° de dossier. Recherche dans les fiches en cours, « ' + escHtml(DOSSIER_CLOS) + ' » et « ' + escHtml(DOSSIER_SANS_SUITE) + ' ».\n'
-    + '« Nouveau traitement pour ce patient » ouvre un Formulaire vierge qui reprend son identité et ses antécédents de radiothérapie.</p>'
+    + '« Nouveau traitement pour ce patient » ouvre un Formulaire vierge qui reprend son identité et ses antécédents de radiothérapie.\n'
+    + '« Suivi de ce patient » ouvre sa fiche de suivi (consultations de surveillance, compte rendu).</p>'
     + '<input type="search" class="rt-rech-q" placeholder="Ex : dupont, 123456…" autocomplete="off">'
     + '<div class="rt-rech-etat"></div><div class="rt-rech-res"></div>'
     + '<div class="rt-btns"><button class="btn-secondary rt-fermer">Fermer</button></div></div>';
