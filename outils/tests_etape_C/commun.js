@@ -9,7 +9,7 @@ const TMP = process.env.TESTS_C_DIR || path.join(os.tmpdir(), 'tests_etape_C');
 const SRV = path.join(TMP, 'srv'), OUT = path.join(TMP, 'out');
 (function preparer() {
   fs.mkdirSync(path.join(SRV, 'patients', 'anciennes'), { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
-  ['0__FORMULAIRE.html', 'RT.html', 'FICHE_PATIENT_v7.html', 'extraire_stats.html'].forEach(f => fs.copyFileSync(path.join(DEPOT, f), path.join(SRV, 'patients', f)));
+  ['0__FORMULAIRE.html', 'RT.html', 'FICHE_PATIENT.html', 'extraire_stats.html'].forEach(f => fs.copyFileSync(path.join(DEPOT, f), path.join(SRV, 'patients', f)));
   fs.readdirSync(path.join(DEPOT, 'anciennes_versions')).filter(f => /\.html$/.test(f))
     .forEach(f => fs.copyFileSync(path.join(DEPOT, 'anciennes_versions', f), path.join(SRV, 'patients', 'anciennes', f)));
 })();

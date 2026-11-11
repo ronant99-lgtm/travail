@@ -2,7 +2,7 @@ const C = require('./commun.js'), fs = require('fs'), path = require('path');
 const PORT = 8775, base = 'http://127.0.0.1:' + PORT + '/patients/';
 (async () => {
   const srv = C.serveur(PORT), { b, ctx } = await C.navigateur();
-  const versions = fs.readdirSync(C.SRV + '/patients/anciennes').filter(n => /\.html$/.test(n) && (!process.argv[2] || new RegExp(process.argv[2]).test(n)))
+  const versions = fs.readdirSync(C.SRV + '/patients/anciennes').filter(n => /\.html$/.test(n) && /formulaire/i.test(n) && (!process.argv[2] || new RegExp(process.argv[2]).test(n)))
     .sort((x, y) => parseInt(x.match(/v(\d+)/)[1]) - parseInt(y.match(/v(\d+)/)[1]));
   const g = await ctx.newPage(); g.on('dialog', d => d.accept());
   await g.goto(base + '0__FORMULAIRE.html'); await C.preparerM(g);

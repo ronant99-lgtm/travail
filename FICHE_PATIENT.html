@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche patient — Suivi de radiothérapie (v8)</title>
+<meta name="fiche-patient-version" content="8">
+<style>
+  :root {
+    --navy:   #0D2137;
+    --blue:   #1F4E79;
+    --mid:    #2E6FA3;
+    --light:  #D6E4F0;
+    --pale:   #EBF4FC;
+    --amber:  #B8560B;
+    --amber-bg: #FFF3E0;
+    --green:  #1B6B3A;
+    --green-bg: #E8F5EE;
+    --red:    #991B1B;
+    --red-bg: #FDECEC;
+    --border: #C8DCF0;
+    --text:   #0D1F2D;
+    --muted:  #5A7A96;
+    --bg:     #F4F8FC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  header {
+    background: var(--navy); color: #fff; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+  header .sub { font-size: 11px; color: #9FBAD4; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    border: none; border-radius: 7px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: filter .12s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+  .btn-danger { background: var(--red); color: #fff; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; background: var(--navy); padding: 0 24px; }
+  .tab {
+    background: transparent; border: none; color: #9FBAD4; padding: 10px 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px 8px 0 0; font-family: inherit;
+  }
+  .tab.active { background: var(--bg); color: var(--navy); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin-bottom: 12px; font-weight: 700;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-family: inherit; font-size: 13.5px; background: #fff; color: var(--text);
+  }
+  .field textarea { min-height: 60px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--light); border-color: var(--mid); }
+
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-blue { background: var(--pale); color: var(--blue); }
+  .pill-gray { background: #EEF1F4; color: var(--muted); }
+
+  /* Traitement cards */
+  .ttt-card { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+  .ttt-head {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer;
+    background: var(--pale); flex-wrap: wrap;
+  }
+  .ttt-head:hover { background: var(--light); }
+  .ttt-title { font-weight: 700; font-size: 14px; color: var(--navy); flex: 1; min-width: 200px; }
+  .ttt-body { padding: 14px 16px; display: none; border-top: 1px solid var(--border); }
+  .ttt-card.open .ttt-body { display: block; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 4px 12px; font-size: 13px; margin-bottom: 10px; }
+  .kv dt { color: var(--muted); font-weight: 600; }
+  .kv dd { color: var(--text); }
+
+  /* Suivi entries */
+  .entry { border: 1px solid var(--border); border-left: 4px solid var(--mid); border-radius: 8px; background: #fff; padding: 12px 14px; margin-bottom: 10px; }
+  .entry-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .entry-date { font-weight: 700; color: var(--navy); font-size: 13.5px; }
+  .entry-tox { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tox-chip { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: var(--pale); color: var(--blue); font-weight: 600; }
+  .tox-chip.g0 { background: #EEF1F4; color: var(--muted); }
+  .tox-chip.g1 { background: var(--green-bg); color: var(--green); }
+  .tox-chip.g2 { background: var(--amber-bg); color: var(--amber); }
+  .tox-chip.g3, .tox-chip.g4, .tox-chip.g5 { background: var(--red-bg); color: var(--red); }
+  .entry-text { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
+  .entry-next { font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 6px; }
+  .entry-actions { margin-left: auto; display: flex; gap: 6px; }
+
+  /* Formulaire d'entrée */
+  #entry-form { border: 2px solid var(--mid); border-radius: 10px; background: #fff; padding: 16px; margin-bottom: 16px; display: none; }
+  .tox-row { display: grid; grid-template-columns: 1fr 170px 130px 30px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .tox-row .item-name { font-size: 13px; }
+  .tox-row .last-grade { font-size: 11px; color: var(--muted); }
+  .tox-row select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 12.5px; }
+  .tox-del { background: none; border: none; color: var(--red); cursor: pointer; font-size: 15px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 16px 0 6px; }
+
+  /* État général (PS/OMS · Poids · EVA) */
+  .eg-grid { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 10px; }
+  .eg-grid .field label { font-size: 10.5px; }
+  .eg-grid input { padding: 6px 9px; }
+
+  /* Prochaines échéances — calqué sur la section 6 « Organisation du suivi » */
+  .ech-block { margin-top: 6px; }
+  .ech-head, .ech-row {
+    display: grid;
+    grid-template-columns: 120px 130px 1.3fr 1.2fr 1fr;
+    gap: 8px; align-items: start;
+  }
+  .ech-head { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; padding: 0 2px; }
+  .ech-row { padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--pale); }
+  .ech-row.ech-rt { border-left: 3px solid var(--mid); }
+  .ech-tag { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .ech-row select, .ech-row input {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+    font-family: inherit; font-size: 12.5px; background: #fff; color: var(--text);
+  }
+  .ech-row .ech-autre { margin-top: 4px; display: none; }
+  .ics-mini {
+    margin-top: 4px; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--mid); background: #fff; color: var(--mid);
+    border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .ics-mini:hover { background: var(--pale); }
+  .ics-mini svg { width: 11px; height: 11px; }
+  @media (max-width: 780px) {
+    .ech-head { display: none; }
+    .ech-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Échéances dans une entrée de suivi enregistrée */
+  .entry-echs { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .entry-ech { font-size: 12px; color: var(--amber); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .entry-eg { font-size: 12.5px; margin-top: 4px; color: var(--text); }
+  .entry-eg b { color: var(--navy); }
+
+  a.file-link { color: var(--blue); font-weight: 600; text-decoration: none; font-size: 12.5px; }
+  a.file-link:hover { text-decoration: underline; }
+  a.ctcae-link { font-size: 11px; color: var(--muted); text-decoration: underline; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 13.5px; }
+
+  /* Frise */
+  #frise-wrap { overflow-x: auto; }
+  #frise-wrap svg { min-width: 700px; width: 100%; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: #fff; padding: 10px 20px; border-radius: 8px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend span::before { content: '●'; margin-right: 4px; }
+  .lg-rc::before { color: var(--green); } .lg-rp::before { color: #7CB342; }
+  .lg-st::before { color: var(--mid); } .lg-pg::before { color: var(--red); }
+  .lg-ne::before { color: #9E9E9E; } .lg-ft::before { color: var(--navy); }
+  .lg-ech::before { color: var(--amber); content: '◆'; }
+
+  /* ── v8 ── */
+  .hdr-btn { background: transparent; color: #D6E4F0; border: 1px solid #4A6A88; }
+  #m-barre { background: var(--pale); border-bottom: 1px solid var(--border); padding: 7px 24px; font-size: 12.5px; color: var(--blue); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #m-barre.ok { background: var(--green-bg); color: var(--green); }
+  #m-barre.alerte { background: var(--red-bg); color: var(--red); font-weight: 600; }
+  #m-barre.attente { background: var(--amber-bg); color: var(--amber); }
+  #m-barre button { border: 1px solid currentColor; background: #fff; color: inherit; border-radius: 6px; padding: 3px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+  #m-voile { position: fixed; inset: 0; background: rgba(13,33,55,.55); display: none; align-items: center; justify-content: center; z-index: 50; }
+  #m-voile .boite { background: #fff; border-radius: 12px; padding: 22px 26px; max-width: 560px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  #m-voile-texte { white-space: pre-wrap; font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+  #m-voile-boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bloc { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; }
+  .source { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .rt-ligne { border-left: 4px solid var(--blue); background: var(--pale); border-radius: 0 8px 8px 0; padding: 10px 14px; margin-bottom: 10px; }
+  .rt-ligne .titre { font-weight: 700; color: var(--navy); font-size: 14px; }
+  .rt-ligne .quand { font-size: 12.5px; color: var(--blue); font-weight: 600; margin-bottom: 2px; }
+  .rt-ligne .detail { font-size: 13px; margin-top: 6px; }
+  .rt-ligne .detail b { color: var(--navy); }
+  .rt-ligne.introuvable { border-left-color: var(--muted); background: #F3F5F7; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .deux { grid-template-columns: 1fr; } }
+  .cr-apercu { font-family: Consolas, 'DM Mono', monospace; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; background: var(--pale); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .cr-options { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; align-items: center; }
+  .cr-options label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  table.liste { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.liste th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 10px; border-bottom: 2px solid var(--border); }
+  table.liste td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  table.liste tr.clic { cursor: pointer; }
+  table.liste tr.clic:hover td { background: var(--pale); }
+  table.oar { border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  table.oar th, table.oar td { border: 1px solid var(--border); padding: 3px 9px; text-align: left; }
+  table.oar th { background: var(--pale); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .aide { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .ech-ligne { font-size: 13px; padding: 3px 0; }
+  .ech-ligne.retard { color: var(--red); font-weight: 600; }
+  textarea.grand { min-height: 90px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="header-name">Fiche patient</h1>
+    <div class="sub">Suivi de radiothérapie<span id="header-dossier"></span></div>
+  </div>
+  <div class="header-actions">
+    <span id="header-statut"></span>
+    <button class="btn hdr-btn" id="btn-liste" onclick="allerListe()">📋 Tous les suivis</button>
+  </div>
+</header>
+<div id="m-barre"></div>
+
+<div class="tabs" id="tabs" style="display:none">
+  <button class="tab active" data-page="preparation" onclick="showPage('preparation', this)">Préparation</button>
+  <button class="tab" data-page="consultation" onclick="showPage('consultation', this)">Consultation et compte rendu</button>
+  <button class="tab" data-page="traitements" onclick="showPage('traitements', this)">Traitements (détail)</button>
+</div>
+
+<main>
+
+<!-- ══════════ LISTE DES SUIVIS ══════════ -->
+<div class="page" id="page-liste">
+  <div class="card">
+    <h2>Patients suivis</h2>
+    <p class="aide" style="margin-bottom:12px">Fiches de suivi du dossier <b>M:\patients\fiches patients</b>, la prochaine échéance en premier.
+      Pour suivre un nouveau patient : dans <b>RT.html</b>, « 🔎 Patient déjà traité », puis « 🩺 Suivi de ce patient ».</p>
+    <input id="liste-filtre" type="search" placeholder="Filtrer : nom ou n° de dossier…" oninput="rendreListe()" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font:inherit;margin-bottom:12px">
+    <div id="liste-zone" class="empty">Lecture…</div>
+  </div>
+</div>
+
+<!-- ══════════ PRÉPARATION ══════════ -->
+<div class="page" id="page-preparation">
+
+  <div class="card">
+    <h2>Identité</h2>
+    <div class="grid">
+      <div class="field"><label>Nom · Prénom</label><input id="id-nom" type="text" onchange="syncIdentity()"></div>
+      <div class="field"><label>N° dossier</label><input id="id-dossier" type="text" onchange="syncIdentity()"></div>
+      <div class="field"><label>Date de naissance</label><input id="id-ddn" type="date" onchange="syncIdentity()"></div>
+      <div class="field"><label>Statut</label>
+        <select id="id-statut" onchange="syncIdentity()">
+          <option value="vivant">Vivant</option>
+          <option value="decede">Décédé</option>
+          <option value="pdv">Perdu de vue</option>
+        </select>
+      </div>
+      <div class="field"><label>Date statut (si décès / PDV)</label><input id="id-date-statut" type="date" onchange="syncIdentity()"></div>
+    </div>
+  </div>
+
+  <div class="deux">
+    <div class="card">
+      <h2>Antécédents</h2>
+      <div class="field"><textarea id="ctx-atcd" class="grand" placeholder="Antécédents médicaux et chirurgicaux…" onchange="syncContexte()"></textarea></div>
+      <div class="source" id="ctx-atcd-source"></div>
+    </div>
+    <div class="card">
+      <h2>Traitements en cours aux dernières nouvelles</h2>
+      <div id="prep-ttt-cours" class="bloc"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Radiothérapie</h2>
+    <div id="prep-rt"></div>
+  </div>
+
+  <div class="deux">
+    <div class="card">
+      <h2>Dernière consultation de suivi</h2>
+      <div id="prep-derniere"></div>
+    </div>
+    <div class="card">
+      <h2>Suite prévue</h2>
+      <div id="prep-echeances"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Frise chronologique</h2>
+    <div id="frise-wrap"></div>
+    <div class="legend">
+      <span class="lg-ft">Fin de ttt</span><span class="lg-rc">RC</span><span class="lg-rp">RP</span>
+      <span class="lg-st">Stable</span><span class="lg-pg">Progression / récidive</span>
+      <span class="lg-ne">Non évaluée</span><span class="lg-ech">Prochaine échéance</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:6px">
+    <button class="btn btn-primary" onclick="nouvelleConsultation()">＋ Consultation de ce jour</button>
+  </div>
+</div>
+
+<!-- ══════════ CONSULTATION ══════════ -->
+<div class="page" id="page-consultation">
+  <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openEntryForm()">＋ Nouvelle consultation</button>
+    <a id="ctcae-link" class="ctcae-link" href="CTCAE_v6_cotation.html" target="_blank">Référentiel CTCAE ↗</a>
+  </div>
+
+  <div id="entry-form">
+    <div class="grid" style="margin-bottom:10px">
+      <div class="field"><label>Date</label><input id="ef-date" type="date" oninput="majApercuCR()"></div>
+      <div class="field"><label>Type</label>
+        <select id="ef-type" onchange="majApercuCR()">
+          <option value="consultation">Consultation</option>
+          <option value="appel">Appel</option>
+          <option value="imagerie">Imagerie</option>
+          <option value="rcp">RCP</option>
+          <option value="autre">Autre</option>
+          <option value="fin_ttt">Fin de traitement</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">État général du jour</div>
+    <div class="eg-grid">
+      <div class="field"><label>PS / OMS (0–4)</label><input id="ef-ps" type="number" min="0" max="4" step="1" placeholder="Ex : 1" oninput="majApercuCR()"></div>
+      <div class="field"><label>Poids (kg) <span id="ef-poids-avant" style="text-transform:none;font-weight:400"></span></label><input id="ef-poids" type="number" step="0.1" placeholder="Ex : 72" oninput="majApercuCR()"></div>
+      <div class="field"><label>EVA (0–10)</label><input id="ef-eva" type="number" min="0" max="10" step="1" placeholder="Ex : 2" oninput="majApercuCR()"></div>
+    </div>
+
+    <div class="field" style="margin-top:14px"><label>Traitements en cours ce jour <span id="ef-ttt-source" style="text-transform:none;font-weight:400"></span></label>
+      <textarea id="ef-ttt" placeholder="Traitements au jour de la consultation…" oninput="majApercuCR()"></textarea></div>
+
+    <div class="field" style="margin-top:14px"><label>Clinique et examens</label>
+      <textarea id="ef-texte" class="grand" placeholder="Interrogatoire, examen clinique, imagerie, biologie…" oninput="majApercuCR()"></textarea></div>
+
+    <div class="section-label">Tolérance — toxicités (CTCAE, grade 0 à 5) <a class="ctcae-link" href="CTCAE_v6_cotation.html" target="_blank">CTCAE ↗</a></div>
+    <div id="ef-tox-rows"></div>
+    <div style="display:flex;gap:8px;margin:8px 0 4px;align-items:center;flex-wrap:wrap">
+      <input id="ef-tox-libre" type="text" placeholder="Autre item (saisie libre)…" onkeydown="if(event.key==='Enter')addFreeTox()" style="flex:1;min-width:180px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px">
+      <button class="btn btn-ghost btn-sm" onclick="addFreeTox()">Ajouter</button>
+      <button class="btn btn-ghost btn-sm" onclick="pasteFromCTCAE()">📋 Coller la session CTCAE</button>
+    </div>
+    <textarea id="ef-ctcae-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CTCAE : les cotations sont ajoutées aussitôt."></textarea>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="field"><label>Efficacité — réponse tumorale</label>
+        <select id="ef-reponse" onchange="majApercuCR()">
+          <option value="">— Non évaluée —</option>
+          <option value="RC">Réponse complète</option>
+          <option value="RP">Réponse partielle</option>
+          <option value="stable">Stable</option>
+          <option value="progression">Progression</option>
+          <option value="recidive_locale">Récidive locale</option>
+          <option value="recidive_distance">Récidive à distance</option>
+          <option value="NE">Non évaluable</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px"><label>Conclusion</label>
+      <textarea id="ef-conclusion" placeholder="Synthèse, conduite à tenir…" oninput="majApercuCR()"></textarea></div>
+
+    <div class="section-label">Suite de la prise en charge <span style="font-weight:400;text-transform:none;letter-spacing:0">— le délai calcule la date à partir de la date de la consultation</span></div>
+    <div class="ech-block">
+      <div class="ech-head"><span>Délai</span><span>Date prévue</span><span>Interlocuteur</span><span>Imagerie</span><span>Statut</span></div>
+      <div id="ef-ech-rows"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-green" onclick="saveEntry()">Enregistrer la consultation</button>
+      <button class="btn btn-ghost" onclick="closeEntryForm()">Annuler</button>
+    </div>
+  </div>
+
+  <div class="card" id="cr-card" style="display:none">
+    <h2 id="cr-titre">Compte rendu</h2>
+    <div class="cr-options">
+      <span>Reprendre dans le compte rendu :</span>
+      <label><input type="checkbox" id="cr-opt-atcd" onchange="syncOptions()"> les antécédents</label>
+      <label><input type="checkbox" id="cr-opt-rappel" onchange="syncOptions()"> le rappel des radiothérapies</label>
+      <button class="btn btn-green btn-sm" onclick="copierCR()" style="margin-left:auto">Copier le texte</button>
+    </div>
+    <div id="cr-apercu" class="cr-apercu"></div>
+  </div>
+
+  <div id="suivi-list"></div>
+</div>
+
+<!-- ══════════ TRAITEMENTS ══════════ -->
+<div class="page" id="page-traitements">
+  <p class="aide" style="margin-bottom:12px">Les traitements sont <b>lus dans les fiches de traitement</b> à chaque ouverture (dossiers « en cours », « fin de ttt faite », « sans ttt » et racine) : rien n'est à importer, et une fiche corrigée est à jour ici.</p>
+  <div id="ttt-list"></div>
+</div>
+
+</main>
+
+<div id="m-voile"><div class="boite"><div id="m-voile-texte"></div><div id="m-voile-boutons"></div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════════════════════════════
+// FICHE PATIENT v8 — suivi d'un patient après radiothérapie
+//
+// • Les TRAITEMENTS sont lus en direct dans les fiches de traitement de M:\patients
+//   (« en cours », racine, « fin de ttt faite », « sans ttt ») : ils ne sont jamais modifiés.
+// • Seul le SUIVI est enregistré, dans M:\patients\fiches patients\Suivi_<dossier>_<Nom>.html :
+//   un petit fichier de données (#patient-data, JSON) plus un lanceur qui l'ouvre ici
+//   (FICHE_PATIENT.html?suivi=<chemin>). Les anciennes fiches patients (v7 et avant, outil
+//   complet recopié) se lisent de la même façon ; l'original est gardé à la première modification.
+// • Accès au dossier : le même que RT.html et le Formulaire (IndexedDB « rt-recap », clé « dossier »).
+// • Nom de fichier FIXE (FICHE_PATIENT.html) : les fiches de suivi l'ouvrent par ce nom.
+// ══════════════════════════════════════════════════════════════════════════════
+var OUTIL_FICHIER = 'FICHE_PATIENT.html';
+var FORMULAIRE_FICHIER = '0__FORMULAIRE.html';
+var DOSSIER_SUIVIS = 'fiches patients';
+var DOSSIERS_FICHES = ['en cours', '', 'fin de ttt faite', 'sans ttt'];   // '' = racine de M:\patients
+var LIB_DOSSIER = { 'en cours': 'en cours', '': 'en cours', 'fin de ttt faite': 'classé', 'sans ttt': 'sans suite' };
+var M_DOSSIER_SV = ['_rt', 'sauvegardes'];
+var M_JOURS_SAUVEGARDE = 30;
+var DELAI_ECRITURE_MS = 800;
+
+var D = null;      // données du suivi ouvert (null = liste des suivis)
+var M = { racine: null, lien: null, etat: '', sale: false, compteur: 0, minuterie: null, chaine: Promise.resolve(), heure: null, erreur: null, lecture: '' };
+
+// ── Utilitaires ──────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function jourISO(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayISO() { return jourISO(); }
+function heureHM(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtDate(d) {
+  if (!d) return '';
+  var p = String(d).split('-');
+  return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d);
+}
+function uid() { return 'x' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2600);
+}
+function gy(v) { return String(v).replace('.', ',') + ' Gy'; }
+function nonVide(v) { return v !== '' && v !== null && v !== undefined; }
+function initiales(nom) {
+  return String(nom || '').split(/[\s-]+/).filter(Boolean).map(function(w) { return w.charAt(0).toUpperCase() + '.'; }).join('');
+}
+// date + n mois, sur le calendrier (dernier jour du mois si le mois est plus court)
+function addMonthsISO(baseISO, n) {
+  var p = String(baseISO || '').split('-').map(Number);
+  if (p.length !== 3 || p.some(isNaN) || isNaN(n)) return '';
+  var c = new Date(p[0], p[1] - 1 + n, 1), dernier = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate();
+  return c.getFullYear() + '-' + pad2(c.getMonth() + 1) + '-' + pad2(Math.min(p[2], dernier));
+}
+function msDe(iso) { var p = String(iso).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+
+// ── Identitovigilance ────────────────────────────────────────────────────────
+function normNomId(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
+}
+function normDossier(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+// Même patient : même n° de dossier ; sans n° des deux côtés, même nom et même date de naissance
+function memePatient(a, b) {
+  if (!a || !b) return false;
+  var da = normDossier(a.dossier), db = normDossier(b.dossier);
+  if (da && db) return da === db;
+  if (normNomId(a.nom) !== normNomId(b.nom)) return false;
+  return !a.ddn || !b.ddn || a.ddn === b.ddn;
+}
+function identiteVide(i) { return !i || (!String(i.nom || '').trim() && !String(i.dossier || '').trim()); }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LECTURE D'UNE FICHE DE TRAITEMENT (Formulaire, tous formats) — lecture seule
+// ══════════════════════════════════════════════════════════════════════════════
+var REGION_NAMES = {
+  encephale: 'Encéphale / SNC', orl: 'ORL / Tête et cou', thorax: 'Thorax',
+  abdomen: 'Abdomen', pelvis: 'Pelvis', rachis: 'Rachis / Moelle', medullo: 'Médulloblastome / ICS'
+};
+var LOC_TO_REGION = {
+  'Cérébrale':'encephale','Tronc':'encephale','Cérébelleuse':'encephale','Méningée':'encephale',
+  'Cervicale':'orl','Sus-claviculaire':'orl',
+  'Pulmonaire':'thorax','Pleurale':'thorax','Médiastinale':'thorax','Ganglionnaire':'thorax',
+  'Hépatique':'abdomen','Pancréatique':'abdomen','Surrénalienne':'abdomen','Rénale':'abdomen',
+  'Moelle':'rachis','Osseuse':'rachis',
+  'Cutanée':'thorax','Musculaire':'thorax',
+  'Médulloblastome (ICS)':'medullo'
+};
+
+function parseFicheTraitement(htmlText, filename) {
+  var doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  function val(id) {
+    var el = doc.getElementById(id);
+    if (!el) return '';
+    if (el.tagName === 'SELECT') {
+      var opt = el.querySelector('option[selected]');
+      return opt ? (opt.hasAttribute('value') ? opt.getAttribute('value') : opt.textContent.trim()) : '';
+    }
+    if (el.tagName === 'TEXTAREA') return el.textContent || el.getAttribute('value') || '';
+    return el.getAttribute('value') || '';
+  }
+  function coche(id) { var el = doc.getElementById(id); return !!(el && el.hasAttribute('checked')); }
+  function jsonVal(id) { try { var a = JSON.parse(val(id) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+
+  var nom = val('nom');
+  if (!nom) return null;
+
+  var localisation = val('localisation');
+  var region = val('oar-region') || LOC_TO_REGION[localisation] || '';
+
+  // Section 6 — Organisation du suivi : 3 lignes (s1/s2/s3)
+  var INT_LABELS = { radiotherapie: 'Radiothérapie', correspondant: 'Correspondant' };
+  var IMG_LABELS = { scanner: '+ scanner', irm: '+ IRM', tep: '+ TEP' };
+  var suiviPlan = [];
+  [['s6m', 'st6m', 's1'], ['s12m', 'st12m', 's2'], ['slibre', 'stlibre', 's3']].forEach(function(row) {
+    var date = val(row[0]);
+    if (!date) return;
+    var statut = val(row[1]) || 'Planifié';
+    var dv = val(row[2] + '-delai');
+    var delai = dv === 'autre' ? val(row[2] + '-delai-autre') : (dv ? dv + ' mois' : '');
+    var iv = val(row[2] + '-interlocuteur');
+    var interlocuteur = iv === 'autre' ? (val(row[2] + '-interlocuteur-autre') || 'Autre') : (INT_LABELS[iv] || '');
+    var gv = val(row[2] + '-imagerie');
+    var imagerie = gv === 'autre' ? ('+ ' + (val(row[2] + '-imagerie-autre') || 'imagerie')) : (IMG_LABELS[gv] || '');
+    var motif = 'RDV' + (delai ? ' ' + delai : '') + (interlocuteur ? ' — ' + interlocuteur : '') + (imagerie ? ' ' + imagerie : '');
+    suiviPlan.push({ date: date, statut: statut, motif: motif });
+  });
+
+  var schemas = [];
+  [['', 'HR'], ['-ri', 'RI'], ['-br', 'BR']].forEach(function(sfx) {
+    var dt = val('dose-tot' + sfx[0]), nb = val('nb-seances' + sfx[0]);
+    if (dt || nb) schemas.push({ niveau: sfx[1], doseTot: dt, nbSeances: nb, doseFrac: val('dose-frac' + sfx[0]) });
+  });
+
+  // Cibles traitées : lésions multiples si la case est cochée, sinon niveaux HR / RI / BR
+  var cibles = [], multi = coche('flag-lesions');
+  if (multi) {
+    jsonVal('lesions-data').forEach(function(l) {
+      if (l && (String(l.nom || '').trim() || String(l.dose || '').trim()))
+        cibles.push({ nom: String(l.nom || '').trim(), dose: String(l.dose || '').trim(), fx: String(l.fx || '').trim() });
+    });
+  }
+  if (!cibles.length) {
+    multi = false;
+    var locHR0 = val('loc-hr') || localisation;
+    if (locHR0 || val('dose-tot')) cibles.push({ nom: locHR0, dose: val('dose-tot'), fx: val('nb-seances') });
+    [['-ri', 'loc-ri'], ['-br', 'loc-br']].forEach(function(n) {
+      if (val('dose-tot' + n[0])) cibles.push({ nom: val(n[1]), dose: val('dose-tot' + n[0]), fx: val('nb-seances' + n[0]) });
+    });
+  }
+
+  var patho = val('pathologie');
+  if (/^autre/i.test(patho)) patho = val('pathologie-autre') || patho;
+  var onco = jsonVal('onco-data').map(function(x) { return x && x.dci ? String(x.dci).toLowerCase() + (x.nom ? ' (' + x.nom + ')' : '') : ''; }).filter(Boolean).join(', ');
+  onco = [onco, val('onco-libre').trim()].filter(Boolean).join(' ; ');
+  var inst = val('corresp-inst');
+  if (/^autre/i.test(inst)) inst = val('corresp-inst-autre') || inst;
+
+  return {
+    id: uid(),
+    importeLe: todayISO(),
+    fichierSource: filename,
+    nom: nom,
+    dossier: val('dossier'),
+    ddn: val('ddn'),
+    sexe: val('sexe'),
+    dateConsult: val('date-consult'),
+    dateDebut: val('date-debut'),
+    dateFin: val('date-fin'),
+    localisation: localisation,
+    indication: val('indication'),
+    locHR: val('loc-hr'),
+    pathologie: patho,
+    histologie: val('histologie'),
+    cibles: cibles,
+    multi: multi,
+    suiviPlan: suiviPlan,
+    region: region,
+    technique: val('technique'),
+    schemas: schemas,
+    // OAR : seulement les lignes renseignées (doses reçues, utiles pour une ré-irradiation)
+    oarData: jsonVal('oar-data').filter(function(r) { return r && !r._sectionHeader && nonVide(r.value) && String(r.value).trim() !== ''; })
+      .map(function(r) { return { name: r.name || '', metric: r.metric || '', constraint: r.constraint || '', value: String(r.value), unit: r._unit || '' }; }),
+    toxAigue: val('toxicites'),
+    toxHistory: jsonVal('tox-history'),
+    cim10: jsonVal('cim10-data').filter(function(r) { return r && r.c; }),
+    ctcaeFin: jsonVal('ctcae-fin-data').filter(function(r) { return r && r.item && r.grade !== '' && r.grade != null; })
+      .map(function(r) { return { item: r.item, region: 'ctcae', grade: String(r.grade) }; }),
+    ecPs: val('ec-ps'),
+    ecPoids: val('ec-poids'),
+    ecEva: val('ec-eva'),
+    ecTraitement: val('ec-traitement'),
+    atcd: val('crc-atcd').trim(),
+    histoire: val('crc-histoire').trim(),
+    tttHabituel: val('ttt-en-cours').trim(),
+    onco: onco,
+    atcdRth: val('atcd-rth').split('\n').map(function(l) { return l.trim(); }).filter(Boolean),
+    correspNom: val('corresp-nom').trim(),
+    correspInst: inst,
+    resume: ''
+  };
+}
+
+// ── Libellés d'un traitement ─────────────────────────────────────────────────
+function ciblesDe(t) {
+  if (Array.isArray(t.cibles) && t.cibles.length) return t.cibles;
+  // traitement recopié par une ancienne Fiche patient (v7) : niveaux de dose
+  return (t.schemas || []).map(function(s, i) { return { nom: i === 0 ? (t.locHR || t.localisation || '') : s.niveau, dose: s.doseTot, fx: s.nbSeances }; });
+}
+function schemaTxt(c) {
+  if (!c.dose) return '';
+  return gy(c.dose) + (c.fx ? ' en ' + c.fx + ' fraction' + (Number(c.fx) > 1 ? 's' : '') : '');
+}
+function ciblesTxt(t) {
+  return ciblesDe(t).map(function(c) { return [c.nom, schemaTxt(c)].filter(Boolean).join(', '); }).filter(Boolean).join(' ; ');
+}
+function tttLabel(t) {
+  var noms = ciblesDe(t).map(function(c) { return c.nom; }).filter(Boolean);
+  if (noms.length) return noms.join(' + ');
+  var ind = (t.indication || '').trim().split('\n')[0];
+  return ind || t.pathologie || t.localisation || REGION_NAMES[t.region] || 'Radiothérapie';
+}
+function tttQuand(t) {
+  if (t.dateDebut) return 'du ' + fmtDate(t.dateDebut) + (t.dateFin ? ' au ' + fmtDate(t.dateFin) : ' (en cours ou fin non renseignée)');
+  return t.dateConsult ? 'consultation du ' + fmtDate(t.dateConsult) + ' (pas de date de début)' : 'dates non renseignées';
+}
+function tttDate(t) { return t.dateDebut || t.dateConsult || ''; }
+function tttLigneCR(t) {
+  var s = ciblesTxt(t) || tttLabel(t);
+  if (t.dateDebut) s += t.dateFin ? ', du ' + fmtDate(t.dateDebut) + ' au ' + fmtDate(t.dateFin) : ', débuté le ' + fmtDate(t.dateDebut);
+  if (t.technique) s += ' (' + t.technique + ')';
+  return s;
+}
+function cimLine(t) {
+  var rows = t.cim10 || [];
+  var codes = rows.filter(function(r) { return r.role !== 'morphologie'; }).sort(function(a, b) { return (b.cible ? 1 : 0) - (a.cible ? 1 : 0); });
+  var morph = rows.filter(function(r) { return r.role === 'morphologie'; });
+  var s = codes.map(function(r) { return r.c + (r.lib ? ' ' + r.lib : '') + (r.cible ? ' (cible)' : ''); }).join(' ; ');
+  if (morph.length) s += (s ? ' — ' : '') + 'ICD-O-3 : ' + morph.map(function(r) { return r.c + (r.lib ? ' ' + r.lib : ''); }).join(' ; ');
+  return s;
+}
+// Traitements réellement débutés, du plus ancien au plus récent
+function traitementsFaits() { return D.traitements.filter(function(t) { return t.dateDebut; }); }
+function dernierTraitement() {
+  var l = D.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; });
+  return l[l.length - 1] || null;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DONNÉES DU SUIVI
+// ══════════════════════════════════════════════════════════════════════════════
+var ECH_INT_LABELS = { radiotherapie: 'Radiothérapie', correspondant: 'Correspondant', autre: 'Autre' };
+var ECH_IMG_LABELS = { sans: '', scanner: '+ scanner', irm: '+ IRM', tep: '+ TEP', autre: '+ imagerie' };
+var ECH_ROW_LABELS = ['Radiothérapie', 'Autre spécialité 1', 'Autre spécialité 2', 'Autre spécialité 3'];
+var TYPE_LABELS = { fin_ttt: 'Fin de traitement', consultation: 'Consultation', imagerie: 'Imagerie', rcp: 'RCP', appel: 'Appel', autre: 'Autre' };
+var REP_LABELS = { RC: 'Réponse complète', RP: 'Réponse partielle', stable: 'Stable', progression: 'Progression', recidive_locale: 'Récidive locale', recidive_distance: 'Récidive à distance', NE: 'Non évaluable' };
+
+function defaultEcheances() {
+  return [
+    { type: 'rt',    delai: '', delaiAutre: '', date: '', interlocuteur: 'radiotherapie', interlocuteurAutre: '', imagerie: 'sans', imagerieAutre: '', statut: 'Planifié' },
+    { type: 'autre', delai: '', delaiAutre: '', date: '', interlocuteur: 'correspondant', interlocuteurAutre: '', imagerie: 'sans', imagerieAutre: '', statut: 'Planifié' },
+    { type: 'autre', delai: '', delaiAutre: '', date: '', interlocuteur: 'correspondant', interlocuteurAutre: '', imagerie: 'sans', imagerieAutre: '', statut: 'Planifié' },
+    { type: 'autre', delai: '', delaiAutre: '', date: '', interlocuteur: 'correspondant', interlocuteurAutre: '', imagerie: 'sans', imagerieAutre: '', statut: 'Planifié' }
+  ];
+}
+function echeanceMotif(ech) {
+  if (!ech) return '';
+  var who = ech.interlocuteur === 'autre' ? (ech.interlocuteurAutre || 'Autre') : (ECH_INT_LABELS[ech.interlocuteur] || '');
+  var img = ech.imagerie === 'autre' ? ('+ ' + (ech.imagerieAutre || 'imagerie')) : (ECH_IMG_LABELS[ech.imagerie] || '');
+  return [who, img].filter(Boolean).join(' ').trim();
+}
+// Libellé d'une échéance : « Radiothérapie + IRM », « Autre spécialité 1 — Correspondant + scanner »
+function echLibelle(ech, i) {
+  var role = ECH_ROW_LABELS[i] || 'Suivi', motif = echeanceMotif(ech);
+  if (i === 0 && ech.interlocuteur === 'radiotherapie') return (role + ' ' + motif.replace(/^Radiothérapie\s*/, '')).trim();
+  return role + (motif ? ' — ' + motif : '');
+}
+function donneesVides() {
+  return { version: 4, identite: { nom: '', ddn: '', dossier: '', sexe: '', statutVital: 'vivant', dateStatut: '' },
+           contexte: { atcd: '', atcdDe: '' }, options: { crAtcd: true, crRappel: true }, sources: [], traitements: [], suivi: [] };
+}
+// Mise au format actuel (v2, v3 → v4), sans rien perdre
+function migrer(d) {
+  var v = donneesVides();
+  d = (d && typeof d === 'object') ? d : {};
+  d.identite = Object.assign(v.identite, d.identite || {});
+  d.contexte = Object.assign(v.contexte, d.contexte || {});
+  d.options = Object.assign(v.options, d.options || {});
+  d.sources = Array.isArray(d.sources) ? d.sources : [];
+  d.traitements = Array.isArray(d.traitements) ? d.traitements : [];
+  d.suivi = Array.isArray(d.suivi) ? d.suivi : [];
+  d.suivi.forEach(function(e) {
+    if (!e.id) e.id = uid();
+    if (!e.etatGeneral) e.etatGeneral = { ps: '', poids: '', eva: '' };
+    if (!Array.isArray(e.echeances)) {
+      var arr = defaultEcheances();
+      if (e.prochaineEcheance && e.prochaineEcheance.date) {
+        arr[1].date = e.prochaineEcheance.date; arr[1].interlocuteur = 'autre'; arr[1].interlocuteurAutre = e.prochaineEcheance.motif || '';
+      }
+      e.echeances = arr;
+    }
+    delete e.prochaineEcheance;
+    if (e.tttEnCours == null) e.tttEnCours = '';
+    if (e.conclusion == null) e.conclusion = '';
+    if (!Array.isArray(e.toxicites)) e.toxicites = [];
+  });
+  d.traitements.forEach(function(t) { if (!t.id) t.id = uid(); });
+  d.version = 4;
+  return d;
+}
+// Entrées de suivi, de la plus récente à la plus ancienne
+function suiviTrie(d) { return d.suivi.slice().sort(function(a, b) { return (a.date || '') > (b.date || '') ? -1 : 1; }); }
+function estConsultation(e) { return e.type !== 'fin_ttt'; }
+function derniereConsultation(d, avant) {
+  return suiviTrie(d).filter(function(e) { return estConsultation(e) && (!avant || (e.date || '') < avant); })[0] || null;
+}
+// Échéances en vigueur : celles de la dernière entrée de suivi qui en fixe (une consultation
+// remplace donc le plan précédent ; un simple appel sans échéance le laisse en place). Avant toute
+// échéance saisie ici : celles de la fiche du dernier traitement (section 6 « Organisation du suivi »).
+function echeancesEnVigueur(d) {
+  var liste = [];
+  var e = suiviTrie(d).filter(function(x) { return (x.echeances || []).some(function(y) { return y && y.date; }); })[0];
+  if (e) {
+    e.echeances.forEach(function(ech, i) {
+      if (ech && ech.date && ech.statut !== 'Annulé' && ech.statut !== 'Fait')
+        liste.push({ date: ech.date, motif: echLibelle(ech, i), entree: e.id, idx: i });
+    });
+    return { origine: 'consultation du ' + fmtDate(e.date), liste: tri(liste) };
+  }
+  var dc = derniereConsultation(d), dern = dc ? dc.date : '';
+  var ts = d.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; }), t = ts[ts.length - 1];
+  if (t) (t.suiviPlan || []).forEach(function(p) {
+    if (p.date && p.statut !== 'Fait' && p.statut !== 'Annulé' && p.date > dern) liste.push({ date: p.date, motif: p.motif || '' });
+  });
+  return { origine: liste.length ? 'fiche de traitement' + (t.dateFin ? ' (fin le ' + fmtDate(t.dateFin) + ')' : '') : '', liste: tri(liste) };
+  function tri(l) { return l.sort(function(a, b) { return a.date < b.date ? -1 : 1; }); }
+}
+function prochaineEcheance(d) {
+  var l = echeancesEnVigueur(d).liste, auj = todayISO();
+  var futures = l.filter(function(x) { return x.date >= auj; });
+  if (futures.length) return futures[0];
+  if (l.length) return Object.assign({ late: true }, l[0]);
+  return null;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ACCÈS AU DOSSIER M:\patients (le même que RT.html et le Formulaire)
+// ══════════════════════════════════════════════════════════════════════════════
+function mIdb(mode, fn) {
+  return new Promise(function(res) {
+    try {
+      var r = indexedDB.open('rt-recap', 1);
+      r.onupgradeneeded = function() { r.result.createObjectStore('h'); };
+      r.onerror = function() { res(null); };
+      r.onsuccess = function() {
+        try {
+          var tx = r.result.transaction('h', mode), q = fn(tx.objectStore('h'));
+          tx.oncomplete = function() { res(q && q.result); };
+          tx.onerror = function() { res(null); };
+        } catch (e) { res(null); }
+      };
+    } catch (e) { res(null); }
+  });
+}
+// interactif = appelé depuis un clic : peut demander l'autorisation ou faire choisir le dossier
+async function mRacine(interactif) {
+  if (!('showDirectoryPicker' in window)) return null;
+  var h = M.racine || await mIdb('readonly', function(st) { return st.get('dossier'); });
+  if (!h) {
+    if (!interactif) return null;
+    try { h = await window.showDirectoryPicker({ id: 'rt-patients', mode: 'readwrite' }); } catch (e) { return null; }
+    if (h.name.toLowerCase() !== 'patients' && !confirm('Le dossier choisi s\'appelle « ' + h.name + ' » et non « patients ».\nL\'utiliser quand même ?')) return null;
+    await mIdb('readwrite', function(st) { return st.put(h, 'dossier'); });
+  }
+  var p = 'prompt';
+  try { p = await h.queryPermission({ mode: 'readwrite' }); } catch (e) {}
+  if (p !== 'granted' && interactif) { try { p = await h.requestPermission({ mode: 'readwrite' }); } catch (e) { p = 'denied'; } }
+  if (p !== 'granted') return null;
+  M.racine = h;
+  return h;
+}
+function cheminValide(chemin) {
+  var parts = String(chemin || '').split('/').filter(Boolean);
+  return parts.length && !parts.some(function(p) { return p === '.' || p === '..'; }) ? parts : null;
+}
+async function mResoudre(racine, chemin) {
+  var parts = cheminValide(chemin);
+  if (!parts) throw new Error('chemin invalide');
+  var d = racine;
+  for (var i = 0; i < parts.length - 1; i++) d = await d.getDirectoryHandle(parts[i]);
+  return { dir: d, fh: await d.getFileHandle(parts[parts.length - 1]), nom: parts[parts.length - 1] };
+}
+async function mLire(racine, chemin) {
+  try { var r = await mResoudre(racine, chemin), f = await r.fh.getFile(); return { chemin: chemin, texte: await f.text(), mtime: f.lastModified, fh: r.fh, dir: r.dir }; }
+  catch (e) { return null; }
+}
+async function mSousDossier(racine, noms) {
+  var d = racine;
+  for (var i = 0; i < noms.length; i++) d = await d.getDirectoryHandle(noms[i], { create: true });
+  return d;
+}
+async function mExiste(dir, nom) { try { await dir.getFileHandle(nom); return true; } catch (e) { return false; } }
+function mOctetsEgaux(a, b) {
+  if (a.byteLength !== b.byteLength) return false;
+  var x = new Uint8Array(a), y = new Uint8Array(b);
+  for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
+// Copie vérifiée octet par octet (sauvegardes) ; ne remplace jamais une copie existante
+async function mCopieVerifiee(fh, dirDest, nomDest) {
+  var data = await (await fh.getFile()).arrayBuffer();
+  if (await mExiste(dirDest, nomDest)) return false;
+  var dest = await dirDest.getFileHandle(nomDest, { create: true });
+  var w = await dest.createWritable(); await w.write(data); await w.close();
+  if (!mOctetsEgaux(data, await (await dest.getFile()).arrayBuffer())) throw new Error('copie de sauvegarde différente de l\'original');
+  return true;
+}
+function mNomPlat(chemin) { return String(chemin).split('/').join('__'); }
+async function mPurger(dir) {
+  try {
+    var jours = [];
+    for await (var e of dir.values()) if (e.kind === 'directory' && /^\d{4}-\d{2}-\d{2}$/.test(e.name)) jours.push(e.name);
+    jours.sort();
+    while (jours.length > M_JOURS_SAUVEGARDE) await dir.removeEntry(jours.shift(), { recursive: true });
+  } catch (e) {}
+}
+
+// ── Fiches de traitement : retrouvées là où elles sont (elles changent de dossier au classement) ──
+function nomDe(chemin) { return String(chemin).split('/').pop(); }
+async function trouverFiche(racine, chemin) {
+  if (!cheminValide(chemin)) return null;
+  var essais = [chemin].concat(DOSSIERS_FICHES.map(function(dos) { return (dos ? dos + '/' : '') + nomDe(chemin); }));
+  for (var i = 0; i < essais.length; i++) {
+    if (i > 0 && essais[i] === chemin) continue;
+    var r = await mLire(racine, essais[i]);
+    if (r && r.texte.indexOf('id="page-saisie"') >= 0) return r;
+  }
+  return null;
+}
+// Autres fiches du même patient, d'après l'index tenu par RT.html (« 🔎 Patient déjà traité »)
+async function cheminsIndex(racine, identite) {
+  try {
+    var f = await mLire(racine, '_rt/index.json');
+    if (!f) return [];
+    var rech = (JSON.parse(f.texte) || {}).recherche || {};
+    return Object.keys(rech).filter(function(c) { var r = rech[c] && rech[c].r; return r && memePatient(r, identite); });
+  } catch (e) { return []; }
+}
+function memeFiche(ancien, t) {
+  if (ancien.chemin || ancien.fichierSource) {
+    if (nomDe(ancien.chemin || ancien.fichierSource) === nomDe(t.chemin)) return true;
+    if (ancien.chemin) return false;
+  }
+  // traitement recopié par une ancienne Fiche patient, dont la fiche a pu être renommée : même date de début
+  return !!ancien.dateDebut && ancien.dateDebut === t.dateDebut;
+}
+// Relit les traitements dans les fiches. Ne marque rien « à enregistrer » : consulter ne réécrit pas.
+async function rafraichirTraitements(cheminsEnPlus) {
+  var racine = M.racine, candidats = [], vus = {}, trouves = [], ecartes = [];
+  function ajoute(c) { if (c && candidats.indexOf(c) < 0) candidats.push(c); }
+  (cheminsEnPlus || []).forEach(ajoute);
+  D.sources.forEach(ajoute);
+  D.traitements.forEach(function(t) { ajoute(t.chemin || t.fichierSource); });
+  var lus = [];
+  for (var i = 0; i < candidats.length; i++) {
+    var r = await trouverFiche(racine, candidats[i]);
+    if (!r || vus[r.chemin]) continue;
+    vus[r.chemin] = true;
+    var t = parseFicheTraitement(r.texte, nomDe(r.chemin));
+    if (t) { t.chemin = r.chemin; lus.push(t); }
+  }
+  // Identité d'un nouveau suivi : celle de la fiche la plus récente
+  if (identiteVide(D.identite) && lus.length) {
+    var ref = lus.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; })[0];
+    D.identite.nom = ref.nom; D.identite.dossier = ref.dossier; D.identite.ddn = ref.ddn; D.identite.sexe = ref.sexe || '';
+  }
+  lus.forEach(function(t) { (memePatient(t, D.identite) ? trouves : ecartes).push(t); });
+  if (!identiteVide(D.identite)) {
+    var autres = await cheminsIndex(racine, D.identite);
+    for (var j = 0; j < autres.length; j++) {
+      if (vus[autres[j]]) continue;
+      var r2 = await trouverFiche(racine, autres[j]);
+      if (!r2 || vus[r2.chemin]) continue;
+      vus[r2.chemin] = true;
+      var t2 = parseFicheTraitement(r2.texte, nomDe(r2.chemin));
+      if (t2 && memePatient(t2, D.identite)) { t2.chemin = r2.chemin; trouves.push(t2); }
+    }
+  }
+  var anciens = D.traitements;
+  trouves.forEach(function(t) {
+    var a = anciens.filter(function(x) { return memeFiche(x, t); })[0];
+    if (a) { t.id = a.id; t.resume = a.resume || ''; t.importeLe = a.importeLe || t.importeLe; }
+  });
+  var perdus = anciens.filter(function(a) { return !trouves.some(function(t) { return memeFiche(a, t); }); });
+  perdus.forEach(function(a) { a.introuvable = true; });
+  D.traitements = trouves.concat(perdus).sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; });
+  D.sources = trouves.map(function(t) { return t.chemin; });
+  // Antécédents : repris une fois du courrier initial le plus récent, puis tenus à jour ici
+  if (!String(D.contexte.atcd || '').trim()) {
+    var src = trouves.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; }).filter(function(t) { return t.atcd; })[0];
+    if (src) { D.contexte.atcd = src.atcd; D.contexte.atcdDe = 'repris du courrier initial' + (src.dateConsult ? ' du ' + fmtDate(src.dateConsult) : '') + ' — à tenir à jour ici'; }
+  }
+  M.lecture = trouves.length + ' fiche(s) de traitement lue(s)' + (perdus.length ? ', ' + perdus.length + ' non retrouvée(s)' : '');
+  return { trouves: trouves, ecartes: ecartes, perdus: perdus };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// FICHIER DE SUIVI : lecture, écriture
+// ══════════════════════════════════════════════════════════════════════════════
+var LANCEUR = [
+  '(function () {',
+  '  // Ouvre ce suivi dans la Fiche patient de M:\\patients (' + OUTIL_FICHIER + '), qui le lit et l\'enregistre directement dans M:.',
+  '  var u = location.href.split("#")[0].split("?")[0], i = u.toLowerCase().indexOf("/patients/");',
+  '  if (i < 0) {',
+  '    document.getElementById("fiche-message").textContent = "Ce suivi s\'ouvre avec la Fiche patient de M:\\\\patients : il doit se trouver dans M:\\\\patients\\\\fiches patients.";',
+  '    return;',
+  '  }',
+  '  location.replace(u.slice(0, i + 10) + "' + OUTIL_FICHIER + '?suivi=" + encodeURIComponent(decodeURIComponent(u.slice(i + 10))));',
+  '})();'
+].join('\n');
+function versionOutil() { var m = document.querySelector('meta[name="fiche-patient-version"]'); return m ? m.getAttribute('content') : ''; }
+function fichierSuivi(d) {
+  return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n'
+    + '<meta name="suivi-rt" content="1">\n'
+    + '<meta name="fiche-patient-version" content="' + esc(versionOutil()) + '">\n'
+    + '<title>Suivi — Radiothérapie</title>\n'
+    + '<style>body{font-family:"Segoe UI",system-ui,sans-serif;color:#1A2B3C;margin:40px;font-size:15px}</style>\n'
+    + '</head>\n<body>\n'
+    + '<p id="fiche-message">Ouverture du suivi dans la Fiche patient…</p>\n'
+    + '<input type="hidden" id="patient-data" value="' + esc(JSON.stringify(d)) + '">\n'
+    + '<scr' + 'ipt>\n' + LANCEUR + '\n</scr' + 'ipt>\n'
+    + '</body>\n</html>\n';
+}
+// Données d'un fichier de suivi (nouveau format, ou ancienne Fiche patient complète) ; null si ce n'en est pas un
+function lireSuivi(texte) {
+  if (texte.indexOf('id="patient-data"') < 0) return null;
+  var doc = new DOMParser().parseFromString(texte, 'text/html'), el = doc.getElementById('patient-data');
+  if (!el) return null;
+  try {
+    var d = JSON.parse(el.getAttribute('value') || '');
+    if (!d || typeof d !== 'object' || !d.identite) return null;
+    return { donnees: d, ancien: !doc.querySelector('meta[name="suivi-rt"]') };
+  } catch (e) { return null; }
+}
+function nomFichierSuivi() {
+  function propre(s) { return String(s || '').trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, '_').replace(/^[._]+|[._]+$/g, ''); }
+  return ('Suivi_' + propre(D.identite.dossier) + '_' + propre(D.identite.nom)).slice(0, 120);
+}
+async function dossierSuivis(racine, creer) {
+  var dir = await racine.getDirectoryHandle(DOSSIER_SUIVIS, { create: !!creer });
+  if (await dir.isSameEntry(racine)) throw new Error('le dossier « ' + DOSSIER_SUIVIS + ' » n\'a pas pu être distingué de M:\\patients');
+  return dir;
+}
+// Tous les suivis du dossier « fiches patients »
+async function listerSuivis(racine) {
+  var out = [], dir;
+  try { dir = await dossierSuivis(racine, false); } catch (e) { return out; }
+  for await (var e of dir.values()) {
+    if (e.kind !== 'file' || !/\.html?$/i.test(e.name)) continue;
+    try {
+      var f = await e.getFile(), s = lireSuivi(await f.text());
+      if (s) out.push({ chemin: DOSSIER_SUIVIS + '/' + e.name, donnees: migrer(s.donnees), ancien: s.ancien, mtime: f.lastModified });
+    } catch (x) {}
+  }
+  return out;
+}
+
+// Toute modification faite par l'utilisateur passe par ici
+function modifie() {
+  M.sale = true; M.compteur++;
+  clearTimeout(M.minuterie);
+  M.minuterie = setTimeout(enregistrer, DELAI_ECRITURE_MS);
+  barre();
+}
+function enregistrer() {
+  clearTimeout(M.minuterie);
+  M.chaine = M.chaine.then(ecrire).catch(function() {});
+  return M.chaine;
+}
+async function ecrire() {
+  if (!D || !M.sale || M.etat === 'conflit') return;
+  var racine = await mRacine(false);
+  if (!racine) { M.etat = 'autoriser'; barre(); return; }
+  var n = M.compteur, html = fichierSuivi(D);
+  try {
+    if (!M.lien) {
+      if (!String(D.identite.nom || '').trim() || !(String(D.identite.dossier || '').trim() || D.identite.ddn)) { M.etat = 'identite'; barre(); return; }
+      var dir = await dossierSuivis(racine, true);
+      var base = nomFichierSuivi(), nom = base + '.html', i = 2;
+      while (await mExiste(dir, nom)) nom = base + '_' + (i++) + '.html';
+      var fh = await dir.getFileHandle(nom, { create: true });
+      var w = await fh.createWritable(); await w.write(html); await w.close();
+      M.lien = { dir: dir, fh: fh, chemin: DOSSIER_SUIVIS + '/' + nom, mtime: (await fh.getFile()).lastModified, texte: html, ancien: false, converti: false };
+      adresse(M.lien.chemin);
+    } else {
+      var l = M.lien, f = await l.fh.getFile();
+      if (f.lastModified !== l.mtime) {
+        // Date différente : on compare le contenu avant de conclure à une modification faite ailleurs
+        if ((await f.text()) !== l.texte) { M.etat = 'conflit'; barre(); return; }
+        l.mtime = f.lastModified;
+      }
+      var sv = await mSousDossier(racine, M_DOSSIER_SV);
+      if (l.ancien && !l.converti) {
+        // 1re modification d'une ancienne fiche patient : l'original est gardé (copie vérifiée)
+        var d = new Date();
+        await mCopieVerifiee(l.fh, await sv.getDirectoryHandle('conversions', { create: true }), jourISO(d) + '_' + heureHM(d).replace(':', 'h') + '__' + mNomPlat(l.chemin));
+        l.converti = true;
+      } else {
+        // 1re modification du jour : copie de la version précédente
+        var dirSv = await sv.getDirectoryHandle('suivis', { create: true });
+        if (await mCopieVerifiee(l.fh, await dirSv.getDirectoryHandle(jourISO(), { create: true }), mNomPlat(l.chemin))) mPurger(dirSv);
+      }
+      var w2 = await l.fh.createWritable(); await w2.write(html); await w2.close();
+      l.mtime = (await l.fh.getFile()).lastModified; l.texte = html; l.ancien = false;
+    }
+    M.heure = new Date(); M.etat = 'ok'; M.erreur = null;
+    if (M.compteur === n) M.sale = false; else M.minuterie = setTimeout(enregistrer, DELAI_ECRITURE_MS);
+  } catch (e) {
+    M.etat = 'erreur';
+    M.erreur = e && e.name === 'NotFoundError' ? 'le fichier de suivi n\'est plus à cet endroit (déplacé ou renommé ?)' : (e && e.message) || String(e);
+  }
+  barre();
+}
+function adresse(chemin) {
+  try { history.replaceState(null, '', location.pathname + (chemin ? '?suivi=' + encodeURIComponent(chemin) : '')); } catch (e) {}
+}
+async function autoriser() {
+  if (!(await mRacine(true))) { toast('Accès refusé.'); return; }
+  if (M.etat === 'autoriser') M.etat = '';
+  if (D && M.sale) enregistrer(); else barre();
+}
+
+// ── Bandeau d'état ───────────────────────────────────────────────────────────
+function barre() {
+  var b = document.getElementById('m-barre'), cls = '', h = '';
+  function bt(txt, fn) { return '<button type="button" onclick="' + fn + '">' + txt + '</button>'; }
+  if (!D) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  var ou = M.lien ? 'M:\\patients\\' + esc(M.lien.chemin.split('/').join('\\')) : '';
+  if (M.etat === 'conflit') { cls = 'alerte'; h = '⛔ Ce suivi a été modifié ailleurs (autre onglet ?) depuis son ouverture : rien n\'est écrasé, vos dernières saisies ne sont pas enregistrées. ' + bt('Recharger le suivi', 'location.reload()'); }
+  else if (M.etat === 'autoriser') { cls = 'alerte'; h = '⚠ Accès au dossier M:\\patients à autoriser pour enregistrer. ' + bt('Autoriser', 'autoriser()'); }
+  else if (M.etat === 'erreur') { cls = 'alerte'; h = '⛔ Enregistrement impossible : ' + esc(M.erreur) + '. ' + bt('Réessayer', 'enregistrer()'); }
+  else if (M.etat === 'identite') { cls = 'alerte'; h = '⚠ Pour enregistrer ce suivi, renseignez le nom et le n° de dossier (ou la date de naissance).'; }
+  else if (M.sale) { cls = 'attente'; h = 'Enregistrement…'; }
+  else if (M.lien && M.heure) { cls = 'ok'; h = '✓ Enregistré à ' + heureHM(M.heure) + ' — ' + ou; }
+  else if (M.lien) {
+    h = ou + ' · enregistrement automatique';
+    if (M.lien.ancien) h += ' · ancienne fiche patient : elle passera au nouveau format à la première modification, l\'original sera gardé dans _rt\\sauvegardes\\conversions\\';
+  }
+  else h = 'Nouveau suivi : il sera enregistré dans M:\\patients\\' + DOSSIER_SUIVIS + ' à la première saisie (consultation, antécédents, statut).';
+  if (M.lecture) h += ' <span style="opacity:.75">· ' + esc(M.lecture) + '</span>';
+  b.className = cls; b.innerHTML = h;
+}
+function voile(texte, boutons) {
+  var v = document.getElementById('m-voile');
+  if (!texte) { v.style.display = 'none'; return; }
+  document.getElementById('m-voile-texte').textContent = texte;
+  var zb = document.getElementById('m-voile-boutons'); zb.innerHTML = '';
+  (boutons || []).forEach(function(b, i) {
+    var e = document.createElement('button');
+    e.className = 'btn ' + (i === 0 ? 'btn-primary' : 'btn-ghost'); e.textContent = b[0]; e.onclick = b[1];
+    zb.appendChild(e);
+  });
+  v.style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// OUVERTURE
+// ══════════════════════════════════════════════════════════════════════════════
+function parametres() {
+  try { var q = new URLSearchParams(location.search); return { suivi: q.get('suivi') || '', fiches: q.getAll('fiches').filter(Boolean) }; }
+  catch (e) { return { suivi: '', fiches: [] }; }
+}
+async function demarrer() {
+  var racine = await mRacine(false);
+  if (!racine) {
+    if (!('showDirectoryPicker' in window)) { voile('Ce navigateur ne permet pas l\'accès direct au dossier M:\\patients. Utilisez Microsoft Edge.'); return; }
+    var h = await mIdb('readonly', function(st) { return st.get('dossier'); });
+    voile(h ? 'Autoriser l\'accès au dossier « ' + h.name + ' » pour ouvrir le suivi ?\n(Edge le demande une fois après chaque démarrage : c\'est une protection.)'
+            : 'Pour ouvrir les suivis, choisissez le dossier M:\\patients.',
+      [[h ? 'Autoriser' : 'Choisir le dossier…', async function() { if (await mRacine(true)) { voile(null); demarrer(); } else voile('Accès refusé.', [['Réessayer', demarrer]]); }]]);
+    return;
+  }
+  voile('Lecture…');
+  var p = parametres();
+  try {
+    if (p.suivi) await ouvrirSuivi(p.suivi, []);
+    else if (p.fiches.length) await ouvrirPourFiches(p.fiches);
+    else await ouvrirListe();
+  } catch (e) { voile('Ouverture impossible : ' + ((e && e.message) || e), [['Tous les suivis', allerListe]]); }
+}
+async function ouvrirSuivi(chemin, fichesEnPlus) {
+  var r = await mLire(M.racine, chemin), s = r && lireSuivi(r.texte);
+  if (!s) {
+    voile('Suivi introuvable ou illisible dans « ' + M.racine.name + ' » :\n' + chemin, [['Tous les suivis', allerListe]]);
+    return;
+  }
+  D = migrer(s.donnees);
+  M.lien = { dir: r.dir, fh: r.fh, chemin: chemin, mtime: r.mtime, texte: r.texte, ancien: s.ancien, converti: false };
+  M.sale = false; M.etat = ''; M.heure = null;
+  await rafraichirTraitements(fichesEnPlus);
+  adresse(chemin);
+  afficherSuivi();
+}
+// Depuis RT.html (« 🩺 Suivi de ce patient ») : fiches de traitement du patient
+async function ouvrirPourFiches(chemins) {
+  D = donneesVides(); M.lien = null; M.sale = false; M.etat = ''; M.heure = null;
+  var b = await rafraichirTraitements(chemins);
+  if (identiteVide(D.identite)) {
+    D = null;
+    voile('Aucune fiche de traitement lisible parmi :\n' + chemins.join('\n'), [['Tous les suivis', allerListe]]);
+    return;
+  }
+  if (b.ecartes.length) alert('⚠ ' + b.ecartes.length + ' fiche(s) écartée(s) : elles concernent un autre patient que ' + D.identite.nom + ' (n° ' + (D.identite.dossier || '?') + ').\n\n'
+    + b.ecartes.map(function(t) { return '• ' + t.fichierSource + ' — ' + t.nom + ' (n° ' + (t.dossier || '?') + ')'; }).join('\n'));
+  // Ce patient a-t-il déjà un suivi ?
+  var existants = (await listerSuivis(M.racine)).filter(function(s) { return memePatient(s.donnees.identite, D.identite); });
+  if (existants.length) { await ouvrirSuivi(existants[0].chemin, chemins); return; }
+  adresse('');
+  afficherSuivi();
+}
+function afficherSuivi() {
+  voile(null);
+  document.getElementById('tabs').style.display = '';
+  document.getElementById('btn-liste').style.display = '';
+  populateIdentityInputs();
+  renderAll();
+  showPage('preparation');
+  barre();
+}
+function allerListe() {
+  var go = function() { location.href = location.pathname; };
+  if (M.sale) enregistrer().then(go); else go();
+}
+var LISTE = [];
+async function ouvrirListe() {
+  D = null; voile(null);
+  document.getElementById('tabs').style.display = 'none';
+  document.getElementById('btn-liste').style.display = 'none';
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-liste').classList.add('active');
+  document.getElementById('header-name').textContent = 'Fiche patient';
+  barre();
+  LISTE = await listerSuivis(M.racine);
+  rendreListe();
+}
+function rendreListe() {
+  var zone = document.getElementById('liste-zone'), q = normNomId(document.getElementById('liste-filtre').value), auj = todayISO();
+  var lignes = LISTE.map(function(s) {
+    var d = s.donnees, ech = prochaineEcheance(d), der = derniereConsultation(d);
+    return { s: s, d: d, ech: ech, der: der, cle: d.identite.statutVital !== 'vivant' ? '9' : (ech ? (ech.late ? '0' : '1') + ech.date : '8') };
+  }).filter(function(x) {
+    if (!q) return true;
+    var cible = ' ' + normNomId(x.d.identite.nom) + ' ' + normDossier(x.d.identite.dossier) + ' ';
+    return q.split(' ').every(function(m) { return cible.indexOf(m) >= 0; });
+  }).sort(function(a, b) { return a.cle < b.cle ? -1 : a.cle > b.cle ? 1 : normNomId(a.d.identite.nom).localeCompare(normNomId(b.d.identite.nom)); });
+  if (!LISTE.length) { zone.className = 'empty'; zone.innerHTML = 'Aucun suivi pour l\'instant dans « ' + esc(DOSSIER_SUIVIS) + ' ».'; return; }
+  if (!lignes.length) { zone.className = 'empty'; zone.textContent = 'Aucun suivi ne correspond.'; return; }
+  zone.className = '';
+  zone.innerHTML = '<table class="liste"><thead><tr><th>Patient</th><th>N° dossier</th><th>Dernière consultation</th><th>Prochaine échéance</th><th></th></tr></thead><tbody>'
+    + lignes.map(function(x) {
+        var idt = x.d.identite, st = idt.statutVital === 'decede' ? '<span class="pill pill-red">Décédé</span>' : idt.statutVital === 'pdv' ? '<span class="pill pill-gray">Perdu de vue</span>' : '';
+        var ech = x.ech ? '<span class="pill ' + (x.ech.late ? 'pill-red' : 'pill-amber') + '">' + (x.ech.late ? '⚠ dépassée : ' : '') + esc(fmtDate(x.ech.date)) + '</span> <span style="color:var(--muted);font-size:12px">' + esc(x.ech.motif) + '</span>'
+                        : '<span style="color:var(--muted)">aucune</span>';
+        return '<tr class="clic" data-chemin="' + esc(x.s.chemin) + '"><td><b>' + esc(idt.nom) + '</b></td><td>' + esc(idt.dossier) + '</td><td>'
+          + (x.der ? esc(fmtDate(x.der.date)) + (x.der.reponse ? ' · ' + esc(REP_LABELS[x.der.reponse] || x.der.reponse) : '') : '<span style="color:var(--muted)">—</span>')
+          + '</td><td>' + (idt.statutVital === 'vivant' ? ech : '') + '</td><td>' + st + (x.s.ancien ? ' <span class="pill pill-gray" title="Ancienne fiche patient (v7 ou avant)">ancien format</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  zone.querySelectorAll('tr.clic').forEach(function(tr) {
+    tr.onclick = function() { location.href = location.pathname + '?suivi=' + encodeURIComponent(tr.getAttribute('data-chemin')); };
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// NAVIGATION, IDENTITÉ
+// ══════════════════════════════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', btn ? t === btn : t.getAttribute('data-page') === id); });
+  document.getElementById('page-' + id).classList.add('active');
+  if (id === 'preparation') renderPreparation();
+}
+function syncIdentity() {
+  D.identite.nom = document.getElementById('id-nom').value.trim();
+  D.identite.dossier = document.getElementById('id-dossier').value.trim();
+  D.identite.ddn = document.getElementById('id-ddn').value;
+  D.identite.statutVital = document.getElementById('id-statut').value;
+  D.identite.dateStatut = document.getElementById('id-date-statut').value;
+  if (M.etat === 'identite') M.etat = '';
+  modifie();
+  renderHeader();
+}
+function syncContexte() {
+  D.contexte.atcd = document.getElementById('ctx-atcd').value;
+  D.contexte.atcdDe = 'mis à jour le ' + fmtDate(todayISO());
+  document.getElementById('ctx-atcd-source').textContent = D.contexte.atcdDe;
+  modifie();
+  majApercuCR();
+}
+function syncOptions() {
+  D.options.crAtcd = document.getElementById('cr-opt-atcd').checked;
+  D.options.crRappel = document.getElementById('cr-opt-rappel').checked;
+  if (M.lien) modifie();   // une préférence seule ne crée pas le fichier de suivi
+  majApercuCR();
+}
+function populateIdentityInputs() {
+  var i = D.identite;
+  document.getElementById('id-nom').value = i.nom || '';
+  document.getElementById('id-dossier').value = i.dossier || '';
+  document.getElementById('id-ddn').value = i.ddn || '';
+  document.getElementById('id-statut').value = i.statutVital || 'vivant';
+  document.getElementById('id-date-statut').value = i.dateStatut || '';
+  document.getElementById('ctx-atcd').value = D.contexte.atcd || '';
+  document.getElementById('ctx-atcd-source').textContent = D.contexte.atcdDe || '';
+  document.getElementById('cr-opt-atcd').checked = !!D.options.crAtcd;
+  document.getElementById('cr-opt-rappel').checked = !!D.options.crRappel;
+}
+function renderHeader() {
+  var i = D.identite;
+  document.getElementById('header-name').textContent = i.nom || 'Fiche patient';
+  document.getElementById('header-dossier').textContent = (i.dossier ? ' · N° ' + i.dossier : '') + (i.ddn ? ' · né(e) le ' + fmtDate(i.ddn) : '');
+  var st = i.statutVital, cls = 'pill-green', lbl = 'Vivant';
+  if (st === 'decede') { cls = 'pill-red'; lbl = 'Décédé' + (i.dateStatut ? ' ' + fmtDate(i.dateStatut) : ''); }
+  if (st === 'pdv') { cls = 'pill-gray'; lbl = 'Perdu de vue'; }
+  document.getElementById('header-statut').innerHTML = '<span class="pill ' + cls + '">' + esc(lbl) + '</span>';
+  document.title = 'Fiche patient — Suivi de radiothérapie (v' + versionOutil() + ')';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PRÉPARATION DE LA CONSULTATION
+// ══════════════════════════════════════════════════════════════════════════════
+// Traitements en cours aux dernières nouvelles : dernière consultation de suivi, sinon fin du
+// dernier traitement (CR en cours / de fin), sinon consultation initiale
+function tttAuxDernieresNouvelles(avant) {
+  var e = suiviTrie(D).filter(function(x) { return estConsultation(x) && String(x.tttEnCours || '').trim() && (!avant || (x.date || '') < avant); })[0];
+  if (e) return { texte: e.tttEnCours.trim(), source: 'consultation du ' + fmtDate(e.date) };
+  // du traitement le plus récent au plus ancien : le premier qui renseigne quelque chose
+  var ts = D.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; });
+  for (var i = 0; i < ts.length; i++) {
+    var t = ts[i];
+    if (String(t.ecTraitement || '').trim()) return { texte: t.ecTraitement.trim(), source: 'fin de traitement' + (t.dateFin ? ' du ' + fmtDate(t.dateFin) : '') };
+    var init = [t.tttHabituel ? t.tttHabituel : '', t.onco ? 'Traitement oncologique : ' + t.onco : ''].filter(Boolean).join('\n');
+    if (init) return { texte: init, source: 'consultation initiale' + (t.dateConsult ? ' du ' + fmtDate(t.dateConsult) : '') };
+  }
+  return { texte: '', source: '' };
+}
+function etatFinTtt(t) {
+  var eg = [];
+  if (nonVide(t.ecPs)) eg.push('PS ' + t.ecPs);
+  if (nonVide(t.ecPoids)) eg.push('poids ' + String(t.ecPoids).replace('.', ',') + ' kg');
+  if (nonVide(t.ecEva)) eg.push('EVA ' + t.ecEva + '/10');
+  var tol = [];
+  (t.toxHistory || []).forEach(function(h) { if (h && h.dose) tol.push('à ' + String(h.dose).replace('.', ',') + ' Gy : ' + (h.toxicite || '')); });
+  if (t.toxAigue) tol.push(t.toxAigue);
+  var ctc = (t.ctcaeFin || []).map(function(x) { return x.item + ' grade ' + x.grade; });
+  if (ctc.length) tol.push('CTCAE en fin de traitement : ' + ctc.join(', '));
+  return { eg: eg.join(', '), tol: tol, ttt: String(t.ecTraitement || '').trim(), suite: (t.suiviPlan || []).map(function(p) { return fmtDate(p.date) + ' — ' + p.motif + (p.statut && p.statut !== 'Planifié' ? ' [' + p.statut + ']' : ''); }) };
+}
+function lienFiche(t) {
+  if (!t.chemin || t.introuvable) return '';
+  return '<a class="file-link" href="' + esc(FORMULAIRE_FICHIER + '?fiche=' + encodeURIComponent(t.chemin)) + '" target="_blank">📄 Ouvrir la fiche de traitement ↗</a>';
+}
+function dossierDe(t) {
+  if (t.introuvable || !t.chemin) return '';
+  var c = t.chemin, dos = c.indexOf('/') < 0 ? '' : c.slice(0, c.indexOf('/'));
+  return LIB_DOSSIER[dos] || dos;
+}
+function renderPreparation() {
+  if (!D) return;
+  // Traitements en cours
+  var dn = tttAuxDernieresNouvelles(), zc = document.getElementById('prep-ttt-cours');
+  zc.innerHTML = dn.texte ? esc(dn.texte) + '<div class="source">' + esc(dn.source) + '</div>' : '<span style="color:var(--muted)">Non renseignés.</span>';
+
+  // Radiothérapie
+  var zr = document.getElementById('prep-rt'), h = '';
+  var anterieurs = [];
+  D.traitements.forEach(function(t) { (t.atcdRth || []).forEach(function(l) { if (anterieurs.indexOf(l) < 0) anterieurs.push(l); }); });
+  if (anterieurs.length) h += '<div class="rt-ligne introuvable"><div class="quand">Radiothérapies plus anciennes (notées dans les fiches)</div><div class="detail">' + anterieurs.map(esc).join('<br>') + '</div></div>';
+  D.traitements.forEach(function(t) {
+    var ef = etatFinTtt(t), det = '';
+    var ind = (t.indication || '').trim();
+    if (ind) det += '<div class="detail"><b>Indication :</b> ' + esc(ind) + '</div>';
+    if (t.dateFin || ef.eg || ef.tol.length) {
+      det += '<div class="detail"><b>À la fin du traitement' + (t.dateFin ? ' (' + fmtDate(t.dateFin) + ')' : '') + ' :</b> ' + (ef.eg ? esc(ef.eg) : '<span style="color:var(--muted)">état général non renseigné</span>');
+      if (ef.tol.length) det += '<br><b>Tolérance :</b> ' + ef.tol.map(esc).join(' ; ');
+      det += '</div>';
+    }
+    h += '<div class="rt-ligne' + (t.introuvable ? ' introuvable' : '') + '">'
+      + '<div class="quand">' + esc(tttQuand(t)) + (dossierDe(t) ? ' · ' + esc(dossierDe(t)) : '') + (t.introuvable ? ' · ⚠ fiche non retrouvée (dernière lecture gardée)' : '') + '</div>'
+      + '<div class="titre">' + esc(ciblesTxt(t) || tttLabel(t)) + (t.technique ? ' <span style="font-weight:400;color:var(--muted)">— ' + esc(t.technique) + '</span>' : '') + '</div>'
+      + det + '</div>';
+  });
+  zr.innerHTML = h || '<div class="empty">Aucune fiche de traitement trouvée pour ce patient.<br>Passez par RT.html : « 🔎 Patient déjà traité », puis « 🩺 Suivi de ce patient ».</div>';
+
+  // Dernière consultation
+  var e = derniereConsultation(D), zd = document.getElementById('prep-derniere');
+  zd.innerHTML = e ? entreeHTML(e, true) : '<span style="color:var(--muted)">Aucune consultation de suivi enregistrée.</span>';
+
+  // Suite prévue
+  var ev = echeancesEnVigueur(D), ze = document.getElementById('prep-echeances'), auj = todayISO();
+  ze.innerHTML = ev.liste.length
+    ? ev.liste.map(function(x) { return '<div class="ech-ligne' + (x.date < auj ? ' retard' : '') + '">' + (x.date < auj ? '⚠ ' : '📅 ') + esc(fmtDate(x.date)) + (x.motif ? ' — ' + esc(x.motif) : '') + (x.date < auj ? ' (date dépassée)' : '') + '</div>'; }).join('')
+      + '<div class="source">prévu à la ' + esc(ev.origine) + '</div>'
+    : '<span style="color:var(--muted)">Aucune échéance planifiée.</span>';
+
+  renderFrise();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TRAITEMENTS (détail)
+// ══════════════════════════════════════════════════════════════════════════════
+function renderTraitements() {
+  var el = document.getElementById('ttt-list');
+  if (!D.traitements.length) { el.innerHTML = '<div class="empty">Aucune fiche de traitement trouvée pour ce patient.</div>'; return; }
+  el.innerHTML = D.traitements.map(function(t) {
+    var ef = etatFinTtt(t), oar = t.oarData || [];
+    var kv = function(k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
+    return '<div class="ttt-card open" id="ttt-' + esc(t.id) + '">'
+      + '<div class="ttt-head" onclick="document.getElementById(\'ttt-' + esc(t.id) + '\').classList.toggle(\'open\')">'
+        + '<span class="pill pill-blue">' + esc(tttQuand(t)) + '</span>'
+        + '<span class="ttt-title">' + esc(tttLabel(t)) + '</span>'
+        + (t.introuvable ? '<span class="pill pill-gray">fiche non retrouvée</span>' : '<span class="pill pill-gray">' + esc(dossierDe(t)) + '</span>')
+      + '</div><div class="ttt-body"><dl class="kv">'
+        + kv('Cibles et doses', esc(ciblesTxt(t)))
+        + kv('Technique', esc(t.technique))
+        + kv('Indication', esc(t.indication).replace(/\n/g, '<br>'))
+        + kv('Pathologie', esc([t.pathologie, t.histologie].filter(Boolean).join(' — ')))
+        + kv('CIM-10', esc(cimLine(t)))
+        + kv('Histoire de la maladie', esc(t.histoire).replace(/\n/g, '<br>'))
+        + kv('Correspondant', esc([t.correspNom, t.correspInst].filter(Boolean).join(' — ')))
+        + kv('Fin de traitement', esc([ef.eg].concat(ef.tol).filter(Boolean).join(' ; ')))
+        + kv('Traitement en cours (fin de RT)', esc(ef.ttt).replace(/\n/g, '<br>'))
+        + kv('Suivi prévu dans la fiche', ef.suite.map(esc).join('<br>'))
+        + kv('Fichier', esc(t.chemin || t.fichierSource || ''))
+      + '</dl>'
+      + (oar.length ? '<div class="section-label" style="margin-top:4px">Doses reçues par les organes à risque (' + oar.length + ' valeur' + (oar.length > 1 ? 's' : '') + ' renseignée' + (oar.length > 1 ? 's' : '') + ')</div>'
+          + '<table class="oar"><thead><tr><th>Organe</th><th>Paramètre</th><th>Valeur</th><th>Contrainte</th></tr></thead><tbody>'
+          + oar.map(function(r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.metric) + '</td><td><b>' + esc(String(r.value).replace('.', ',')) + (r.unit ? ' ' + esc(r.unit) : '') + '</b></td><td>' + (r.constraint ? '&lt; ' + esc(r.constraint) + (r.unit ? ' ' + esc(r.unit) : '') : '') + '</td></tr>'; }).join('')
+          + '</tbody></table>' : '')
+      + '<div style="margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">' + lienFiche(t)
+        + (t.introuvable ? '<button class="btn btn-ghost btn-sm" onclick="retirerTraitement(\'' + esc(t.id) + '\')">Retirer de ce suivi</button>' : '') + '</div>'
+      + '</div></div>';
+  }).join('');
+}
+function retirerTraitement(id) {
+  if (!confirm('Retirer ce traitement du suivi ?\n(Sa fiche n\'a pas été retrouvée ; aucune fiche n\'est modifiée.)')) return;
+  D.traitements = D.traitements.filter(function(t) { return t.id !== id; });
+  modifie(); renderAll();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CONSULTATION — saisie
+// ══════════════════════════════════════════════════════════════════════════════
+var TOX_LIB = {
+  encephale: ['Céphalées','Radionécrose','Troubles cognitifs','Convulsions','Œdème cérébral','Alopécie','Hypoacousie','Troubles visuels','Hypopituitarisme'],
+  orl: ['Mucite','Xérostomie','Dysgueusie','Dysphagie','Dermite','Dysphonie','Trismus','Fibrose cervicale','Ostéoradionécrose mandibulaire','Hypothyroïdie','Hypoacousie'],
+  thorax: ['Pneumopathie radique','Fibrose pulmonaire','Œsophagite','Toux','Dyspnée','Péricardite','Fracture costale','Plexopathie brachiale','Myélopathie','Fibrose cutanée / sous-cutanée','Lymphœdème'],
+  abdomen: ['Nausées','Diarrhée','Gastrite / ulcère','Hépatopathie radique','Insuffisance rénale','Hémorragie digestive'],
+  pelvis: ['Cystite / pollakiurie','Hématurie','Incontinence urinaire','Sténose urétrale','Rectite / rectorragies','Diarrhée','Dysfonction érectile','Toxicité vaginale','Fracture sacrée'],
+  rachis: ['Douleur','Fracture','Myélopathie'],
+  transverse: ['Fatigue','Dermite','Douleur']
+};
+function getPatientRegions() {
+  var set = {};
+  D.traitements.forEach(function(t) {
+    if (t.region === 'medullo') { set.encephale = true; set.rachis = true; }
+    else if (t.region) set[t.region] = true;
+  });
+  return Object.keys(set);
+}
+// item → dernier grade coté : cotations de fin de traitement des fiches, puis suivi (chronologique)
+function lastGrades(sauf) {
+  var map = {};
+  D.traitements.forEach(function(t) {
+    (t.ctcaeFin || []).forEach(function(x) { if (nonVide(x.grade)) map[x.item] = { grade: x.grade, date: t.dateFin || t.dateDebut || '' }; });
+  });
+  D.suivi.slice().sort(function(a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; }).forEach(function(e) {
+    if (e.id === sauf) return;
+    (e.toxicites || []).forEach(function(t) { if (nonVide(t.grade)) map[t.item] = { grade: t.grade, date: e.date }; });
+  });
+  return map;
+}
+
+var efToxRows = [];     // [{item, region, grade}]
+var efEcheances = [];
+var efEditingId = null;
+var crEntreeId = null;  // entrée enregistrée dont le compte rendu est affiché (formulaire fermé)
+
+function nouvelleConsultation() { showPage('consultation'); openEntryForm(); }
+function openEntryForm(editId) {
+  efEditingId = editId || null;
+  var entry = editId ? D.suivi.filter(function(e) { return e.id === editId; })[0] : null;
+  var date = entry ? entry.date : todayISO();
+  document.getElementById('ef-date').value = date;
+  document.getElementById('ef-type').value = entry ? entry.type : 'consultation';
+  document.getElementById('ef-reponse').value = entry ? (entry.reponse || '') : '';
+  document.getElementById('ef-texte').value = entry ? (entry.texte || '') : '';
+  document.getElementById('ef-conclusion').value = entry ? (entry.conclusion || '') : '';
+  var eg = (entry && entry.etatGeneral) ? entry.etatGeneral : {};
+  document.getElementById('ef-ps').value = nonVide(eg.ps) ? eg.ps : '';
+  document.getElementById('ef-poids').value = nonVide(eg.poids) ? eg.poids : '';
+  document.getElementById('ef-eva').value = nonVide(eg.eva) ? eg.eva : '';
+
+  // Poids précédent connu (consultation précédente, sinon fin de traitement)
+  var pa = poidsPrecedent(date, editId);
+  document.getElementById('ef-poids-avant').textContent = pa ? '— précédent : ' + String(pa.poids).replace('.', ',') + ' kg (' + pa.quand + ')' : '';
+
+  // Traitements en cours : repris des dernières nouvelles pour une nouvelle consultation
+  var dn = tttAuxDernieresNouvelles(entry ? entry.date : null);
+  document.getElementById('ef-ttt').value = entry ? (entry.tttEnCours || '') : dn.texte;
+  document.getElementById('ef-ttt-source').textContent = (!entry && dn.texte) ? '— repris de la ' + dn.source + ', à mettre à jour' : '';
+
+  efEcheances = defaultEcheances();
+  if (entry && Array.isArray(entry.echeances)) entry.echeances.forEach(function(saved, i) { if (i < efEcheances.length) Object.assign(efEcheances[i], saved); });
+
+  // Toxicités : items de l'entrée, puis items déjà cotés, puis bibliothèque des régions traitées
+  efToxRows = []; var seen = {}, last = lastGrades(editId);
+  if (entry) (entry.toxicites || []).forEach(function(t) { efToxRows.push({ item: t.item, region: t.region || '', grade: t.grade }); seen[t.item] = true; });
+  Object.keys(last).forEach(function(item) { if (!seen[item]) { efToxRows.push({ item: item, region: '', grade: '' }); seen[item] = true; } });
+  getPatientRegions().concat(['transverse']).forEach(function(r) {
+    (TOX_LIB[r] || []).forEach(function(item) { if (!seen[item]) { efToxRows.push({ item: item, region: r, grade: '' }); seen[item] = true; } });
+  });
+
+  renderEfTox(); renderEfEcheances();
+  document.getElementById('entry-form').style.display = 'block';
+  crEntreeId = null;
+  majApercuCR();
+  var form = document.getElementById('entry-form');
+  if (form.scrollIntoView) form.scrollIntoView({ block: 'start' });
+}
+function poidsPrecedent(avant, saufId) {
+  var e = suiviTrie(D).filter(function(x) { return x.id !== saufId && (x.date || '') <= avant && x.etatGeneral && nonVide(x.etatGeneral.poids); })[0];
+  if (e) return { poids: e.etatGeneral.poids, quand: fmtDate(e.date) };
+  var t = D.traitements.slice().reverse().filter(function(x) { return nonVide(x.ecPoids); })[0];
+  return t ? { poids: t.ecPoids, quand: 'fin de traitement' } : null;
+}
+function renderEfTox() {
+  var last = lastGrades(efEditingId), html = '';
+  efToxRows.forEach(function(r, i) {
+    var lg = last[r.item], opts = '<option value="">— non coté —</option>';
+    for (var g = 0; g <= 5; g++) opts += '<option value="' + g + '"' + (String(r.grade) === String(g) ? ' selected' : '') + '>G' + g + '</option>';
+    html += '<div class="tox-row"><span class="item-name">' + esc(r.item) + '</span>'
+      + '<span class="last-grade">' + (lg ? 'dernier : G' + esc(lg.grade) + (lg.date ? ' (' + fmtDate(lg.date) + ')' : '') : '') + '</span>'
+      + '<select onchange="efToxRows[' + i + '].grade=this.value;majApercuCR()">' + opts + '</select>'
+      + '<button class="tox-del" title="Retirer" onclick="removeEfTox(' + i + ')">✕</button></div>';
+  });
+  document.getElementById('ef-tox-rows').innerHTML = html || '<div class="empty" style="padding:10px">Aucun item — ajoutez un item libre.</div>';
+}
+function removeEfTox(i) { efToxRows.splice(i, 1); renderEfTox(); majApercuCR(); }
+function addFreeTox() {
+  var input = document.getElementById('ef-tox-libre'), name = input.value.trim();
+  if (!name) return;
+  if (efToxRows.some(function(r) { return r.item.toLowerCase() === name.toLowerCase(); })) { toast('Item déjà présent'); return; }
+  efToxRows.push({ item: name, region: '', grade: '' });
+  input.value = ''; renderEfTox();
+}
+function closeEntryForm() {
+  document.getElementById('entry-form').style.display = 'none';
+  efEditingId = null;
+  majApercuCR();
+}
+
+// ── Suite de la prise en charge (radiothérapie + 3 autres spécialités) ──
+function renderEfEcheances() {
+  var delaiOpts = ['', '1', '2', '3', '4', '5', '6', '9', '12', 'autre'];
+  document.getElementById('ef-ech-rows').innerHTML = efEcheances.map(function(ech, i) {
+    var delaiSel = delaiOpts.map(function(v) {
+      var lbl = v === '' ? '— mois' : (v === 'autre' ? 'Autre…' : v + ' mois');
+      return '<option value="' + v + '"' + (String(ech.delai) === v ? ' selected' : '') + '>' + lbl + '</option>';
+    }).join('');
+    var intSel = ['radiotherapie', 'correspondant', 'autre'].map(function(v) { return '<option value="' + v + '"' + (ech.interlocuteur === v ? ' selected' : '') + '>' + ECH_INT_LABELS[v] + '</option>'; }).join('');
+    var imgSel = [['sans', 'Sans imagerie'], ['scanner', 'Avec scanner'], ['irm', 'Avec IRM'], ['tep', 'Avec TEP'], ['autre', 'Autre']].map(function(o) { return '<option value="' + o[0] + '"' + (ech.imagerie === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+    var statSel = ['Planifié', 'Fait', 'Annulé'].map(function(v) { return '<option value="' + v + '"' + (ech.statut === v ? ' selected' : '') + '>' + v + '</option>'; }).join('');
+    return '<div class="ech-row ' + (ech.type === 'rt' ? 'ech-rt' : '') + '">'
+      + '<div class="ech-tag">' + esc(ECH_ROW_LABELS[i] || 'Échéance') + '</div>'
+      + '<div><select onchange="onEchDelai(' + i + ',this.value)">' + delaiSel + '</select>'
+        + '<input class="ech-autre" id="ef-ech-delai-autre-' + i + '" type="text" placeholder="Ex : 18 mois" style="display:' + (ech.delai === 'autre' ? 'block' : 'none') + '" value="' + esc(ech.delaiAutre || '') + '" oninput="efEcheances[' + i + '].delaiAutre=this.value;majApercuCR()"></div>'
+      + '<div><input type="date" id="ef-ech-date-' + i + '" value="' + esc(ech.date || '') + '" oninput="efEcheances[' + i + '].date=this.value;majApercuCR()">'
+        + icsMiniButton('exportEcheanceICS(' + i + ')') + '</div>'
+      + '<div><select onchange="onEchChamp(' + i + ',\'interlocuteur\',this.value)">' + intSel + '</select>'
+        + '<input class="ech-autre" id="ef-ech-int-autre-' + i + '" type="text" placeholder="Préciser" style="display:' + (ech.interlocuteur === 'autre' ? 'block' : 'none') + '" value="' + esc(ech.interlocuteurAutre || '') + '" oninput="efEcheances[' + i + '].interlocuteurAutre=this.value;majApercuCR()"></div>'
+      + '<div><select onchange="onEchChamp(' + i + ',\'imagerie\',this.value)">' + imgSel + '</select>'
+        + '<input class="ech-autre" id="ef-ech-img-autre-' + i + '" type="text" placeholder="Préciser" style="display:' + (ech.imagerie === 'autre' ? 'block' : 'none') + '" value="' + esc(ech.imagerieAutre || '') + '" oninput="efEcheances[' + i + '].imagerieAutre=this.value;majApercuCR()"></div>'
+      + '<div><select onchange="efEcheances[' + i + '].statut=this.value;majApercuCR()">' + statSel + '</select></div>'
+      + '</div>';
+  }).join('');
+}
+function icsMiniButton(onclick, label) {
+  return '<button type="button" class="ics-mini" onclick="' + onclick + '">'
+    + '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 1v3M11 1v3M1 6h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    + (label || 'Alerte Outlook') + '</button>';
+}
+function onEchDelai(i, v) {
+  efEcheances[i].delai = v;
+  var autre = document.getElementById('ef-ech-delai-autre-' + i);
+  if (autre) autre.style.display = (v === 'autre') ? 'block' : 'none';
+  if (v && v !== 'autre') {
+    var iso = addMonthsISO(document.getElementById('ef-date').value || todayISO(), parseInt(v, 10));
+    if (iso) { efEcheances[i].date = iso; var dt = document.getElementById('ef-ech-date-' + i); if (dt) dt.value = iso; }
+  }
+  majApercuCR();
+}
+function onEchChamp(i, champ, v) {
+  efEcheances[i][champ] = v;
+  var autre = document.getElementById('ef-ech-' + (champ === 'imagerie' ? 'img' : 'int') + '-autre-' + i);
+  if (autre) autre.style.display = (v === 'autre') ? 'block' : 'none';
+  majApercuCR();
+}
+
+// ── Rendez-vous Outlook : MINIMUM de données (n° de dossier et initiales), comme RT.html ──
+function exportEcheanceICS(i) {
+  var ech = efEcheances[i];
+  if (!ech || !ech.date) { toast('⚠️ Renseignez d\u2019abord la date de cette échéance.'); return; }
+  telechargerICS(ech.date, 'ech-' + i);
+}
+function exportSavedEcheanceICS(entryId, idx) {
+  var e = D.suivi.filter(function(x) { return x.id === entryId; })[0];
+  if (!e || !Array.isArray(e.echeances) || !e.echeances[idx] || !e.echeances[idx].date) return;
+  telechargerICS(e.echeances[idx].date, 'ech-' + idx);
+}
+function texteICS(dateISO) {
+  var titre = ('Suivi RT — ' + (D.identite.dossier || '') + ' ' + initiales(D.identite.nom)).trim();
+  var j = dateISO.replace(/-/g, ''), lendemain = new Date(dateISO + 'T12:00:00');
+  lendemain.setDate(lendemain.getDate() + 1);
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fiche Patient RT//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    'UID:rt-fp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '@fiche-patient', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + j, 'DTEND;VALUE=DATE:' + jourISO(lendemain).replace(/-/g, ''), 'SUMMARY:' + titre,
+    'DESCRIPTION:Voir la fiche de suivi (M:\\\\patients\\\\' + OUTIL_FICHIER + ')', 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + titre, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+function telechargerICS(dateISO, tag) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texteICS(dateISO)], { type: 'text/calendar;charset=utf-8' }));
+  a.download = (tag || 'echeance') + '.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('📅 Fichier .ics téléchargé — ouvrez-le pour l\u2019ajouter à Outlook (n° de dossier et initiales seulement).');
+}
+
+// ── Session de l'outil CTCAE (presse-papiers) ──
+function parseCTCAESession(text) {
+  if (!text) return [];
+  var items = [];
+  text.split(/\r?\n/).forEach(function(line) {
+    line = line.trim();
+    if (!line || line === 'CTCAE_SESSION_V1') return;
+    var m = line.match(/^(.*?)\s*(?:\t|\||—|-{1,2}|;)\s*(?:Grade\s*)?([0-5])\s*$/i);
+    if (m && m[1]) items.push({ item: m[1].trim(), grade: parseInt(m[2], 10) });
+  });
+  return items;
+}
+function applyCTCAEItems(items) {
+  if (!items.length) { toast('Aucune cotation reconnue dans le texte collé'); return; }
+  var updated = 0, added = 0;
+  items.forEach(function(it) {
+    var row = efToxRows.filter(function(r) { return r.item.toLowerCase() === it.item.toLowerCase(); })[0];
+    if (row) { row.grade = String(it.grade); updated++; }
+    else { efToxRows.push({ item: it.item, region: 'ctcae', grade: String(it.grade) }); added++; }
+  });
+  renderEfTox(); majApercuCR();
+  toast(added + ' item(s) CTCAE ajouté(s)' + (updated ? ', ' + updated + ' mis à jour' : ''));
+}
+function pasteFromCTCAE() {
+  var ta = document.getElementById('ef-ctcae-paste');
+  function manuel(msg) { ta.style.display = 'block'; ta.focus(); if (msg) toast(msg); }
+  if (ta.style.display !== 'none' && ta.value.trim()) { applyCTCAEItems(parseCTCAESession(ta.value)); ta.value = ''; ta.style.display = 'none'; return; }
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then(function(text) {
+      var items = parseCTCAESession(text);
+      if (items.length) applyCTCAEItems(items); else manuel('Session non détectée — collez-la ici (Ctrl+V)');
+    }).catch(function() { manuel('Lecture du presse-papiers refusée — collez ici (Ctrl+V)'); });
+  } else manuel();
+}
+// Collage manuel (Ctrl+V) dans la zone : cotations ajoutées aussitôt, sans second clic
+document.addEventListener('paste', function(ev) {
+  var ta = document.getElementById('ef-ctcae-paste');
+  if (ev.target !== ta) return;
+  var txt = (ev.clipboardData || window.clipboardData).getData('text'), items = parseCTCAESession(txt);
+  if (!items.length) return;
+  ev.preventDefault(); applyCTCAEItems(items); ta.value = ''; ta.style.display = 'none';
+});
+
+function entreeDuFormulaire() {
+  return {
+    id: efEditingId || uid(),
+    date: document.getElementById('ef-date').value,
+    type: document.getElementById('ef-type').value,
+    reponse: document.getElementById('ef-reponse').value,
+    etatGeneral: { ps: document.getElementById('ef-ps').value, poids: document.getElementById('ef-poids').value, eva: document.getElementById('ef-eva').value },
+    tttEnCours: document.getElementById('ef-ttt').value,
+    toxicites: efToxRows.filter(function(r) { return nonVide(r.grade); }).map(function(r) { return { item: r.item, region: r.region || '', grade: parseInt(r.grade, 10) }; }),
+    texte: document.getElementById('ef-texte').value,
+    conclusion: document.getElementById('ef-conclusion').value,
+    echeances: efEcheances.map(function(e) { return Object.assign({}, e); })
+  };
+}
+function formulaireOuvert() { return document.getElementById('entry-form').style.display === 'block'; }
+function saveEntry() {
+  var entry = entreeDuFormulaire();
+  if (!entry.date) { alert('Renseignez la date de la consultation.'); return; }
+  var idx = -1;
+  D.suivi.forEach(function(e, i) { if (e.id === entry.id) idx = i; });
+  if (idx >= 0) D.suivi[idx] = entry; else D.suivi.push(entry);
+  document.getElementById('entry-form').style.display = 'none';
+  efEditingId = null; crEntreeId = entry.id;
+  modifie();
+  renderAll();
+  toast('Consultation enregistrée');
+}
+function deleteEntry(id) {
+  if (!confirm('Supprimer cette entrée de suivi ?')) return;
+  D.suivi = D.suivi.filter(function(e) { return e.id !== id; });
+  if (crEntreeId === id) crEntreeId = null;
+  modifie(); renderAll();
+}
+function voirCR(id) { closeEntryForm(); crEntreeId = id; majApercuCR(); var c = document.getElementById('cr-card'); if (c.scrollIntoView) c.scrollIntoView({ block: 'start' }); }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// COMPTE RENDU de consultation de suivi (texte à copier)
+// ══════════════════════════════════════════════════════════════════════════════
+var CR_TITRE = { consultation: 'Consultation de suivi de radiothérapie du ', appel: 'Appel téléphonique de suivi du ', imagerie: 'Imagerie de suivi du ',
+  rcp: 'Réunion de concertation pluridisciplinaire du ', autre: 'Suivi de radiothérapie du ', fin_ttt: 'Consultation de fin de traitement du ' };
+var CR_REPONSE = { RC: 'réponse complète', RP: 'réponse partielle', stable: 'maladie stable', progression: 'progression', recidive_locale: 'récidive locale', recidive_distance: 'récidive à distance', NE: 'non évaluable' };
+function correspondantNom() {
+  var t = D.traitements.slice().reverse().filter(function(x) { return x.correspNom; })[0];
+  return t ? t.correspNom : '';
+}
+function echLigneCR(ech) {
+  if (!ech || ech.statut === 'Annulé') return null;
+  var delai = ech.delai === 'autre' ? String(ech.delaiAutre || '').trim() : (ech.delai ? ech.delai + ' mois' : '');
+  if (!delai && !ech.date) return null;
+  var quand = delai ? 'Dans ' + delai : 'Le ' + fmtDate(ech.date);
+  var qui = ech.interlocuteur === 'radiotherapie' ? 'radiothérapie' : ech.interlocuteur === 'correspondant' ? (correspondantNom() || 'correspondant') : String(ech.interlocuteurAutre || '').trim();
+  var img = { scanner: 'scanner', irm: 'IRM', tep: 'TEP' }[ech.imagerie] || (ech.imagerie === 'autre' ? String(ech.imagerieAutre || '').trim() : '');
+  return quand + ' : ' + qui + (img ? ', avec ' + img : '') + '.';
+}
+function crLignes(e) {
+  var L = [], o = D.options;
+  L.push((CR_TITRE[e.type] || CR_TITRE.autre) + (fmtDate(e.date) || '[date]'));
+  L.push('');
+  var atcd = String(D.contexte.atcd || '').trim();
+  if (o.crAtcd && atcd) { L.push('Antécédents :'); atcd.split('\n').forEach(function(l) { L.push(l); }); L.push(''); }
+  if (o.crRappel) {
+    var faits = traitementsFaits().filter(function(t) { return !e.date || t.dateDebut <= e.date; }), ant = [];
+    D.traitements.forEach(function(t) { (t.atcdRth || []).forEach(function(l) { if (ant.indexOf(l) < 0) ant.push(l); }); });
+    if (faits.length || ant.length) {
+      L.push('Rappel des traitements par radiothérapie :');
+      ant.forEach(function(l) { L.push('- ' + l); });
+      faits.forEach(function(t) { L.push('- ' + tttLigneCR(t)); });
+      L.push('');
+    }
+  }
+  L.push('Traitements en cours : ' + String(e.tttEnCours || '').trim());
+  L.push('');
+  var eg = e.etatGeneral || {}, egp = [];
+  if (nonVide(eg.ps)) egp.push('PS ' + eg.ps);
+  if (nonVide(eg.poids)) egp.push('poids ' + String(eg.poids).replace('.', ',') + ' kg');
+  if (nonVide(eg.eva)) egp.push('EVA ' + eg.eva + '/10');
+  if (egp.length) L.push('Ce jour : ' + egp.join(', ') + '.');
+  if (String(e.texte || '').trim()) e.texte.trim().split('\n').forEach(function(l) { L.push(l); });
+  if (egp.length || String(e.texte || '').trim()) L.push('');
+  var tox = (e.toxicites || []).filter(function(t) { return nonVide(t.grade); });
+  if (tox.length) { L.push('Tolérance (CTCAE v6) : ' + tox.map(function(t) { return t.item + ' grade ' + t.grade; }).join(' ; ') + '.'); L.push(''); }
+  if (e.reponse) { L.push('Efficacité : ' + (CR_REPONSE[e.reponse] || e.reponse) + '.'); L.push(''); }
+  if (String(e.conclusion || '').trim()) { L.push('Conclusion :'); e.conclusion.trim().split('\n').forEach(function(l) { L.push(l); }); L.push(''); }
+  L.push('Suite de la prise en charge :');
+  var suite = (e.echeances || []).map(echLigneCR).filter(Boolean);
+  if (suite.length) suite.forEach(function(l) { L.push(l); }); else L.push('[à préciser]');
+  return L;
+}
+function entreeDuCR() {
+  if (formulaireOuvert()) return entreeDuFormulaire();
+  return crEntreeId ? D.suivi.filter(function(e) { return e.id === crEntreeId; })[0] : null;
+}
+function majApercuCR() {
+  if (!D) return;
+  var card = document.getElementById('cr-card'), e = entreeDuCR();
+  if (!e) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  document.getElementById('cr-titre').textContent = 'Compte rendu' + (formulaireOuvert() ? ' — aperçu de la saisie en cours' : ' — ' + (TYPE_LABELS[e.type] || e.type).toLowerCase() + ' du ' + fmtDate(e.date));
+  document.getElementById('cr-apercu').textContent = crLignes(e).join('\n');
+}
+function copierTexte(texte, ok) {
+  function secours() {
+    var ta = document.createElement('textarea');
+    ta.value = texte; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var fait = false; try { fait = document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+    toast(fait ? ok : '⚠ Copie refusée par Edge : sélectionnez le texte et faites Ctrl+C.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function() { toast(ok); }).catch(secours);
+  else secours();
+}
+function copierCR() {
+  var e = entreeDuCR();
+  if (e) copierTexte(crLignes(e).join('\n'), 'Compte rendu copié — collez-le dans le logiciel de courrier');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LISTE DES CONSULTATIONS
+// ══════════════════════════════════════════════════════════════════════════════
+function repPill(rep) {
+  if (!rep) return '';
+  var cls = 'pill-gray';
+  if (rep === 'RC' || rep === 'RP') cls = 'pill-green';
+  else if (rep === 'stable') cls = 'pill-blue';
+  else if (rep === 'progression' || rep === 'recidive_locale' || rep === 'recidive_distance') cls = 'pill-red';
+  return '<span class="pill ' + cls + '">' + esc(REP_LABELS[rep] || rep) + '</span>';
+}
+function entreeHTML(e, lectureSeule) {
+  var eg = e.etatGeneral || {}, egParts = [];
+  if (nonVide(eg.ps)) egParts.push('PS/OMS ' + eg.ps);
+  if (nonVide(eg.poids)) egParts.push('poids ' + String(eg.poids).replace('.', ',') + ' kg');
+  if (nonVide(eg.eva)) egParts.push('EVA ' + eg.eva + '/10');
+  var tox = (e.toxicites || []).length ? '<div class="entry-tox">' + e.toxicites.map(function(t) { return '<span class="tox-chip g' + esc(t.grade) + '">' + esc(t.item) + ' G' + esc(t.grade) + '</span>'; }).join('') + '</div>' : '';
+  var echs = (e.echeances || []).map(function(x, i) { return { ech: x, idx: i }; }).filter(function(o) { return o.ech && o.ech.date; });
+  var echsHtml = echs.length ? '<div class="entry-echs">' + echs.map(function(o) {
+    var statTag = (o.ech.statut && o.ech.statut !== 'Planifié') ? ' [' + o.ech.statut + ']' : '';
+    return '<div class="entry-ech">→ ' + esc(fmtDate(o.ech.date)) + ' : ' + esc(echLibelle(o.ech, o.idx)) + esc(statTag)
+      + (!lectureSeule && o.ech.statut !== 'Annulé' ? ' ' + icsMiniButton('exportSavedEcheanceICS(\'' + esc(e.id) + '\',' + o.idx + ')', 'Outlook') : '') + '</div>';
+  }).join('') + '</div>' : '';
+  return '<div class="entry"' + (lectureSeule ? ' style="margin-bottom:0"' : '') + '><div class="entry-head">'
+    + '<span class="entry-date">' + esc(fmtDate(e.date)) + '</span>'
+    + '<span class="pill ' + (e.type === 'fin_ttt' ? 'pill-blue' : 'pill-gray') + '">' + esc(TYPE_LABELS[e.type] || e.type) + '</span>' + repPill(e.reponse)
+    + (lectureSeule ? '' : '<span class="entry-actions">'
+        + '<button class="btn btn-ghost btn-sm" title="Compte rendu de cette consultation" onclick="voirCR(\'' + esc(e.id) + '\')">📄 Compte rendu</button>'
+        + '<button class="btn btn-ghost btn-sm" title="Modifier" onclick="openEntryForm(\'' + esc(e.id) + '\')">✎</button>'
+        + '<button class="btn btn-ghost btn-sm" title="Supprimer" style="color:var(--red)" onclick="deleteEntry(\'' + esc(e.id) + '\')">✕</button></span>')
+    + '</div>'
+    + (egParts.length ? '<div class="entry-eg"><b>État général :</b> ' + esc(egParts.join(', ')) + '</div>' : '')
+    + (String(e.tttEnCours || '').trim() ? '<div class="entry-eg"><b>Traitements en cours :</b> ' + esc(e.tttEnCours.trim()) + '</div>' : '')
+    + (e.texte ? '<div class="entry-text">' + esc(e.texte) + '</div>' : '')
+    + tox
+    + (String(e.conclusion || '').trim() ? '<div class="entry-text"><b>Conclusion :</b> ' + esc(e.conclusion.trim()) + '</div>' : '')
+    + echsHtml + '</div>';
+}
+function renderSuivi() {
+  var el = document.getElementById('suivi-list');
+  el.innerHTML = D.suivi.length ? suiviTrie(D).map(function(e) { return entreeHTML(e, false); }).join('')
+    : '<div class="empty">Aucune consultation de suivi enregistrée.</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// FRISE
+// ══════════════════════════════════════════════════════════════════════════════
+function renderFrise() {
+  var wrap = document.getElementById('frise-wrap'), dates = [], ech = prochaineEcheance(D);
+  D.traitements.forEach(function(t) { if (t.dateDebut) dates.push(t.dateDebut); if (t.dateFin) dates.push(t.dateFin); });
+  D.suivi.forEach(function(e) { if (e.date) dates.push(e.date); });
+  if (ech) dates.push(ech.date);
+  dates = dates.filter(function(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); });
+  if (!dates.length) { wrap.innerHTML = '<div class="empty">La frise apparaîtra avec le premier traitement daté.</div>'; return; }
+  dates.push(todayISO()); dates.sort();
+  var t0 = msDe(dates[0]), t1 = msDe(dates[dates.length - 1]);
+  var span = Math.max(t1 - t0, 1000 * 3600 * 24 * 30);
+  t0 -= span * 0.03; t1 += span * 0.03; span = t1 - t0;
+  var W = 1000, H = 150, X0 = 10, X1 = 990;
+  function X(iso) { return X0 + (msDe(iso) - t0) / span * (X1 - X0); }
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">';
+  svg += '<line x1="' + X0 + '" y1="105" x2="' + X1 + '" y2="105" stroke="#C8DCF0" stroke-width="2"/>';
+  for (var y = new Date(t0).getUTCFullYear(); y <= new Date(t1).getUTCFullYear() + 1; y++) {
+    var x = X(y + '-01-01');
+    if (x >= X0 && x <= X1) {
+      svg += '<line x1="' + x + '" y1="100" x2="' + x + '" y2="110" stroke="#9FB6CB" stroke-width="1"/>';
+      svg += '<text x="' + x + '" y="125" font-size="10" fill="#5A7A96" text-anchor="middle">' + y + '</text>';
+    }
+  }
+  var xNow = X(todayISO());
+  svg += '<line x1="' + xNow + '" y1="20" x2="' + xNow + '" y2="105" stroke="#9FB6CB" stroke-width="1" stroke-dasharray="3,3"/>';
+  svg += '<text x="' + xNow + '" y="14" font-size="9" fill="#5A7A96" text-anchor="middle">aujourd\u2019hui</text>';
+  D.traitements.forEach(function(t) {
+    if (!t.dateDebut) return;
+    var xa = X(t.dateDebut), w = Math.max(X(t.dateFin || t.dateDebut) - xa, 6), label = tttLabel(t);
+    svg += '<rect x="' + xa + '" y="40" width="' + w + '" height="16" rx="3" fill="#1F4E79"><title>' + esc(label) + ' — ' + esc(tttQuand(t)) + '</title></rect>';
+    // libellé centré sur le traitement, sans sortir de la frise
+    var xm = xa + w / 2, ancre = xm < 110 ? 'start' : (xm > W - 110 ? 'end' : 'middle');
+    svg += '<text x="' + (ancre === 'start' ? Math.max(xa, X0) : ancre === 'end' ? Math.min(xa + w, X1) : xm) + '" y="34" font-size="10" fill="#0D2137" text-anchor="' + ancre + '" font-weight="600">' + esc(label.length > 26 ? label.slice(0, 25) + '…' : label) + '</text>';
+    if (t.dateFin) svg += '<circle cx="' + X(t.dateFin) + '" cy="80" r="6" fill="#0D2137" stroke="#fff" stroke-width="1.5"><title>Fin de traitement — ' + esc(fmtDate(t.dateFin)) + '</title></circle>';
+  });
+  var repColor = { RC: '#1B6B3A', RP: '#7CB342', stable: '#2E6FA3', progression: '#991B1B', recidive_locale: '#991B1B', recidive_distance: '#991B1B', NE: '#9E9E9E' };
+  D.suivi.forEach(function(e) {
+    if (!e.date || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return;
+    var color = e.type === 'fin_ttt' ? '#0D2137' : (repColor[e.reponse] || '#9E9E9E');
+    var tip = fmtDate(e.date) + ' — ' + (TYPE_LABELS[e.type] || e.type) + (e.reponse ? ' · ' + (REP_LABELS[e.reponse] || e.reponse) : '');
+    svg += '<circle cx="' + X(e.date) + '" cy="80" r="6" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + esc(tip) + '</title></circle>';
+  });
+  if (ech) {
+    var xe = X(ech.date);
+    svg += '<path d="M ' + xe + ' 72 L ' + (xe + 7) + ' 80 L ' + xe + ' 88 L ' + (xe - 7) + ' 80 Z" fill="#B8560B"><title>Échéance : ' + esc(fmtDate(ech.date)) + (ech.motif ? ' — ' + esc(ech.motif) : '') + '</title></path>';
+  }
+  wrap.innerHTML = svg + '</svg>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// RENDU GLOBAL, INITIALISATION
+// ══════════════════════════════════════════════════════════════════════════════
+function renderAll() {
+  renderHeader();
+  renderPreparation();
+  renderTraitements();
+  renderSuivi();
+  majApercuCR();
+}
+// Enregistrement dès qu'on quitte l'onglet ; alerte si la fermeture arrive avant
+document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden' && D && M.sale) enregistrer(); });
+window.addEventListener('beforeunload', function(e) {
+  if (D && M.sale && M.etat !== 'conflit') { enregistrer(); e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('DOMContentLoaded', demarrer);
+</script>
+</body>
+</html>

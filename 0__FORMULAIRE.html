@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v89)</title>
-<meta name="formulaire-rt-version" content="89">
+<title>Fiche Patient — Radiothérapie (v90)</title>
+<meta name="formulaire-rt-version" content="90">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -1630,15 +1630,14 @@ function exportICS(fieldId, titre, description) {
     return;
   }
 
-  // Enrichir titre et description avec le patient si disponible
+  // v90 : MINIMUM de données dans Outlook (le rendez-vous part sur le serveur de messagerie et
+  // souvent sur un téléphone) : n° de dossier et initiales, comme RT.html. Ni nom complet, ni indication.
   const nom    = document.getElementById('nom').value.trim();
   const dossier = document.getElementById('dossier').value.trim();
-  const indication = document.getElementById('indication') ? document.getElementById('indication').value.trim() : '';
-  const patientInfo = [nom, dossier].filter(Boolean).join(' — ');
+  const initiales = nom.split(/[\s-]+/).filter(Boolean).map(function(w) { return w.charAt(0).toUpperCase() + '.'; }).join('');
+  const patientInfo = [dossier, initiales].filter(Boolean).join(' ');
   const titreComplet = patientInfo ? titre + ' · ' + patientInfo : titre;
   let descComplet = description;
-  if (patientInfo)  descComplet += '\nPatient : ' + patientInfo;
-  if (indication)   descComplet += '\nIndication : ' + indication;
 
   // Construire la date (toute la journée)
   const [y, m, d] = val.split('-');
