@@ -463,7 +463,7 @@ Retour de l'utilisateur après essai de la v8 sur M: : « les éléments fonctio
 - Antécédents, antécédents de radiothérapie et histoire de la maladie **suivent les fiches tant qu'ils n'ont pas été modifiés dans la Fiche patient** ; modifiés ici, ils sont gardés d'une consultation à l'autre (« ↻ reprendre des fiches » pour revenir aux fiches).
 - Plusieurs radiothérapies : le courrier parle de la plus récente (ou de celle choisie dans « Traitement concerné ») ; les autres passent en antécédents de radiothérapie.
 - **Ajouts proposés par Claude, facultatifs** (n'apparaissent que s'ils sont saisis) : « Toxicités (CTCAE v6) : … » et « Au total : … ». À confirmer.
-- Tests : `outils/tests_suivi/suivi.js` compare le courrier produit, ligne à ligne, au courrier type (49 vérifications).
+- Tests : `outils/tests_suivi/suivi.js` compare le courrier produit, ligne à ligne, au courrier type (54 vérifications, reprise par le Formulaire comprise).
 
 **Réponses de l'utilisateur (13/11/2026) et suites données**
 
@@ -474,7 +474,7 @@ Retour de l'utilisateur après essai de la v8 sur M: : « les éléments fonctio
 | Taille et IMC | Taille pour tous (adultes compris), sur la ligne « PS, Poids, EVA » du courrier initial, IMC calculé, repris dans les CR | ✅ Formulaire v91 ; Fiche patient v9 (taille reprise d'office chez l'adulte, seulement rappelée avant 18 ans) |
 | Toxicités | Pas de rubrique à part : cotations CTCAE et symptômes non cotés ensemble, dans « symptômes » | ✅ ligne « Cotation CTCAE v6 : … » à la suite des symptômes |
 | « Au total » | Gardé | ✅ |
-| Histoire de la maladie qui s'enrichit | D'accord sur le principe ; comment l'organiser ? | Voir ci-dessous |
+| Histoire de la maladie qui s'enrichit | D'accord sur le principe ; organisation proposée ci-dessous, acceptée (« ok pour le point 3 ») | ✅ Fiche patient v9 et Formulaire v91 |
 
 **Histoire de la maladie au fil du suivi : organisation proposée**
 
@@ -482,7 +482,7 @@ Une seule histoire par patient, qui avance dans le temps, alimentée par ce que 
 
 1. **Point de départ** : l'histoire du courrier initial le plus récent (ou le texte que vous avez retouché dans la Fiche patient). Ce texte est « à jour à une date ».
 2. **Pendant la surveillance** *(✅ fait, Fiche patient v9)* : à chaque consultation, la ligne « Au total » que vous rédigez s'ajoute d'elle-même à l'histoire dans les courriers suivants (« Consultation du 30/11/2026 : réponse partielle. Bon contrôle à 2 mois. »). Rien à recopier. Si vous retouchez le texte, il redevient le point de départ, à jour à cette date.
-3. **Retour vers un nouveau traitement** *(proposé, à valider)* : « 📝 Nouveau traitement pour ce patient » reprendrait, dans le courrier initial du nouveau traitement, l'histoire complétée par le suivi (au lieu de la seule histoire de l'ancienne fiche), la radiothérapie précédente passant comme aujourd'hui en « antécédents de radiothérapie ». Le médecin la relit et l'ajuste.
+3. **Retour vers un nouveau traitement** *(✅ fait, Formulaire v91 — accord de l'utilisateur du 13/11/2026)* : « 📝 Nouveau traitement pour ce patient » lit la fiche de suivi du patient (sans la modifier) et remplit l'histoire de la maladie du nouveau courrier initial : texte de départ, puis, dans l'ordre des dates, une ligne « Radiothérapie : … » pour le traitement fait depuis et les « Au total » des consultations de suivi. Les antécédents retouchés pendant le suivi sont repris aussi. La radiothérapie précédente passe comme avant en « antécédents de radiothérapie ». Le médecin relit et ajuste ; le message de fin de reprise signale ce qui vient du suivi. Sans fiche de suivi, la reprise est inchangée.
 4. La boucle se referme : le nouveau courrier initial devient le point de départ suivant.
 
 **Lots suivants (à décider)**

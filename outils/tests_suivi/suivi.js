@@ -178,6 +178,27 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   ok(/suivi=fiches%20patients%2FSuivi_S100_SUIVI_Paul\.html/.test(r.url()) && await r.evaluate(() => D.suivi.length === 2) && liste.filter(n => /^fiches patients\//.test(n)).length === 1, '« Suivi de ce patient » une seconde fois : suivi existant rouvert, pas de doublon');
   await r.close();
 
+  // ── 6 bis. Nouveau traitement : le Formulaire reprend l'histoire de la maladie complétée par le suivi ──
+  await p.click('.tab[data-page="preparation"]');
+  await p.fill('#ctx-atcd', 'HTA\nDiabète de type 2\nÉpilepsie depuis 2026'); await p.dispatchEvent('#ctx-atcd', 'change'); await ecrit(p);
+  const suiviAvant = await C.lireM(p, SUIVI);
+  const n = await ctx.newPage(); C.suivre(n, errs, 'reprise');
+  await n.goto(base + '0__FORMULAIRE.html?reprise=' + encodeURIComponent(B) + '&reprise=' + encodeURIComponent(A));
+  await n.waitForFunction(() => document.getElementById('nom').value, null, { timeout: 8000 }); await n.waitForTimeout(400);
+  const rp = await n.evaluate(() => ({ h: document.getElementById('crc-histoire').value, a: document.getElementById('crc-atcd').value, rth: document.getElementById('atcd-rth').value }));
+  const HIST = 'Apparition de deux lésions cérébrales en août 2026\nRadiothérapie : Lésion frontale D, 27 Gy/3 fractions ; Lésion pariétale G, 20 Gy/1 fraction du 20/09/2026 au 24/09/2026.\nConsultation du 30/11/2026 : réponse partielle. Bon contrôle à 2 mois.';
+  ok(rp.h === HIST, 'nouveau traitement : histoire de la maladie = courrier initial + radiothérapie + « Au total » du suivi' + (rp.h === HIST ? '' : '\n--- obtenu ---\n' + rp.h));
+  ok(rp.a === 'HTA\nDiabète de type 2\nÉpilepsie depuis 2026', 'nouveau traitement : antécédents retouchés dans le suivi repris (' + rp.a.replace(/\n/g, ' | ') + ')');
+  ok((n._dialogs || []).some(d => /Fiche de suivi du patient lue \(Suivi_S100_SUIVI_Paul\.html\) : 2 lignes ajoutées à l'histoire de la maladie/.test(d) && /histoire de la maladie \(à jour du suivi\)/.test(d)), 'nouveau traitement : le message de reprise signale la fiche de suivi');
+  ok((await C.lireM(n, SUIVI)).mtime === suiviAvant.mtime && (await C.lireM(n, SUIVI)).texte === suiviAvant.texte, 'la fiche de suivi est lue, pas modifiée');
+  await n.close();
+  // Patient sans fiche de suivi : reprise comme avant
+  const n2 = await ctx.newPage(); C.suivre(n2, errs, 'reprise2');
+  await n2.goto(base + '0__FORMULAIRE.html?reprise=' + encodeURIComponent(X));
+  await n2.waitForFunction(() => document.getElementById('nom').value, null, { timeout: 8000 }); await n2.waitForTimeout(400);
+  ok(await n2.inputValue('#nom') === 'AUTRE Anne' && !(n2._dialogs || []).some(d => /Fiche de suivi/.test(d)), 'patient sans fiche de suivi : reprise inchangée');
+  await n2.close();
+
   // ── 7. Fiche classée entre-temps, fiche supprimée ──
   await p.evaluate(async ({ B }) => {
     const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('patients');
