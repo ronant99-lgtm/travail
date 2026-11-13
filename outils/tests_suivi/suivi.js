@@ -1,4 +1,4 @@
-// Fiche patient v8 (suivi) : ouverture depuis RT.html, préparation, consultation, compte rendu,
+// Fiche patient v9 (suivi) : ouverture depuis RT.html, préparation, consultation, courrier (courrier type du 13/11/2026),
 // enregistrement direct dans M:\patients\fiches patients, anciennes fiches patients (v7).
 // Lancer depuis la racine du dépôt :  NODE_PATH=<…>/node_modules node outils/tests_suivi/suivi.js
 // Patients FICTIFS uniquement. Navigateur à l'heure de Paris.
@@ -17,7 +17,7 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   const ctx = await b.newContext({ acceptDownloads: true, timezoneId: 'Europe/Paris', locale: 'fr-FR', viewport: { width: 1280, height: 900 } });
   const g = await ctx.newPage(); C.suivre(g, errs, 'gen');
   await g.goto(base + '0__FORMULAIRE.html'); await C.preparerM(g); await g.reload();
-  const v2 = P => g.evaluate(P => { Object.keys(P).forEach(k => { const el = document.getElementById(k); if (el) el.value = P[k]; }); return ficheV2(serialiserDonnees(null)); }, P);
+  const v2 = P => g.evaluate(P => { Object.keys(P).forEach(k => { const el = document.getElementById(k); if (el) el.value = P[k]; }); autoNiveauxDoses(); return ficheV2(serialiserDonnees(null)); }, P);
 
   // ── Fiches de traitement fictives ──
   // A : méningiome traité en 2025, classé ; courrier, fin de traitement, suivi prévu, OAR, CTCAE
@@ -27,14 +27,15 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
     document.getElementById('tox-history').value = JSON.stringify([{ dose: '30', toxicite: 'Céphalées G1' }]);
   });
   await C.ecrireM(g, A, await v2({ nom: 'SUIVI Paul', dossier: 'S100', ddn: '1960-03-12', sexe: 'M', 'date-consult': '2025-01-10', 'date-debut': '2025-02-03', 'date-fin': '2025-03-14',
-    'loc-hr': 'Méningiome du sinus caverneux G', 'dose-tot': '54', 'nb-seances': '30', indication: 'Méningiome de grade 1, non opérable', 'crc-atcd': 'HTA\nDiabète de type 2',
+    'loc-hr': 'sinus caverneux gauche', 'dose-tot': '54', 'nb-seances': '30', indication: 'radiothérapie d\'un méningiome de grade 1 du sinus caverneux gauche.', 'crc-atcd': 'HTA\nDiabète de type 2',
     'crc-histoire': 'Découverte sur diplopie en 2024', 'ttt-en-cours': 'Amlodipine 5 mg', 'ec-ps': '1', 'ec-poids': '72.5', 'ec-eva': '0', 'ec-traitement': 'Amlodipine 5 mg ; dexaméthasone 2 mg en décroissance',
     toxicites: 'Asthénie G1', 's6m': '2025-06-14', 'corresp-nom': 'Dr NEURO', 'oar-region': 'encephale' }));
   await g.reload();
   // B : nouveau traitement en 2026, deux lésions, encore « en cours »
   await g.evaluate(() => { document.getElementById('flag-lesions').checked = true;
     document.getElementById('lesions-data').value = JSON.stringify([{ nom: 'Lésion frontale D', si: '', dose: '27', fx: '3', principale: true }, { nom: 'Lésion pariétale G', si: '', dose: '20', fx: '1', principale: false }]); });
-  await C.ecrireM(g, B, await v2({ nom: 'SUIVI Paul', dossier: 'S100', ddn: '1960-03-12', sexe: 'M', 'date-consult': '2026-09-01', 'date-debut': '2026-09-20', 'dose-tot': '27', 'nb-seances': '3', 'atcd-rth': 'Sein D, 50 Gy/25 fractions en 2009' }));
+  await C.ecrireM(g, B, await v2({ nom: 'SUIVI Paul', dossier: 'S100', ddn: '1960-03-12', sexe: 'M', 'date-consult': '2026-09-01', 'date-debut': '2026-09-20', 'date-fin': '2026-09-24', 'dose-tot': '27', 'nb-seances': '3',
+    indication: 'radiothérapie stéréotaxique de deux métastases cérébrales', 'crc-histoire': 'Apparition de deux lésions cérébrales en août 2026', 'onco-libre': 'Hormonothérapie par létrozole', 'atcd-rth': 'Sein D, 50 Gy/25 fractions en 2009' }));
   await g.reload();
   await C.ecrireM(g, X, await v2({ nom: 'AUTRE Anne', dossier: 'S200', ddn: '1971-01-01', 'date-debut': '2024-05-06', 'date-fin': '2024-05-10', 'loc-hr': 'Rachis L2', 'dose-tot': '20', 'nb-seances': '5' }));
   const avantA = await C.lireM(g, A), avantB = await C.lireM(g, B);
@@ -55,39 +56,66 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   ok((p._dialogs || []).some(d => /1 fiche\(s\) écartée\(s\)/.test(d) && /AUTRE Anne/.test(d)), 'fiche d\'un autre patient écartée, avec un message');
   ok(await p.textContent('#header-name') === 'SUIVI Paul' && /S100/.test(await p.textContent('#header-dossier')) && await p.inputValue('#id-ddn') === '1960-03-12', 'identité reprise des fiches : ' + await p.textContent('#header-name') + await p.textContent('#header-dossier'));
   ok(await p.inputValue('#ctx-atcd') === 'HTA\nDiabète de type 2' && /repris du courrier initial du 10\/01\/2025/.test(await p.textContent('#ctx-atcd-source')), 'antécédents repris du courrier initial');
+  ok(await p.inputValue('#ctx-atcdRth') === 'Sein D, 50 Gy/25 fractions en 2009\nsinus caverneux gauche, 54 Gy en 30 fractions, du 03/02/2025 au 14/03/2025' && /repris des fiches/.test(await p.textContent('#ctx-atcdRth-source')),
+    'antécédents de radiothérapie : ligne notée dans la fiche + traitement précédent (' + (await p.inputValue('#ctx-atcdRth')).replace(/\n/g, ' | ') + ')');
+  ok(await p.inputValue('#ctx-histoire') === 'Apparition de deux lésions cérébrales en août 2026' && /courrier initial du 01\/09\/2026/.test(await p.textContent('#ctx-histoire-source')), 'histoire de la maladie reprise du courrier initial le plus récent');
   const cours = await p.textContent('#prep-ttt-cours');
-  ok(/Amlodipine 5 mg ; dexaméthasone 2 mg en décroissance/.test(cours) && /fin de traitement du 14\/03\/2025/.test(cours), 'traitements en cours aux dernières nouvelles : ' + cours.replace(/\s+/g, ' '));
+  ok(/Hormonothérapie par létrozole/.test(cours) && /fiche de traitement \(consultation du 01\/09\/2026\)/.test(cours), 'traitement oncologique en cours aux dernières nouvelles : ' + cours.replace(/\s+/g, ' '));
   const rtTxt = (await p.textContent('#prep-rt')).replace(/\s+/g, ' ');
-  ok(/du 03\/02\/2025 au 14\/03\/2025 · classé/.test(rtTxt) && /Méningiome du sinus caverneux G, 54 Gy en 30 fractions/.test(rtTxt), 'radiothérapie 2025 (classée), cible et dose');
-  ok(/PS 1, poids 72,5 kg, EVA 0\/10/.test(rtTxt) && /à 30 Gy : Céphalées G1/.test(rtTxt) && /Asthénie G1/.test(rtTxt) && /Alopécie grade 1/.test(rtTxt), 'état à la fin du traitement : état général et tolérance');
-  ok(/Lésion frontale D, 27 Gy en 3 fractions ; Lésion pariétale G, 20 Gy en 1 fraction/.test(rtTxt) && /· en cours/.test(rtTxt), 'radiothérapie 2026 : les DEUX lésions, avec leurs doses');
-  ok(/Sein D, 50 Gy\/25 fractions en 2009/.test(rtTxt), 'radiothérapie plus ancienne notée dans la fiche');
-  ok(/14\/06\/2025/.test(await p.textContent('#prep-echeances')) || /Aucune/.test(await p.textContent('#prep-echeances')), 'suite prévue : ' + (await p.textContent('#prep-echeances')).replace(/\s+/g, ' '));
+  ok(/du 03\/02\/2025 au 14\/03\/2025 · classé/.test(rtTxt) && /Dose délivrée : CTV HR 54 Gy\/30 fractions au niveau de sinus caverneux gauche/.test(rtTxt), 'rappel du traitement 2025 (classé) : dates et dose délivrée');
+  ok(/En fin d'irradiation \(14\/03\/2025\) : PS 1, poids 72,5 kg, EVA 0\/10/.test(rtTxt) && /Symptômes : à 30 Gy : Céphalées G1 ; Asthénie G1 ; CTCAE en fin de traitement : Alopécie grade 1/.test(rtTxt) && /Traitements en cours à la fin de la radiothérapie : Amlodipine 5 mg ; dexaméthasone/.test(rtTxt), 'fin d\'irradiation : état général, symptômes, traitements');
+  ok(/PTV lésion 1 \(Lésion frontale D\) : 27 Gy\/3 fractions/.test(rtTxt) && /PTV lésion 2 \(Lésion pariétale G\) : 20 Gy\/1 fraction/.test(rtTxt) && /· en cours/.test(rtTxt) && /traitement suivi dans le courrier/.test(rtTxt), 'traitement 2026 : les DEUX lésions, repéré comme traitement suivi dans le courrier');
   let liste = await C.listerM(p);
   ok(!liste.some(n => /^fiches patients\//.test(n)), 'consulter ne crée aucun fichier de suivi');
   await p.screenshot({ path: C.OUT + '/suivi_1_preparation.png', fullPage: true });
 
   // ── 3. Consultation et compte rendu ──
   await p.click('text=＋ Consultation de ce jour');
-  ok(await p.inputValue('#ef-ttt') === 'Amlodipine 5 mg ; dexaméthasone 2 mg en décroissance' && /précédent : 72,5 kg/.test(await p.textContent('#ef-poids-avant')), 'saisie : traitements en cours et poids précédent repris');
+  ok(await p.inputValue('#ef-ttt') === 'Hormonothérapie par létrozole' && /précédent : 72,5 kg/.test(await p.textContent('#ef-poids-avant')), 'saisie : traitement oncologique en cours et poids précédent repris');
   ok(/Alopécie/.test(await p.textContent('#ef-tox-rows')) && /dernier : G1/.test(await p.textContent('#ef-tox-rows')) && /Radionécrose/.test(await p.textContent('#ef-tox-rows')), 'toxicités : item déjà coté (dernier grade) et items de la région traitée');
-  await p.fill('#ef-date', '2026-11-30'); await p.fill('#ef-ps', '0'); await p.fill('#ef-poids', '74'); await p.fill('#ef-ttt', 'Amlodipine 5 mg');
-  await p.fill('#ef-texte', 'Pas de diplopie. IRM du 20/11/2026 : stabilité du méningiome.');
-  await p.evaluate(() => { const i = efToxRows.findIndex(r => r.item === 'Alopécie'); efToxRows[i].grade = '0'; const j = efToxRows.findIndex(r => r.item === 'Céphalées'); efToxRows[j].grade = '1'; renderEfTox(); });
-  await p.selectOption('#ef-reponse', 'stable'); await p.fill('#ef-conclusion', 'Bon contrôle local à 20 mois.');
+  ok(await p.isVisible('#ef-ref') && (await p.textContent('#ef-ref')).indexOf('Lésion frontale D') > 0, 'deux traitements : choix du traitement concerné proposé');
+  await p.fill('#ef-date', '2026-11-30'); await p.fill('#ef-ps', '0'); await p.fill('#ef-poids', '74');
+  await p.fill('#ef-symptomes', 'Pas de céphalées, pas de déficit.'); await p.fill('#ef-texte', 'Examen neurologique normal.');
+  await p.selectOption('.img-row select', 'irm'); await p.fill('.img-row input[type=date]', '2026-11-20'); await p.fill('.img-row textarea', 'diminution de taille des deux lésions traitées, pas de nouvelle lésion.');
   await p.evaluate(() => { onEchDelai(0, '3'); onEchChamp(0, 'imagerie', 'irm'); onEchDelai(1, '6'); });
   const ech = await p.evaluate(() => efEcheances.slice(0, 2).map(e => e.date));
   ok(ech[0] === '2027-02-28' && ech[1] === '2027-05-30', 'échéances : 30/11/2026 + 3 mois → ' + ech[0] + ' (fin de mois), + 6 mois → ' + ech[1]);
-  const cr = await p.textContent('#cr-apercu');
-  const attendu = ['Consultation de suivi de radiothérapie du 30/11/2026', 'Antécédents :\nHTA\nDiabète de type 2', 'Rappel des traitements par radiothérapie :\n- Sein D, 50 Gy/25 fractions en 2009\n- Méningiome du sinus caverneux G, 54 Gy en 30 fractions, du 03/02/2025 au 14/03/2025\n- Lésion frontale D, 27 Gy en 3 fractions ; Lésion pariétale G, 20 Gy en 1 fraction, débuté le 20/09/2026',
-    'Traitements en cours : Amlodipine 5 mg', 'Ce jour : PS 0, poids 74 kg.\nPas de diplopie. IRM du 20/11/2026 : stabilité du méningiome.', 'Tolérance (CTCAE v6) : Alopécie grade 0 ; Céphalées grade 1.', 'Efficacité : maladie stable.',
-    'Conclusion :\nBon contrôle local à 20 mois.', 'Suite de la prise en charge :\nDans 3 mois : radiothérapie, avec IRM.\nDans 6 mois : Dr NEURO.'];
-  const manque = attendu.filter(a => cr.indexOf(a) < 0);
-  ok(!manque.length, 'compte rendu : aperçu complet pendant la saisie' + (manque.length ? ' — MANQUE : ' + JSON.stringify(manque) : ''));
+  // Courrier type de l'utilisateur, sans les lignes facultatives
+  const TYPE = ['Je vois ce jour le patient en consultation de surveillance à 2 mois du traitement par radiothérapie stéréotaxique de deux métastases cérébrales.', '',
+    'Antécédents :', 'HTA', 'Diabète de type 2', '',
+    'Antécédents de radiothérapie :', 'Sein D, 50 Gy/25 fractions en 2009', 'sinus caverneux gauche, 54 Gy en 30 fractions, du 03/02/2025 au 14/03/2025', '',
+    'Traitement oncologique en cours : Hormonothérapie par létrozole', '',
+    'Histoire de la maladie : Apparition de deux lésions cérébrales en août 2026', '',
+    'Pour rappel, le traitement se déroulait du 20/09/2026 au 24/09/2026 et délivrait la dose de :', '- PTV lésion 1 (Lésion frontale D) : 27 Gy/3 fractions', '- PTV lésion 2 (Lésion pariétale G) : 20 Gy/1 fraction', '',
+    'En fin d\'irradiation, les symptômes étaient :', '',
+    'Ce jour, le patient se présente avec :', 'OMS 0, poids 74 kg', 'Pas de céphalées, pas de déficit.', 'Examen neurologique normal.', '',
+    'Je le vois avec une IRM du 20/11/2026 qui retrouve : diminution de taille des deux lésions traitées, pas de nouvelle lésion.', '',
+    'Pour la suite de sa prise en charge, nous prévoyons :', '- dans 3 mois (février 2027) : consultation de radiothérapie, avec IRM', '- dans 6 mois (mai 2027) : Dr NEURO'].join('\n');
+  let cr = await p.textContent('#cr-apercu');
+  ok(cr === TYPE, 'courrier : conforme au courrier type pendant la saisie' + (cr === TYPE ? '' : '\n--- obtenu ---\n' + cr + '\n--- attendu ---\n' + TYPE));
   await p.screenshot({ path: C.OUT + '/suivi_2_consultation.png', fullPage: true });
-  await p.uncheck('#cr-opt-atcd');
-  ok((await p.textContent('#cr-apercu')).indexOf('Antécédents') < 0, 'compte rendu : antécédents retirés par la case');
-  await p.check('#cr-opt-atcd');
+  // Lignes facultatives : toxicités cotées, synthèse « Au total », seconde imagerie
+  await p.evaluate(() => { const i = efToxRows.findIndex(r => r.item === 'Alopécie'); efToxRows[i].grade = '0'; const j = efToxRows.findIndex(r => r.item === 'Céphalées'); efToxRows[j].grade = '1'; renderEfTox(); });
+  await p.selectOption('#ef-reponse', 'RP'); await p.fill('#ef-conclusion', 'Bon contrôle à 2 mois.');
+  await p.click('text=＋ Ajouter une imagerie');
+  await p.evaluate(() => { efImageries[1].type = 'autre'; efImageries[1].typeAutre = 'IRM médullaire'; efImageries[1].resultat = 'normale.'; renderEfImageries(); majApercuCR(); });
+  cr = await p.textContent('#cr-apercu');
+  ok(cr.indexOf('Toxicités (CTCAE v6) : Alopécie grade 0 ; Céphalées grade 1.') > 0 && cr.indexOf('Au total : réponse partielle. Bon contrôle à 2 mois.') > 0 && cr.indexOf('Je le vois également avec une imagerie (IRM médullaire) qui retrouve : normale.') > 0
+    && cr.indexOf('Toxicités') < cr.indexOf('Je le vois avec') && cr.indexOf('Au total') > cr.indexOf('Je le vois également') && cr.indexOf('Au total') < cr.indexOf('Pour la suite'), 'courrier : toxicités, seconde imagerie et « Au total » ajoutés à leur place');
+  // Traitement concerné : le premier traitement
+  const idA = await p.evaluate(() => D.traitements[0].id);
+  await p.selectOption('#ef-ref', idA);
+  cr = await p.textContent('#cr-apercu');
+  ok(cr.indexOf('à 21 mois du traitement par radiothérapie d\'un méningiome de grade 1 du sinus caverneux gauche.') > 0 && cr.indexOf('Pour rappel, le traitement se déroulait du 03/02/2025 au 14/03/2025 et délivrait la dose de 54 Gy/30 fractions au niveau de sinus caverneux gauche.') > 0
+    && cr.indexOf('En fin d\'irradiation, les symptômes étaient : à 30 Gy : Céphalées G1 ; Asthénie G1 ; CTCAE en fin de traitement : Alopécie grade 1') > 0, 'courrier : autre traitement concerné → délai, rappel et symptômes de fin d\'irradiation de ce traitement');
+  await p.selectOption('#ef-ref', '');
+  await p.uncheck('#cr-opt-atcd'); await p.uncheck('#cr-opt-histoire');
+  cr = await p.textContent('#cr-apercu');
+  ok(cr.indexOf('Antécédents :') < 0 && cr.indexOf('Histoire de la maladie') < 0 && cr.indexOf('Antécédents de radiothérapie :') > 0, 'courrier : antécédents et histoire retirés par les cases');
+  await p.check('#cr-opt-atcd'); await p.check('#cr-opt-histoire');
+  await p.selectOption('#ef-type', 'appel');
+  ok((await p.textContent('#cr-apercu')).indexOf('J\'ai ce jour le patient au téléphone, à 2 mois du traitement par') === 0, 'courrier : phrase d\'introduction adaptée à un appel');
+  await p.selectOption('#ef-type', 'consultation');
   await p.click('text=Enregistrer la consultation'); await ecrit(p);
   liste = await C.listerM(p);
   ok(liste.includes(SUIVI), 'fichier de suivi créé à la première consultation : ' + liste.filter(n => /^fiches patients\//.test(n)).join(', '));
@@ -95,19 +123,19 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   ok(/<meta name="suivi-rt" content="1">/.test(f1.texte) && /id="patient-data"/.test(f1.texte) && f1.texte.length < 20000 && !/function parseFicheTraitement/.test(f1.texte), 'fichier de données seules (' + Math.round(f1.texte.length / 1024) + ' Ko), avec lanceur');
   ok(/Enregistré à/.test(await p.textContent('#m-barre')) && /suivi=fiches%20patients%2FSuivi_S100_SUIVI_Paul\.html/.test(p.url()), 'bandeau : ' + (await p.textContent('#m-barre')).trim().slice(0, 90));
   ok((await C.lireM(p, A)).texte === avantA.texte && (await C.lireM(p, A)).mtime === avantA.mtime && (await C.lireM(p, B)).mtime === avantB.mtime, 'les fiches de traitement ne sont pas modifiées');
-  ok((await p.textContent('#cr-apercu')).indexOf('Dans 3 mois : radiothérapie, avec IRM.') > 0 && /consultation du 30\/11\/2026/.test(await p.textContent('#cr-titre')), 'compte rendu de la consultation enregistrée affiché');
+  ok((await p.textContent('#cr-apercu')).indexOf('- dans 3 mois (février 2027) : consultation de radiothérapie, avec IRM') > 0 && /Courrier — consultation du 30\/11\/2026/.test(await p.textContent('#cr-titre')), 'courrier de la consultation enregistrée affiché');
   const ics = await p.evaluate(() => texteICS('2027-02-28'));
   ok(/SUMMARY:Suivi RT — S100 S\.P\.\r\n/.test(ics) && !/Paul/.test(ics) && !/ningiome/i.test(ics) && /DTSTART;VALUE=DATE:20270228/.test(ics) && /DTEND;VALUE=DATE:20270301/.test(ics), 'rendez-vous Outlook : n° de dossier et initiales seulement');
   await p.click('.tab[data-page="preparation"]');
   const der = (await p.textContent('#prep-derniere')).replace(/\s+/g, ' ');
-  ok(/30\/11\/2026/.test(der) && /Stable/.test(der) && /Bon contrôle local/.test(der), 'préparation : dernière consultation reprise');
+  ok(/30\/11\/2026/.test(der) && /Réponse partielle/.test(der) && /Bon contrôle à 2 mois/.test(der) && /Symptômes : Pas de céphalées/.test(der) && /IRM du 20\/11\/2026 : diminution de taille/.test(der), 'préparation : dernière consultation reprise (symptômes, imagerie, synthèse)');
   ok(/28\/02\/2027/.test(await p.textContent('#prep-echeances')) && /consultation du 30\/11\/2026/.test(await p.textContent('#prep-echeances')), 'préparation : suite prévue = celle de la dernière consultation');
   await p.screenshot({ path: C.OUT + '/suivi_3_apres.png', fullPage: true });
 
   // ── 4. Réouverture, sans réécriture ──
   const q = await ctx.newPage(); C.suivre(q, errs, 'FP2');
   await q.goto(base + 'FICHE_PATIENT.html?suivi=' + encodeURIComponent(SUIVI)); await pret(q);
-  ok(await q.evaluate(() => D.suivi.length === 1 && D.suivi[0].conclusion === 'Bon contrôle local à 20 mois.' && D.traitements.length === 2 && D.contexte.atcd === 'HTA\nDiabète de type 2'), 'suivi rouvert : consultation, traitements et antécédents retrouvés');
+  ok(await q.evaluate(() => D.suivi.length === 1 && D.suivi[0].conclusion === 'Bon contrôle à 2 mois.' && D.suivi[0].imageries.length === 2 && D.version === 5 && D.traitements.length === 2 && D.contexte.atcd === 'HTA\nDiabète de type 2'), 'suivi rouvert : consultation, traitements et antécédents retrouvés');
   await q.waitForTimeout(1500);
   await q.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   await q.waitForTimeout(400);
@@ -121,12 +149,14 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
 
   // ── 5. Deux onglets : rien n'est écrasé ──
   await p.click('.tab[data-page="consultation"]'); await p.click('text=＋ Nouvelle consultation');
-  await p.fill('#ef-date', '2027-02-26'); await p.fill('#ef-texte', 'Seconde consultation.'); await p.click('text=Enregistrer la consultation'); await ecrit(p);
+  await p.fill('#ef-date', '2027-02-26'); await p.fill('#ef-texte', 'Seconde consultation.');
+  ok(await p.inputValue('#ef-ttt') === 'Hormonothérapie par létrozole' && /consultation du 30\/11\/2026/.test(await p.textContent('#ef-ttt-source')), 'consultation suivante : traitement oncologique repris de la consultation précédente'); await p.click('text=Enregistrer la consultation'); await ecrit(p);
   const f2 = await C.lireM(p, SUIVI);
   liste = await C.listerM(p);
   const sv = liste.find(n => /^_rt\/sauvegardes\/suivis\/\d{4}-\d{2}-\d{2}\/fiches patients__Suivi_S100_SUIVI_Paul\.html$/.test(n));
   ok(sv && (await C.lireM(p, sv)).texte === f1.texte, 'copie du jour = version précédente (' + sv + ')');
   await q.fill('#ctx-atcd', 'Antécédents saisis dans l\'autre onglet'); await q.dispatchEvent('#ctx-atcd', 'change'); await ecrit(q);
+  ok(/modifié ici le/.test(await q.textContent('#ctx-atcd-source')), 'antécédents modifiés ici : mention affichée');
   ok(/modifié ailleurs/.test(await q.textContent('#m-barre')) && (await C.lireM(q, SUIVI)).texte === f2.texte, 'conflit entre deux onglets détecté, rien écrasé');
   await q.close();
 
@@ -150,7 +180,7 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   await s.goto(base + 'FICHE_PATIENT.html?suivi=' + encodeURIComponent(SUIVI)); await pret(s);
   const etat = await s.evaluate(() => D.traitements.map(t => ({ c: t.chemin, i: !!t.introuvable, d: t.dateDebut })));
   ok(etat.length === 2 && etat[1].c === 'fin de ttt faite/Fiche_S100_SUIVI_Paul_2.html' && !etat[1].i, 'fiche classée entre-temps : retrouvée dans « fin de ttt faite »');
-  ok(etat[0].i && /fiche non retrouvée/.test(await s.textContent('#prep-rt')) && /Méningiome du sinus caverneux G, 54 Gy en 30 fractions/.test(await s.textContent('#prep-rt')), 'fiche disparue : signalée, sa dernière lecture reste affichée');
+  ok(etat[0].i && /fiche non retrouvée/.test(await s.textContent('#prep-rt')) && /sinus caverneux gauche, 54 Gy en 30 fractions/.test(await s.textContent('#prep-rt')), 'fiche disparue : signalée, sa dernière lecture reste affichée');
   await s.click('.tab[data-page="traitements"]');
   ok(/Chiasma/.test(await s.textContent('#ttt-list')) && /52,3/.test(await s.textContent('#ttt-list')) && !/Tronc cérébral/.test(await s.textContent('table.oar')), 'détail : doses reçues par les organes à risque (valeurs renseignées seulement)');
   await s.screenshot({ path: C.OUT + '/suivi_4_traitements.png', fullPage: true });
@@ -171,7 +201,7 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   ok(/SUIVI Paul/.test(tab) && /AUTRE Anne/.test(tab) && /ancien format/.test(tab) && /28\/02\/2027/.test(tab) && tab.indexOf('SUIVI Paul') < tab.indexOf('AUTRE Anne'), 'liste des suivis : les deux patients, prochaine échéance, ancien format signalé');
   await a.screenshot({ path: C.OUT + '/suivi_5_liste.png', fullPage: true });
   await a.click('tr.clic:has-text("AUTRE Anne")'); await pret(a);
-  ok(await a.evaluate(() => D.version === 4 && D.suivi.some(e => e.texte === 'Suivi saisi avec la v7' && e.reponse === 'RP') && D.traitements.length === 1 && D.traitements[0].chemin === 'fin de ttt faite/Fiche_S200_AUTRE_Anne.html' && !D.traitements[0].introuvable),
+  ok(await a.evaluate(() => D.version === 5 && D.suivi.some(e => e.texte === 'Suivi saisi avec la v7' && e.reponse === 'RP') && D.traitements.length === 1 && D.traitements[0].chemin === 'fin de ttt faite/Fiche_S200_AUTRE_Anne.html' && !D.traitements[0].introuvable),
     'ancienne fiche patient v7 ouverte : suivi repris, traitement relié à sa fiche');
   await a.waitForTimeout(1200);
   ok((await C.lireM(a, V7)).texte === vieux, 'ancienne fiche patient consultée : non réécrite');

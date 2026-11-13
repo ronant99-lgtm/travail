@@ -442,6 +442,29 @@ Outil d'avant l'étape C, alors en pause. Il fonctionnait (aucune erreur), mais 
 
 **Tests** : `outils/tests_suivi/suivi.js` (38 vérifications, patient fictif, heure de Paris).
 
+### Fiche patient v9 : rubriques et courrier selon le courrier type de l'utilisateur (13/11/2026)
+
+Retour de l'utilisateur après essai de la v8 sur M: : « les éléments fonctionnent bien ». Il a fourni un **courrier type de consultation de surveillance**, avec la source de chaque élément. La Fiche patient est réorganisée pour le suivre.
+
+| Élément du courrier | Source | Où dans la Fiche patient |
+|---|---|---|
+| « Je vois ce jour le patient en consultation de surveillance à n mois du traitement par … » | n calculé depuis la fin du traitement ; résumé d'indication de la fiche ; « le patient / la patiente » selon le sexe | calculé |
+| Antécédents | courrier initial | Préparation, modifiable |
+| Antécédents de radiothérapie | fiches (antécédents notés + traitements précédents) | Préparation, modifiable |
+| Traitement oncologique en cours | texte libre, repris de la consultation précédente ou de la fiche | Consultation |
+| Histoire de la maladie | courrier initial | Préparation, modifiable |
+| « Pour rappel, le traitement se déroulait du … au … et délivrait la dose de … » | dates de la fiche ; dose délivrée du CR de fin de traitement | calculé |
+| « En fin d'irradiation, les symptômes étaient : … » | tolérance du CR de fin de traitement | calculé |
+| « Ce jour, le patient se présente avec : » OMS, poids, symptômes, examen clinique | saisie | Consultation |
+| « Je le vois avec une IRM du … qui retrouve : … » | saisie (type, date, texte ; plusieurs imageries possibles) | Consultation |
+| « Pour la suite de sa prise en charge, nous prévoyons : » | saisie (délai ou date, interlocuteur, imagerie) | Consultation |
+
+- Antécédents, antécédents de radiothérapie et histoire de la maladie **suivent les fiches tant qu'ils n'ont pas été modifiés dans la Fiche patient** ; modifiés ici, ils sont gardés d'une consultation à l'autre (« ↻ reprendre des fiches » pour revenir aux fiches).
+- Plusieurs radiothérapies : le courrier parle de la plus récente (ou de celle choisie dans « Traitement concerné ») ; les autres passent en antécédents de radiothérapie.
+- **Ajouts proposés par Claude, facultatifs** (n'apparaissent que s'ils sont saisis) : « Toxicités (CTCAE v6) : … » et « Au total : … ». À confirmer.
+- **Questions posées le 13/11/2026** : formulation du résumé d'indication après « du traitement par » ; faut-il aussi les traitements habituels non oncologiques ; données pédiatriques (taille…) ; garder ou non les deux lignes facultatives.
+- Tests : `outils/tests_suivi/suivi.js` compare le courrier produit, ligne à ligne, au courrier type (45 vérifications).
+
 **Lots suivants (à décider)**
 
 | Lot | Contenu |
