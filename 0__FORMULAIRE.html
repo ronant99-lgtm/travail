@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v90)</title>
-<meta name="formulaire-rt-version" content="90">
+<title>Fiche Patient — Radiothérapie (v91)</title>
+<meta name="formulaire-rt-version" content="91">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -1306,9 +1306,12 @@
 
     <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 8px">Examen clinique — J0 <span style="font-weight:400;text-transform:none;letter-spacing:0">(référence pour CR en cours et CR de fin)</span></div>
     <div class="field span-2">
-      <div class="grid-3">
+      <!-- v91 : taille, et IMC calculé (repris dans le courrier initial, le CR en cours et le CR de fin de traitement) -->
+      <div class="grid-3" style="grid-template-columns:repeat(5,1fr)">
         <div class="field"><label style="font-size:11px">PS (0–4)</label><input id="crc-ps" type="number" min="0" max="4" step="1" placeholder="Ex : 1"></div>
-        <div class="field"><label style="font-size:11px">Poids (kg)</label><input id="crc-poids" type="number" step="0.1" placeholder="Ex : 72"></div>
+        <div class="field"><label style="font-size:11px">Poids (kg)</label><input id="crc-poids" type="number" step="0.1" placeholder="Ex : 72" oninput="majIMC()"></div>
+        <div class="field"><label style="font-size:11px">Taille (cm)</label><input id="crc-taille" type="number" min="30" max="230" step="1" placeholder="Ex : 172" oninput="majIMC()"></div>
+        <div class="field"><label style="font-size:11px">IMC (kg/m²)</label><input id="crc-imc" class="calc" readonly placeholder="calculé" title="Poids (kg) / taille (m)², calculé automatiquement"></div>
         <div class="field"><label style="font-size:11px">EVA (0–10)</label><input id="crc-eva" type="number" min="0" max="10" step="1" placeholder="Ex : 2"></div>
       </div>
     </div>
@@ -2725,6 +2728,28 @@ function crImagerieString() {
   return s;
 }
 
+// ── IMC (v91) : poids (kg) / taille (m)², une décimale ; vide si l'une des deux valeurs manque
+// ou si la taille est manifestement saisie dans une autre unité (hors 30–230 cm).
+function imcValeur(poids, tailleCm) {
+  var p = parseFloat(String(poids == null ? '' : poids).replace(',', '.')), t = parseFloat(String(tailleCm == null ? '' : tailleCm).replace(',', '.'));
+  if (!(p > 0) || !(t >= 30 && t <= 230)) return null;
+  return p / Math.pow(t / 100, 2);
+}
+function imcTexte(poids, tailleCm) {
+  var v = imcValeur(poids, tailleCm);
+  return v === null ? '' : v.toFixed(1).replace('.', ',');
+}
+// IMC du jour dans les CR : poids du jour, taille du courrier initial
+function imcSuffixe(poids) {
+  var t = imcTexte(poids, (document.getElementById('crc-taille') || {}).value);
+  return t ? ' (IMC ' + t + ' kg/m²)' : '';
+}
+function majIMC(sansApercu) {
+  var el = document.getElementById('crc-imc');
+  if (el) el.value = imcTexte(document.getElementById('crc-poids').value, document.getElementById('crc-taille').value);
+  if (!sansApercu && typeof renderCREnCours === 'function') renderCREnCours();
+}
+
 function genereCourrier(silent) {
   var out = document.getElementById('crc-courrier');
   if (!out) return;
@@ -2744,6 +2769,9 @@ function genereCourrier(silent) {
   var eg = [];
   if (g('crc-ps') !== '')    eg.push('PS ' + g('crc-ps'));
   if (g('crc-poids') !== '') eg.push('poids ' + g('crc-poids') + ' kg');
+  if (g('crc-taille') !== '') eg.push('taille ' + g('crc-taille') + ' cm');
+  var imc0 = imcTexte(g('crc-poids'), g('crc-taille'));
+  if (imc0)                  eg.push('IMC ' + imc0 + ' kg/m²');
   if (g('crc-eva') !== '')   eg.push('EVA ' + g('crc-eva') + '/10');
   var examLibre = g('crc-exam-libre');
   if (eg.length && examLibre) L.push('Examen clinique (J0) : ' + eg.join(', ') + '. ' + examLibre);
@@ -7583,7 +7611,7 @@ function buildCRbisLines() {
   var ecPoids = ((document.getElementById('ec-poids') || {}).value || '').trim();
   var ecEva   = ((document.getElementById('ec-eva')   || {}).value || '').trim();
   lines.push('Ce jour, PS ' + ecPs);
-  lines.push('Poids ' + ecPoids + (ecPoids ? ' kg' : ''));
+  lines.push('Poids ' + ecPoids + (ecPoids ? ' kg' + imcSuffixe(ecPoids) : ''));
   lines.push('EVA ' + ecEva + '/10');
   lines.push('');
   lines.push('Au total, excellente bonne mauvaise tolérance de la radiothérapie à court terme.');
@@ -7997,7 +8025,7 @@ function renderCREnCours() {
 
   var egParts = [];
   if (ps)    egParts.push('PS ' + ps);
-  if (poids) egParts.push('poids ' + poids + ' kg');
+  if (poids) egParts.push('poids ' + poids + ' kg' + imcSuffixe(poids));
   if (eva)   egParts.push('EVA ' + eva + '/10');
   if (egParts.length) { lines.push(''); lines.push('État général : ' + egParts.join(', ')); }
 
@@ -8129,7 +8157,7 @@ function repriseLireFiche(html, nomFichier) {
     if (!dose) return '';
     return repriseGy(dose) + (nb ? '/' + nb + ' fraction' + (Number(nb) > 1 ? 's' : '') : '');
   }
-  var f = { fichier: nomFichier, nom: val('nom'), dossier: val('dossier'), ddn: val('ddn'), sexe: val('sexe'),
+  var f = { fichier: nomFichier, nom: val('nom'), dossier: val('dossier'), ddn: val('ddn'), sexe: val('sexe'), consult: val('date-consult'),
             debut: val('date-debut'), fin: val('date-fin'), nbSeances: val('nb-seances'), lignes: [], atcd: [] };
   if (!f.nom && !f.dossier) return null;
 
@@ -8182,7 +8210,7 @@ function reprendrePatient(event) {
 }
 // Traitement commun : fiches choisies à la main, ou envoyées par RT.html (« Nouveau traitement
 // pour ce patient »). lues : fiches lues (null si illisible), noms : leurs noms, pour les messages.
-function repriseTraiter(lues, noms, conseil) {
+function repriseTraiter(lues, noms, conseil, suivi) {
   {
     var fiches = lues.filter(Boolean);
     var illisibles = noms.filter(function(n, i) { return !lues[i]; });
@@ -8281,10 +8309,13 @@ function repriseTraiter(lues, noms, conseil) {
     }
     // Courrier initial : antécédents et histoire de la maladie, de la fiche la plus récente qui les renseigne
     var reprisCrc = [];
-    [['crc-atcd', 'crcAtcd', 'antécédents'], ['crc-histoire', 'crcHistoire', 'histoire de la maladie']].forEach(function(x) {
-      var el = document.getElementById(x[0]), v = '';
-      for (var i = fiches.length - 1; i >= 0 && !v; i--) v = fiches[i][x[1]] || '';
-      if (el && v && !el.value.trim()) { el.value = v; reprisCrc.push(x[2]); }
+    // v91 : si le patient a une fiche de suivi (Fiche patient), elle fait foi pour ce qu'elle tient à jour :
+    // histoire de la maladie complétée par la surveillance, antécédents retouchés pendant le suivi.
+    [['crc-atcd', 'crcAtcd', 'antécédents', 'atcd'], ['crc-histoire', 'crcHistoire', 'histoire de la maladie', 'histoire']].forEach(function(x) {
+      var el = document.getElementById(x[0]), v = '', duSuivi = (suivi && suivi[x[3]]) || '';
+      if (duSuivi) v = duSuivi;
+      else for (var i = fiches.length - 1; i >= 0 && !v; i--) v = fiches[i][x[1]] || '';
+      if (el && v && !el.value.trim()) { el.value = v; reprisCrc.push(x[2] + (duSuivi ? ' (à jour du suivi)' : '')); }
     });
 
     // Ré-irradiation : bloc EQD2 pré-rempli avec le traitement le plus récent
@@ -8308,6 +8339,7 @@ function repriseTraiter(lues, noms, conseil) {
       '• Antécédents de radiothérapie : ' + (ajout.length ? ajout.length + ' ligne' + (ajout.length > 1 ? 's' : '') + ' ajoutée' + (ajout.length > 1 ? 's' : '') : (dernier ? 'déjà présents, rien ajouté' : 'aucun traitement trouvé dans la fiche')) + '.\n' +
       '• Indication : ' + (reprisInd.length ? reprisInd.join(', ') + ' repris' : 'rien repris') + '.\n' +
       '• Courrier initial : ' + (reprisCrc.length ? reprisCrc.join(' et ') + ' repris (à mettre à jour)' : 'rien repris') + '.\n' +
+      (suivi ? '• Fiche de suivi du patient lue (' + suivi.fichier + ') : ' + (suivi.nbLignes ? suivi.nbLignes + ' ligne' + (suivi.nbLignes > 1 ? 's' : '') + ' ajoutée' + (suivi.nbLignes > 1 ? 's' : '') + ' à l\'histoire de la maladie (radiothérapie et consultations de suivi)' : 'rien à ajouter à l\'histoire de la maladie') + '.\n' : '') +
       '• « Nouveau patient » décoché.' + msgReirr +
       (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
       '\n\n' + (conseil || 'Vérifiez avant de sauvegarder.'));
@@ -8340,7 +8372,61 @@ async function mReprendreFiches(racine, chemins) {
     try { var r = await mResoudre(racine, chemins[i]); lues.push(repriseLireFiche(await (await r.fh.getFile()).text(), chemins[i])); }
     catch (e) { lues.push(null); }
   }
-  repriseTraiter(lues, chemins, 'Complétez le nouveau traitement, puis cliquez sur « 💾 Enregistrer dans M: ».');
+  var suivi = await repriseSuivi(racine, lues.filter(Boolean));
+  repriseTraiter(lues, chemins, 'Complétez le nouveau traitement, puis cliquez sur « 💾 Enregistrer dans M: ».', suivi);
+}
+
+// ── Reprise depuis la fiche de suivi du patient (FICHE_PATIENT.html, dossier « fiches patients ») — v91 ──
+// L'histoire de la maladie avance d'un traitement à la surveillance, puis à un nouveau traitement :
+// texte de départ (celui que le suivi tient à jour s'il y a été modifié, sinon le courrier initial le
+// plus récent), puis, dans l'ordre des dates, les radiothérapies débutées depuis et les synthèses
+// « Au total » des consultations de suivi. Le fichier de suivi est lu, jamais modifié.
+// ⚠ Mêmes règles et mêmes formules que histoireDepuis() de FICHE_PATIENT.html : les garder alignées.
+var REPRISE_DOSSIER_SUIVIS = 'fiches patients';
+var REPRISE_TYPES = { fin_ttt: 'Fin de traitement', consultation: 'Consultation', imagerie: 'Imagerie', rcp: 'RCP', appel: 'Appel', autre: 'Autre' };
+var REPRISE_REPONSES = { RC: 'réponse complète', RP: 'réponse partielle', stable: 'maladie stable', progression: 'progression', recidive_locale: 'récidive locale', recidive_distance: 'récidive à distance', NE: 'réponse non évaluable' };
+function repriseMemePatient(a, b) {
+  var da = repriseNormDossier(a.dossier), db = repriseNormDossier(b.dossier);
+  if (da && db) return da === db;
+  if (!a.nom || !b.nom || repriseNormNom(a.nom) !== repriseNormNom(b.nom)) return false;
+  return !!(a.ddn && b.ddn && a.ddn === b.ddn);
+}
+function repriseHistoireSuivi(d, fiches) {
+  var ctx = d.contexte || {}, tri = fiches.slice().sort(function(a, b) { return (a.debut || a.consult || '').localeCompare(b.debut || b.consult || ''); });
+  var base = '', depuis = '';
+  if (ctx.histoireManuel) { base = String(ctx.histoire || '').trim(); depuis = ctx.histoireDate || ''; }
+  else for (var i = tri.length - 1; i >= 0 && !base; i--) if (tri[i].crcHistoire) { base = tri[i].crcHistoire; depuis = tri[i].consult || tri[i].debut || ''; }
+  var evts = [];
+  tri.forEach(function(f) { if (f.debut && f.lignes.length && f.debut >= depuis) evts.push({ date: f.debut, texte: 'Radiothérapie : ' + f.lignes[0] + '.' }); });
+  (Array.isArray(d.suivi) ? d.suivi : []).forEach(function(e) {
+    if (!e || !e.date || e.date < depuis) return;
+    var total = [e.reponse ? (REPRISE_REPONSES[e.reponse] || e.reponse) : '', String(e.conclusion || '').trim().replace(/\s*\n\s*/g, ' ')].filter(Boolean).join('. ');
+    if (total) evts.push({ date: e.date, texte: (REPRISE_TYPES[e.type] || 'Suivi') + ' du ' + fmtDate(e.date) + ' : ' + total.replace(/\.$/, '') + '.' });
+  });
+  evts.sort(function(a, b) { return a.date.localeCompare(b.date); });
+  return { histoire: [base].concat(evts.map(function(x) { return x.texte; })).filter(Boolean).join('\n'), nbLignes: evts.length,
+           atcd: ctx.atcdManuel ? String(ctx.atcd || '').trim() : '' };
+}
+async function repriseSuivi(racine, fiches) {
+  if (!fiches.length) return null;
+  var ref = fiches.filter(function(f) { return f.dossier; })[0] || fiches[0];
+  try {
+    var dir = await racine.getDirectoryHandle(REPRISE_DOSSIER_SUIVIS);
+    for await (var e of dir.values()) {
+      if (e.kind !== 'file' || !/\.html?$/i.test(e.name)) continue;
+      try {
+        var txt = await (await e.getFile()).text();
+        if (txt.indexOf('id="patient-data"') < 0) continue;
+        var el = new DOMParser().parseFromString(txt, 'text/html').getElementById('patient-data');
+        var d = JSON.parse((el && el.getAttribute('value')) || 'null');
+        if (!d || !d.identite || !repriseMemePatient(d.identite, ref)) continue;
+        var r = repriseHistoireSuivi(d, fiches);
+        r.fichier = e.name;
+        return r;
+      } catch (x) {}
+    }
+  } catch (e) {}
+  return null;
 }
 
 function toast(msg) {
@@ -9272,6 +9358,7 @@ function initFormulaire() {
   refreshSuiviHints();
   restoreImages();
   ['pathologie','corresp-inst'].forEach(toggleAutre);
+  majIMC(true);
   // Restaurer l'état des métastases et de l'imagerie de suivi (après réouverture d'une fiche sauvegardée)
   toggleMeta();
   toggleMetaAutre();

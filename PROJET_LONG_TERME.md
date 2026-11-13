@@ -255,7 +255,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 2. **En cours : enregistrement direct dans M:.** Le Formulaire écrit la fiche du traitement, avec sauvegarde automatique, et sépare les données du code. Les anciennes fiches HTML restent lisibles. ✅ C0 validé sur un poste de l'hôpital, ✅ C1 validé sur M:, ✅ C2 en place sur M: (bibliothèque commune créée) le 11/10/2026 ; **C3 livré (Formulaire v80 et `RT.html` : recherche d'un patient déjà traité), à tester sur M:**. Détail : § 10 bis.
 3. ✅ **Livré : `RT.html` v2, à tester sur M:.** **Cycle de vie** : onglet « Sans suite », « à revoir le » avec bandeau de rappel et export Outlook, checklist de clôture, bouton « Classer », archives recherchables.
 4. **En cours : vue patient.** ✅ Lot S1 livré le 11/11/2026 (Fiche patient v8 : traitements de tous les dossiers lus en direct, consultations de suivi, compte rendu, liste des patients suivis), **à tester sur M:**. Restent : colonnes S à V de l'Excel, lecture de `post cslt.xlsx` (option), recommandations COG de suivi à long terme. Détail : § 14.
-5. **Transmissions et Statistiques** deviennent des boutons de l'application.
+5. **Transmissions et Statistiques** deviennent des boutons de l'application. (L'ancien Récap `recap-v7.html` a été retiré du dépôt par l'utilisateur le 13/11/2026.)
 6. **Templates et référentiels partagés**, avec des **tests automatiques des calculs** (EQD2, PENTEC, conformité) sur des cas de référence.
 
 ## 10 bis. Étape 2 (C) en pratique
@@ -295,6 +295,7 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | **C3** | **« + Nouveau traitement pour ce patient »** dans `RT.html` : recherche dans les archives, puis reprise de l'identité et des antécédents (décision du 09/10/2026) | ✅ **Livré le 11/10/2026 (Formulaire v80 et `RT.html`), à tester sur M:**. Bouton « 🔎 Patient déjà traité » : recherche par nom ou n° de dossier dans la racine, `fin de ttt faite` et `sans ttt` (index gardé dans `_rt\index.json`, seules les fiches nouvelles ou modifiées sont relues), traitements du patient avec dates, localisation et dose, « 📄 Ouvrir », « 📝 Nouveau traitement pour ce patient ». Reste pour l'étape 4 : lignes de `post cslt.xlsx` et OAR des traitements antérieurs. Tests : `outils/tests_etape_C/reprise.js` |
 
 ### Retours des premiers essais sur M:
+- **13/11/2026, Formulaire v91 : taille et IMC** (demande de l'utilisateur). Taille (cm) ajoutée sur la ligne « PS, Poids, EVA » du courrier initial, pour tous les patients ; IMC calculé sur la même ligne ; repris dans le courrier initial (« taille 172 cm, IMC 24,3 kg/m² ») et, avec le poids du jour, dans le CR en cours et le CR de fin de traitement (« poids 70 kg (IMC 23,7 kg/m²) »). Une taille saisie en mètres ne donne pas d'IMC (plutôt qu'un IMC faux).
 - **11/11/2026, Formulaire v90 : rendez-vous Outlook réduits** (décision de l'utilisateur) : le titre ne contient plus que le n° de dossier et les initiales, la description ni le nom ni l'indication — comme `RT.html` (§ 3 bis).
 - **11/11/2026, Fiche patient v8 (lot S1 de l'étape 4)** : voir § 14.
 - **11/11/2026, Formulaire v89 : deux défauts trouvés à la revue d'ensemble (§ 14), corrigés.** (1) **Dates de suivi (section 6)** : la date « fin de traitement + n mois » était rendue **un jour trop tôt** quand la fin tombait en heure d'hiver et le suivi en heure d'été (fin le 10/02, suivi à 3 mois : 09/05 au lieu du 10/05) ; le calcul se fait maintenant sur le calendrier seul. Mois plus court : dernier jour du mois (31/08 + 6 mois → 28/02, au lieu du 03/03). Les dates déjà enregistrées dans les fiches ne sont pas modifiées. (2) **Ré-irradiation, EQD2 forcé** : une valeur saisie avec une virgule (« 45,5 ») était lue 45 ; elle est lue correctement (aussi dans les fiches déjà enregistrées, et dans `extraire_stats.html` v5), et une saisie illisible est refusée avec un message. Nouveau test : `outils/tests_calculs/calculs.js` (à l'heure de Paris).
@@ -441,6 +442,48 @@ Outil d'avant l'étape C, alors en pause. Il fonctionnait (aucune erreur), mais 
 - le fichier de suivi garde une copie de la dernière lecture des traitements, pour rester lisible si une fiche disparaît.
 
 **Tests** : `outils/tests_suivi/suivi.js` (38 vérifications, patient fictif, heure de Paris).
+
+### Fiche patient v9 : rubriques et courrier selon le courrier type de l'utilisateur (13/11/2026)
+
+Retour de l'utilisateur après essai de la v8 sur M: : « les éléments fonctionnent bien ». Il a fourni un **courrier type de consultation de surveillance**, avec la source de chaque élément. La Fiche patient est réorganisée pour le suivre.
+
+| Élément du courrier | Source | Où dans la Fiche patient |
+|---|---|---|
+| « Je vois ce jour le patient en consultation de surveillance à n mois du traitement par … » | n calculé depuis la fin du traitement ; résumé d'indication de la fiche ; « le patient / la patiente » selon le sexe | calculé |
+| Antécédents | courrier initial | Préparation, modifiable |
+| Antécédents de radiothérapie | fiches (antécédents notés + traitements précédents) | Préparation, modifiable |
+| Traitement oncologique en cours | texte libre, repris de la consultation précédente ou de la fiche | Consultation |
+| Histoire de la maladie | courrier initial | Préparation, modifiable |
+| « Pour rappel, le traitement se déroulait du … au … et délivrait la dose de … » | dates de la fiche ; dose délivrée du CR de fin de traitement | calculé |
+| « En fin d'irradiation, les symptômes étaient : … » | tolérance du CR de fin de traitement | calculé |
+| « Ce jour, le patient se présente avec : » OMS, poids, symptômes, examen clinique | saisie | Consultation |
+| « Je le vois avec une IRM du … qui retrouve : … » | saisie (type, date, texte ; plusieurs imageries possibles) | Consultation |
+| « Pour la suite de sa prise en charge, nous prévoyons : » | saisie (délai ou date, interlocuteur, imagerie) | Consultation |
+
+- Antécédents, antécédents de radiothérapie et histoire de la maladie **suivent les fiches tant qu'ils n'ont pas été modifiés dans la Fiche patient** ; modifiés ici, ils sont gardés d'une consultation à l'autre (« ↻ reprendre des fiches » pour revenir aux fiches).
+- Plusieurs radiothérapies : le courrier parle de la plus récente (ou de celle choisie dans « Traitement concerné ») ; les autres passent en antécédents de radiothérapie.
+- **Ajouts proposés par Claude, facultatifs** (n'apparaissent que s'ils sont saisis) : « Toxicités (CTCAE v6) : … » et « Au total : … ». À confirmer.
+- Tests : `outils/tests_suivi/suivi.js` compare le courrier produit, ligne à ligne, au courrier type (54 vérifications, reprise par le Formulaire comprise).
+
+**Réponses de l'utilisateur (13/11/2026) et suites données**
+
+| Sujet | Décision | Fait |
+|---|---|---|
+| Résumé d'indication | Rédigé comme « radiothérapie antalgique D6D7 sur une évolution osseuse d'un carcinome bronchique » : la phrase « à n mois du traitement par … » se lit bien | Rien à changer |
+| Traitements en cours | Deux chapitres avant le traitement oncologique : « en fin de radiothérapie » (repris du CR en cours / de fin de la fiche) puis « actuel », pour voir l'évolution | ✅ Fiche patient v9 |
+| Taille et IMC | Taille pour tous (adultes compris), sur la ligne « PS, Poids, EVA » du courrier initial, IMC calculé, repris dans les CR | ✅ Formulaire v91 ; Fiche patient v9 (taille reprise d'office chez l'adulte, seulement rappelée avant 18 ans) |
+| Toxicités | Pas de rubrique à part : cotations CTCAE et symptômes non cotés ensemble, dans « symptômes » | ✅ ligne « Cotation CTCAE v6 : … » à la suite des symptômes |
+| « Au total » | Gardé | ✅ |
+| Histoire de la maladie qui s'enrichit | D'accord sur le principe ; organisation proposée ci-dessous, acceptée (« ok pour le point 3 ») | ✅ Fiche patient v9 et Formulaire v91 |
+
+**Histoire de la maladie au fil du suivi : organisation proposée**
+
+Une seule histoire par patient, qui avance dans le temps, alimentée par ce que vous écrivez déjà :
+
+1. **Point de départ** : l'histoire du courrier initial le plus récent (ou le texte que vous avez retouché dans la Fiche patient). Ce texte est « à jour à une date ».
+2. **Pendant la surveillance** *(✅ fait, Fiche patient v9)* : à chaque consultation, la ligne « Au total » que vous rédigez s'ajoute d'elle-même à l'histoire dans les courriers suivants (« Consultation du 30/11/2026 : réponse partielle. Bon contrôle à 2 mois. »). Rien à recopier. Si vous retouchez le texte, il redevient le point de départ, à jour à cette date.
+3. **Retour vers un nouveau traitement** *(✅ fait, Formulaire v91 — accord de l'utilisateur du 13/11/2026)* : « 📝 Nouveau traitement pour ce patient » lit la fiche de suivi du patient (sans la modifier) et remplit l'histoire de la maladie du nouveau courrier initial : texte de départ, puis, dans l'ordre des dates, une ligne « Radiothérapie : … » pour le traitement fait depuis et les « Au total » des consultations de suivi. Les antécédents retouchés pendant le suivi sont repris aussi. La radiothérapie précédente passe comme avant en « antécédents de radiothérapie ». Le médecin relit et ajuste ; le message de fin de reprise signale ce qui vient du suivi. Sans fiche de suivi, la reprise est inchangée.
+4. La boucle se referme : le nouveau courrier initial devient le point de départ suivant.
 
 **Lots suivants (à décider)**
 

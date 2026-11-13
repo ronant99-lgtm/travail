@@ -93,6 +93,25 @@ const proche = (a, b) => a != null && Math.abs(a - b) < 0.005;
   const re = await s.evaluate(t => extraire(t, 'x.html', 0)._x.reirr, fiche);
   ok(re.length === 1 && re[0].nom === 'Moelle' && re[0].over === true, 'statistiques : plafond dépassé vu aussi (' + JSON.stringify(re) + ')');
 
+  // 4 bis. Taille et IMC (v91) : courrier initial, CR en cours, CR de fin de traitement
+  const imc = await p.evaluate(() => {
+    const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    set('crc-ps', '1'); set('crc-poids', '72'); set('crc-taille', '172'); set('crc-eva', '2');
+    const affiche = document.getElementById('crc-imc').value;
+    genereCourrier(true);
+    const courrier = document.getElementById('crc-courrier').value;
+    set('ec-ps', '1'); set('ec-poids', '70'); renderCREnCours();
+    const enCours = document.getElementById('ec-apercu').textContent, fin = buildCRbisLines().join('\n');
+    set('crc-taille', '1.72');   // taille saisie en mètres : pas d'IMC plutôt qu'un IMC faux
+    return { affiche, courrier, enCours, fin, enMetres: document.getElementById('crc-imc').value, ref: [imcTexte(72, 172), imcTexte('72,5', '172'), imcTexte(20, 110), imcTexte('', 172), imcTexte(72, '')] };
+  });
+  ok(imc.affiche === '24,3' && JSON.stringify(imc.ref) === JSON.stringify(['24,3', '24,5', '16,5', '', '']), 'IMC : 72 kg / 172 cm → ' + imc.affiche + ' ; autres cas ' + JSON.stringify(imc.ref));
+  ok(/Examen clinique \(J0\) : PS 1, poids 72 kg, taille 172 cm, IMC 24,3 kg\/m², EVA 2\/10/.test(imc.courrier), 'courrier initial : taille et IMC sur la ligne PS, poids, EVA');
+  ok(/État général : PS 1, poids 70 kg \(IMC 23,7 kg\/m²\)/.test(imc.enCours), 'CR en cours : IMC du jour (poids du jour, taille du courrier initial)');
+  ok(/Poids 70 kg \(IMC 23,7 kg\/m²\)/.test(imc.fin), 'CR de fin de traitement : IMC du jour');
+  ok(imc.enMetres === '', 'taille saisie en mètres (1.72) : pas d\'IMC affiché');
+  await p.evaluate(() => { document.getElementById('crc-taille').value = '172'; majIMC(); });
+
   // 5. Dose par fraction
   const frac = await p.evaluate(() => { document.getElementById('dose-tot').value = '37.5'; document.getElementById('nb-seances').value = '15'; calcFrac(''); return document.getElementById('dose-frac').value; });
   ok(frac === '2.50 Gy', 'dose par fraction 37,5 Gy / 15 fr → ' + frac);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche patient — Suivi de radiothérapie (v8)</title>
-<meta name="fiche-patient-version" content="8">
+<title>Fiche patient — Suivi de radiothérapie (v9)</title>
+<meta name="fiche-patient-version" content="9">
 <style>
   :root {
     --navy:   #0D2137;
@@ -120,7 +120,12 @@
   .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 16px 0 6px; }
 
   /* État général (PS/OMS · Poids · EVA) */
-  .eg-grid { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 10px; }
+  .eg-grid { display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)); gap: 10px; align-items: end; }
+  @media (max-width: 780px) { .eg-grid { grid-template-columns: repeat(2, 1fr); } }
+  .eg-grid input[readonly] { background: var(--pale); color: var(--blue); }
+  .rappel { background: var(--pale); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; min-height: 34px; }
+  .sous-titre { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 2px; }
+  .sous-titre:first-child { margin-top: 0; }
   .eg-grid .field label { font-size: 10.5px; }
   .eg-grid input { padding: 6px 9px; }
 
@@ -220,6 +225,14 @@
   .ech-ligne { font-size: 13px; padding: 3px 0; }
   .ech-ligne.retard { color: var(--red); font-weight: 600; }
   textarea.grand { min-height: 90px; }
+  a.reprendre { color: var(--mid); text-decoration: none; margin-left: 6px; white-space: nowrap; }
+  a.reprendre:hover { text-decoration: underline; }
+  .img-row { display: grid; grid-template-columns: 170px 150px 1fr 30px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .img-row select, .img-row input, .img-row textarea { width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; font-family: inherit; font-size: 13px; background: #fff; color: var(--text); }
+  .img-row textarea { min-height: 54px; resize: vertical; }
+  .img-row .ech-autre { margin-top: 4px; }
+  @media (max-width: 780px) { .img-row { grid-template-columns: 1fr 1fr; } }
+  .facultatif { font-weight: 400; text-transform: none; letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -238,7 +251,7 @@
 
 <div class="tabs" id="tabs" style="display:none">
   <button class="tab active" data-page="preparation" onclick="showPage('preparation', this)">Préparation</button>
-  <button class="tab" data-page="consultation" onclick="showPage('consultation', this)">Consultation et compte rendu</button>
+  <button class="tab" data-page="consultation" onclick="showPage('consultation', this)">Consultation et courrier</button>
   <button class="tab" data-page="traitements" onclick="showPage('traitements', this)">Traitements (détail)</button>
 </div>
 
@@ -278,17 +291,31 @@
   <div class="deux">
     <div class="card">
       <h2>Antécédents</h2>
-      <div class="field"><textarea id="ctx-atcd" class="grand" placeholder="Antécédents médicaux et chirurgicaux…" onchange="syncContexte()"></textarea></div>
-      <div class="source" id="ctx-atcd-source"></div>
+      <div class="field"><textarea id="ctx-atcd" class="grand" placeholder="Antécédents médicaux et chirurgicaux…" onchange="syncContexte('atcd')"></textarea></div>
+      <div class="source"><span id="ctx-atcd-source"></span><a href="#" class="reprendre" onclick="reprendreContexte('atcd');return false" title="Remplace ce texte par celui des fiches de traitement">↻ reprendre des fiches</a></div>
     </div>
     <div class="card">
-      <h2>Traitements en cours aux dernières nouvelles</h2>
-      <div id="prep-ttt-cours" class="bloc"></div>
+      <h2>Antécédents de radiothérapie</h2>
+      <div class="field"><textarea id="ctx-atcdRth" class="grand" placeholder="Une ligne par traitement antérieur…" onchange="syncContexte('atcdRth')"></textarea></div>
+      <div class="source"><span id="ctx-atcdRth-source"></span><a href="#" class="reprendre" onclick="reprendreContexte('atcdRth');return false" title="Remplace ce texte par celui des fiches de traitement">↻ reprendre des fiches</a></div>
+    </div>
+  </div>
+
+  <div class="deux">
+    <div class="card">
+      <h2>Traitements en cours</h2>
+      <div id="prep-ttt-cours"></div>
+    </div>
+    <div class="card">
+      <h2>Histoire de la maladie</h2>
+      <div class="field"><textarea id="ctx-histoire" class="grand" placeholder="Histoire de la maladie…" onchange="syncContexte('histoire')"></textarea></div>
+      <div class="source"><span id="ctx-histoire-source"></span><a href="#" class="reprendre" onclick="reprendreContexte('histoire');return false" title="Remplace ce texte par celui des fiches de traitement">↻ reprendre des fiches</a></div>
+      <div id="ctx-histoire-depuis" class="source"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Radiothérapie</h2>
+    <h2>Rappel du traitement et fin d'irradiation</h2>
     <div id="prep-rt"></div>
   </div>
 
@@ -338,22 +365,28 @@
           <option value="fin_ttt">Fin de traitement</option>
         </select>
       </div>
+      <div class="field" id="ef-ref-champ" style="display:none"><label>Traitement concerné</label><select id="ef-ref" onchange="majTttFin();majApercuCR()"></select></div>
     </div>
 
-    <div class="section-label">État général du jour</div>
+    <div class="field"><label>Traitement en cours en fin de radiothérapie <span class="facultatif">— rappel de la fiche de traitement (CR en cours / de fin)</span></label>
+      <div id="ef-ttt-fin" class="bloc rappel"></div></div>
+    <div class="field" style="margin-top:12px"><label>Traitement en cours actuel <span id="ef-ttt-actuel-source" class="facultatif"></span></label>
+      <textarea id="ef-ttt-actuel" placeholder="Traitement au jour de la consultation…" oninput="majApercuCR()"></textarea></div>
+    <div class="field" style="margin-top:12px"><label>Traitement oncologique en cours <span id="ef-ttt-source" class="facultatif"></span></label>
+      <textarea id="ef-ttt" placeholder="Traitement oncologique au jour de la consultation (ou « aucun »)…" oninput="majApercuCR()"></textarea></div>
+
+    <div class="section-label">Ce jour, le patient se présente avec</div>
     <div class="eg-grid">
-      <div class="field"><label>PS / OMS (0–4)</label><input id="ef-ps" type="number" min="0" max="4" step="1" placeholder="Ex : 1" oninput="majApercuCR()"></div>
-      <div class="field"><label>Poids (kg) <span id="ef-poids-avant" style="text-transform:none;font-weight:400"></span></label><input id="ef-poids" type="number" step="0.1" placeholder="Ex : 72" oninput="majApercuCR()"></div>
-      <div class="field"><label>EVA (0–10)</label><input id="ef-eva" type="number" min="0" max="10" step="1" placeholder="Ex : 2" oninput="majApercuCR()"></div>
+      <div class="field"><label>OMS / PS (0–4)</label><input id="ef-ps" type="number" min="0" max="4" step="1" placeholder="Ex : 1" oninput="majApercuCR()"></div>
+      <div class="field"><label>Poids (kg) <span id="ef-poids-avant" class="facultatif"></span></label><input id="ef-poids" type="number" step="0.1" placeholder="Ex : 72" oninput="majEfIMC()"></div>
+      <div class="field"><label>Taille (cm) <span id="ef-taille-avant" class="facultatif"></span></label><input id="ef-taille" type="number" min="30" max="230" step="1" placeholder="Ex : 172" oninput="majEfIMC()"></div>
+      <div class="field"><label>IMC (kg/m²)</label><input id="ef-imc" readonly placeholder="calculé" title="Poids (kg) / taille (m)², calculé automatiquement"></div>
+      <div class="field"><label>EVA (0–10) <span class="facultatif">— facultatif</span></label><input id="ef-eva" type="number" min="0" max="10" step="1" placeholder="Ex : 2" oninput="majApercuCR()"></div>
     </div>
+    <div class="field" style="margin-top:12px"><label>Symptômes <span class="facultatif">— texte libre</span></label>
+      <textarea id="ef-symptomes" placeholder="Plaintes, signes fonctionnels non cotés…" oninput="majApercuCR()"></textarea></div>
 
-    <div class="field" style="margin-top:14px"><label>Traitements en cours ce jour <span id="ef-ttt-source" style="text-transform:none;font-weight:400"></span></label>
-      <textarea id="ef-ttt" placeholder="Traitements au jour de la consultation…" oninput="majApercuCR()"></textarea></div>
-
-    <div class="field" style="margin-top:14px"><label>Clinique et examens</label>
-      <textarea id="ef-texte" class="grand" placeholder="Interrogatoire, examen clinique, imagerie, biologie…" oninput="majApercuCR()"></textarea></div>
-
-    <div class="section-label">Tolérance — toxicités (CTCAE, grade 0 à 5) <a class="ctcae-link" href="CTCAE_v6_cotation.html" target="_blank">CTCAE ↗</a></div>
+    <div class="section-label">Symptômes et toxicités cotés (CTCAE, grade 0 à 5) <span class="facultatif">— repris dans le courrier à la suite des symptômes</span> <a class="ctcae-link" href="CTCAE_v6_cotation.html" target="_blank">CTCAE ↗</a></div>
     <div id="ef-tox-rows"></div>
     <div style="display:flex;gap:8px;margin:8px 0 4px;align-items:center;flex-wrap:wrap">
       <input id="ef-tox-libre" type="text" placeholder="Autre item (saisie libre)…" onkeydown="if(event.key==='Enter')addFreeTox()" style="flex:1;min-width:180px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px">
@@ -362,7 +395,15 @@
     </div>
     <textarea id="ef-ctcae-paste" style="display:none;width:100%;min-height:70px;margin:4px 0;padding:8px 10px;border:1px dashed var(--mid);border-radius:7px;font-family:inherit;font-size:12.5px;background:var(--pale)" placeholder="Collez ici (Ctrl+V) la session copiée depuis l'outil CTCAE : les cotations sont ajoutées aussitôt."></textarea>
 
-    <div class="grid" style="margin-top:14px">
+    <div class="field" style="margin-top:12px"><label>Examen clinique</label>
+      <textarea id="ef-texte" placeholder="Examen clinique…" oninput="majApercuCR()"></textarea></div>
+
+    <div class="section-label">Imagerie <span class="facultatif">— type, date, puis ce qu'elle retrouve</span></div>
+    <div id="ef-img-rows"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addImagerie()">＋ Ajouter une imagerie</button>
+
+    <div class="section-label">Synthèse <span class="facultatif">— ligne « Au total » du courrier ; reprise ensuite dans l'histoire de la maladie des courriers suivants</span></div>
+    <div class="grid">
       <div class="field"><label>Efficacité — réponse tumorale</label>
         <select id="ef-reponse" onchange="majApercuCR()">
           <option value="">— Non évaluée —</option>
@@ -376,11 +417,10 @@
         </select>
       </div>
     </div>
+    <div class="field" style="margin-top:12px"><label>Au total</label>
+      <textarea id="ef-conclusion" placeholder="Synthèse en une ou deux phrases…" oninput="majApercuCR()"></textarea></div>
 
-    <div class="field" style="margin-top:14px"><label>Conclusion</label>
-      <textarea id="ef-conclusion" placeholder="Synthèse, conduite à tenir…" oninput="majApercuCR()"></textarea></div>
-
-    <div class="section-label">Suite de la prise en charge <span style="font-weight:400;text-transform:none;letter-spacing:0">— le délai calcule la date à partir de la date de la consultation</span></div>
+    <div class="section-label">Pour la suite de sa prise en charge, nous prévoyons <span class="facultatif">— le délai calcule la date à partir de la date de la consultation</span></div>
     <div class="ech-block">
       <div class="ech-head"><span>Délai</span><span>Date prévue</span><span>Interlocuteur</span><span>Imagerie</span><span>Statut</span></div>
       <div id="ef-ech-rows"></div>
@@ -393,11 +433,12 @@
   </div>
 
   <div class="card" id="cr-card" style="display:none">
-    <h2 id="cr-titre">Compte rendu</h2>
+    <h2 id="cr-titre">Courrier</h2>
     <div class="cr-options">
-      <span>Reprendre dans le compte rendu :</span>
+      <span>Reprendre dans le courrier :</span>
       <label><input type="checkbox" id="cr-opt-atcd" onchange="syncOptions()"> les antécédents</label>
-      <label><input type="checkbox" id="cr-opt-rappel" onchange="syncOptions()"> le rappel des radiothérapies</label>
+      <label><input type="checkbox" id="cr-opt-atcdRth" onchange="syncOptions()"> les antécédents de radiothérapie</label>
+      <label><input type="checkbox" id="cr-opt-histoire" onchange="syncOptions()"> l'histoire de la maladie</label>
       <button class="btn btn-green btn-sm" onclick="copierCR()" style="margin-left:auto">Copier le texte</button>
     </div>
     <div id="cr-apercu" class="cr-apercu"></div>
@@ -420,10 +461,11 @@
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════════════════════════════
-// FICHE PATIENT v8 — suivi d'un patient après radiothérapie
+// FICHE PATIENT v9 — suivi d'un patient après radiothérapie
 //
 // • Les TRAITEMENTS sont lus en direct dans les fiches de traitement de M:\patients
 //   (« en cours », racine, « fin de ttt faite », « sans ttt ») : ils ne sont jamais modifiés.
+// • Rubriques et courrier dans l'ordre du courrier type de l'utilisateur (v9, 13/11/2026).
 // • Seul le SUIVI est enregistré, dans M:\patients\fiches patients\Suivi_<dossier>_<Nom>.html :
 //   un petit fichier de données (#patient-data, JSON) plus un lanceur qui l'ouvre ici
 //   (FICHE_PATIENT.html?suivi=<chemin>). Les anciennes fiches patients (v7 et avant, outil
@@ -473,6 +515,12 @@ function addMonthsISO(baseISO, n) {
   if (p.length !== 3 || p.some(isNaN) || isNaN(n)) return '';
   var c = new Date(p[0], p[1] - 1 + n, 1), dernier = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate();
   return c.getFullYear() + '-' + pad2(c.getMonth() + 1) + '-' + pad2(Math.min(p[2], dernier));
+}
+// IMC : poids (kg) / taille (m)², une décimale ; vide si une valeur manque ou si la taille n'est pas en cm
+function imcTexte(poids, tailleCm) {
+  var pd = parseFloat(String(poids == null ? '' : poids).replace(',', '.')), t = parseFloat(String(tailleCm == null ? '' : tailleCm).replace(',', '.'));
+  if (!(pd > 0) || !(t >= 30 && t <= 230)) return '';
+  return (pd / Math.pow(t / 100, 2)).toFixed(1).replace('.', ',');
 }
 function msDe(iso) { var p = String(iso).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
 
@@ -618,6 +666,9 @@ function parseFicheTraitement(htmlText, filename) {
     atcdRth: val('atcd-rth').split('\n').map(function(l) { return l.trim(); }).filter(Boolean),
     correspNom: val('corresp-nom').trim(),
     correspInst: inst,
+    doseNiveaux: val('dose-niveaux').trim(),   // « Dose délivrée » du CR de fin de traitement
+    taille: val('crc-taille'),                 // taille (cm) du courrier initial (Formulaire v91)
+    pedia: coche('flag-pedia'),
     resume: ''
   };
 }
@@ -662,6 +713,15 @@ function cimLine(t) {
 }
 // Traitements réellement débutés, du plus ancien au plus récent
 function traitementsFaits() { return D.traitements.filter(function(t) { return t.dateDebut; }); }
+// Traitement dont parle le courrier : celui choisi dans la consultation, sinon le dernier débuté
+// avant elle (sinon le dernier débuté, sinon la dernière fiche)
+function traitementRef(e) {
+  var faits = traitementsFaits();
+  if (e && e.tttRef) { var c = faits.filter(function(t) { return t.id === e.tttRef; })[0]; if (c) return c; }
+  var avant = (e && e.date) ? faits.filter(function(t) { return t.dateDebut <= e.date; }) : faits;
+  var l = avant.length ? avant : faits;
+  return l[l.length - 1] || dernierTraitement();
+}
 function dernierTraitement() {
   var l = D.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; });
   return l[l.length - 1] || null;
@@ -697,15 +757,20 @@ function echLibelle(ech, i) {
   return role + (motif ? ' — ' + motif : '');
 }
 function donneesVides() {
-  return { version: 4, identite: { nom: '', ddn: '', dossier: '', sexe: '', statutVital: 'vivant', dateStatut: '' },
-           contexte: { atcd: '', atcdDe: '' }, options: { crAtcd: true, crRappel: true }, sources: [], traitements: [], suivi: [] };
+  return { version: 5, identite: { nom: '', ddn: '', dossier: '', sexe: '', statutVital: 'vivant', dateStatut: '' },
+           // Rubriques tenues ici : reprises des fiches tant qu'elles n'ont pas été modifiées à la main (…Manuel)
+           contexte: { atcd: '', atcdDe: '', atcdManuel: false, atcdRth: '', atcdRthDe: '', atcdRthManuel: false, histoire: '', histoireDe: '', histoireManuel: false, histoireDate: '' },
+           options: { crAtcd: true, crAtcdRth: true, crHistoire: true }, sources: [], traitements: [], suivi: [] };
 }
-// Mise au format actuel (v2, v3 → v4), sans rien perdre
+// Mise au format actuel (v2, v3, v4 → v5), sans rien perdre
 function migrer(d) {
   var v = donneesVides();
   d = (d && typeof d === 'object') ? d : {};
+  var avantV5 = !(d.version >= 5);
   d.identite = Object.assign(v.identite, d.identite || {});
   d.contexte = Object.assign(v.contexte, d.contexte || {});
+  // v4 : des antécédents retouchés à la main portaient la mention « mis à jour le … »
+  if (avantV5) d.contexte.atcdManuel = /^mis à jour/.test(d.contexte.atcdDe || '');
   d.options = Object.assign(v.options, d.options || {});
   d.sources = Array.isArray(d.sources) ? d.sources : [];
   d.traitements = Array.isArray(d.traitements) ? d.traitements : [];
@@ -721,12 +786,18 @@ function migrer(d) {
       e.echeances = arr;
     }
     delete e.prochaineEcheance;
-    if (e.tttEnCours == null) e.tttEnCours = '';
+    if (e.etatGeneral.taille == null) e.etatGeneral.taille = '';
+    if (e.tttActuel == null) e.tttActuel = '';        // traitement en cours actuel (tous traitements)
+    if (e.tttEnCours == null) e.tttEnCours = '';      // traitement oncologique en cours
+    if (e.symptomes == null) e.symptomes = '';
+    if (e.texte == null) e.texte = '';                // examen clinique
+    if (!Array.isArray(e.imageries)) e.imageries = [];
+    if (e.tttRef == null) e.tttRef = '';
     if (e.conclusion == null) e.conclusion = '';
     if (!Array.isArray(e.toxicites)) e.toxicites = [];
   });
   d.traitements.forEach(function(t) { if (!t.id) t.id = uid(); });
-  d.version = 4;
+  d.version = 5;
   return d;
 }
 // Entrées de suivi, de la plus récente à la plus ancienne
@@ -916,11 +987,7 @@ async function rafraichirTraitements(cheminsEnPlus) {
   perdus.forEach(function(a) { a.introuvable = true; });
   D.traitements = trouves.concat(perdus).sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; });
   D.sources = trouves.map(function(t) { return t.chemin; });
-  // Antécédents : repris une fois du courrier initial le plus récent, puis tenus à jour ici
-  if (!String(D.contexte.atcd || '').trim()) {
-    var src = trouves.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; }).filter(function(t) { return t.atcd; })[0];
-    if (src) { D.contexte.atcd = src.atcd; D.contexte.atcdDe = 'repris du courrier initial' + (src.dateConsult ? ' du ' + fmtDate(src.dateConsult) : '') + ' — à tenir à jour ici'; }
-  }
+  appliquerContexte();
   M.lecture = trouves.length + ' fiche(s) de traitement lue(s)' + (perdus.length ? ', ' + perdus.length + ' non retrouvée(s)' : '');
   return { trouves: trouves, ecartes: ecartes, perdus: perdus };
 }
@@ -1211,16 +1278,83 @@ function syncIdentity() {
   modifie();
   renderHeader();
 }
-function syncContexte() {
-  D.contexte.atcd = document.getElementById('ctx-atcd').value;
-  D.contexte.atcdDe = 'mis à jour le ' + fmtDate(todayISO());
-  document.getElementById('ctx-atcd-source').textContent = D.contexte.atcdDe;
+// ── Rubriques du courrier tenues dans le suivi : antécédents, antécédents de radiothérapie,
+//    histoire de la maladie. Tant qu'elles n'ont pas été modifiées ici, elles suivent les fiches. ──
+var CTX_CLES = ['atcd', 'atcdRth', 'histoire'];
+function plusRecentAvec(champ) {
+  return D.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; }).filter(function(t) { return String(t[champ] || '').trim(); })[0] || null;
+}
+function contexteDesFiches(cle) {
+  if (cle === 'atcd' || cle === 'histoire') {
+    var t = plusRecentAvec(cle);
+    return t ? { texte: String(t[cle]).trim(), de: 'repris du courrier initial' + (t.dateConsult ? ' du ' + fmtDate(t.dateConsult) : ''), date: t.dateConsult || tttDate(t) } : { texte: '', de: '', date: '' };
+  }
+  // Antécédents de radiothérapie : lignes notées dans les fiches, plus les traitements des fiches
+  // antérieurs au traitement suivi (sauf s'ils y figurent déjà, repérés par leur date de début)
+  var ref = traitementRef(null), lignes = [];
+  D.traitements.forEach(function(x) { (x.atcdRth || []).forEach(function(l) { if (lignes.indexOf(l) < 0) lignes.push(l); }); });
+  traitementsFaits().forEach(function(x) {
+    if (!ref || x === ref || tttDate(x) >= tttDate(ref)) return;
+    var d = fmtDate(x.dateDebut);
+    if (!lignes.some(function(l) { return l.indexOf(d) >= 0; })) lignes.push(tttLigneCR(x));
+  });
+  return { texte: lignes.join('\n'), de: lignes.length ? 'repris des fiches de traitement' : '' };
+}
+function appliquerContexte() {
+  CTX_CLES.forEach(function(cle) {
+    if (D.contexte[cle + 'Manuel']) return;
+    var c = contexteDesFiches(cle);
+    D.contexte[cle] = c.texte; D.contexte[cle + 'De'] = c.de;
+    if (cle === 'histoire') D.contexte.histoireDate = c.date || '';
+  });
+}
+// Histoire de la maladie « au fil du suivi » : le texte tenu ici est à jour à une date (celle du courrier
+// initial repris, ou celle de sa dernière modification ici) ; les synthèses « Au total » des consultations
+// faites depuis s'y ajoutent d'elles-mêmes, une ligne par consultation, dans les courriers suivants.
+function histoireDepuis(avant, saufId) {
+  var depuis = D.contexte.histoireDate || '';
+  return D.suivi.slice().sort(function(a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; }).filter(function(e) {
+    if (e.id === saufId || !e.date || e.date < depuis || (avant && e.date >= avant)) return false;
+    return !!(e.reponse || String(e.conclusion || '').trim());
+  }).map(function(e) {
+    var total = [e.reponse ? (CR_REPONSE[e.reponse] || e.reponse) : '', String(e.conclusion || '').trim().replace(/\s*\n\s*/g, ' ')].filter(Boolean).join('. ');
+    return (TYPE_LABELS[e.type] || 'Suivi') + ' du ' + fmtDate(e.date) + ' : ' + total.replace(/\.$/, '') + '.';
+  });
+}
+function histoireComplete(avant, saufId) {
+  return [String(D.contexte.histoire || '').trim()].concat(histoireDepuis(avant, saufId)).filter(Boolean).join('\n');
+}
+function afficherContexte() {
+  CTX_CLES.forEach(function(cle) {
+    document.getElementById('ctx-' + cle).value = D.contexte[cle] || '';
+    document.getElementById('ctx-' + cle + '-source').textContent = D.contexte[cle + 'De'] || (D.contexte[cle] ? '' : 'rien dans les fiches');
+  });
+  var dep = histoireDepuis(null, null);
+  document.getElementById('ctx-histoire-depuis').innerHTML = dep.length
+    ? '<b>Ajouté de lui-même dans les prochains courriers</b> (synthèses « Au total » des consultations faites depuis) :<br>' + dep.map(esc).join('<br>') : '';
+}
+function syncContexte(cle) {
+  D.contexte[cle] = document.getElementById('ctx-' + cle).value;
+  D.contexte[cle + 'De'] = 'modifié ici le ' + fmtDate(todayISO());
+  D.contexte[cle + 'Manuel'] = true;
+  if (cle === 'histoire') D.contexte.histoireDate = todayISO();   // texte réputé à jour à cette date
+  afficherContexte();
   modifie();
+  majApercuCR();
+}
+function reprendreContexte(cle) {
+  var c = contexteDesFiches(cle);
+  if (D.contexte[cle + 'Manuel'] && String(D.contexte[cle] || '').trim() && D.contexte[cle] !== c.texte
+      && !confirm('Remplacer le texte saisi ici par celui des fiches de traitement ?')) return;
+  D.contexte[cle + 'Manuel'] = false;
+  appliquerContexte(); afficherContexte();
+  if (M.lien) modifie();
   majApercuCR();
 }
 function syncOptions() {
   D.options.crAtcd = document.getElementById('cr-opt-atcd').checked;
-  D.options.crRappel = document.getElementById('cr-opt-rappel').checked;
+  D.options.crAtcdRth = document.getElementById('cr-opt-atcdRth').checked;
+  D.options.crHistoire = document.getElementById('cr-opt-histoire').checked;
   if (M.lien) modifie();   // une préférence seule ne crée pas le fichier de suivi
   majApercuCR();
 }
@@ -1231,10 +1365,10 @@ function populateIdentityInputs() {
   document.getElementById('id-ddn').value = i.ddn || '';
   document.getElementById('id-statut').value = i.statutVital || 'vivant';
   document.getElementById('id-date-statut').value = i.dateStatut || '';
-  document.getElementById('ctx-atcd').value = D.contexte.atcd || '';
-  document.getElementById('ctx-atcd-source').textContent = D.contexte.atcdDe || '';
+  afficherContexte();
   document.getElementById('cr-opt-atcd').checked = !!D.options.crAtcd;
-  document.getElementById('cr-opt-rappel').checked = !!D.options.crRappel;
+  document.getElementById('cr-opt-atcdRth').checked = !!D.options.crAtcdRth;
+  document.getElementById('cr-opt-histoire').checked = !!D.options.crHistoire;
 }
 function renderHeader() {
   var i = D.identite;
@@ -1250,20 +1384,30 @@ function renderHeader() {
 // ══════════════════════════════════════════════════════════════════════════════
 // PRÉPARATION DE LA CONSULTATION
 // ══════════════════════════════════════════════════════════════════════════════
-// Traitements en cours aux dernières nouvelles : dernière consultation de suivi, sinon fin du
-// dernier traitement (CR en cours / de fin), sinon consultation initiale
+// Traitement oncologique en cours aux dernières nouvelles : dernière consultation de suivi, sinon
+// la fiche de traitement la plus récente qui en note un (section 1 de la Saisie)
 function tttAuxDernieresNouvelles(avant) {
   var e = suiviTrie(D).filter(function(x) { return estConsultation(x) && String(x.tttEnCours || '').trim() && (!avant || (x.date || '') < avant); })[0];
   if (e) return { texte: e.tttEnCours.trim(), source: 'consultation du ' + fmtDate(e.date) };
-  // du traitement le plus récent au plus ancien : le premier qui renseigne quelque chose
-  var ts = D.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? 1 : -1; });
-  for (var i = 0; i < ts.length; i++) {
-    var t = ts[i];
-    if (String(t.ecTraitement || '').trim()) return { texte: t.ecTraitement.trim(), source: 'fin de traitement' + (t.dateFin ? ' du ' + fmtDate(t.dateFin) : '') };
-    var init = [t.tttHabituel ? t.tttHabituel : '', t.onco ? 'Traitement oncologique : ' + t.onco : ''].filter(Boolean).join('\n');
-    if (init) return { texte: init, source: 'consultation initiale' + (t.dateConsult ? ' du ' + fmtDate(t.dateConsult) : '') };
-  }
+  var t = plusRecentAvec('onco');
+  if (t) return { texte: t.onco.trim(), source: 'fiche de traitement' + (t.dateConsult ? ' (consultation du ' + fmtDate(t.dateConsult) + ')' : '') };
   return { texte: '', source: '' };
+}
+// Traitement en cours (tous traitements) : à la fin de la radiothérapie (CR en cours / de fin de la fiche),
+// puis aux dernières nouvelles (consultation de suivi précédente)
+function tttFinRT(t) { return t ? String(t.ecTraitement || '').trim() : ''; }
+function tttActuelDernieresNouvelles(avant, saufId) {
+  var e = suiviTrie(D).filter(function(x) { return x.id !== saufId && estConsultation(x) && String(x.tttActuel || '').trim() && (!avant || (x.date || '') < avant); })[0];
+  if (e) return { texte: e.tttActuel.trim(), source: 'consultation du ' + fmtDate(e.date) };
+  var t = plusRecentAvec('ecTraitement');
+  if (t) return { texte: t.ecTraitement.trim(), source: 'fin de radiothérapie' + (t.dateFin ? ' (' + fmtDate(t.dateFin) + ')' : '') };
+  return { texte: '', source: '' };
+}
+// Dose délivrée, comme dans le CR de fin de traitement (« Détails des niveaux de doses »), sinon cibles et doses
+function doseLignes(t) {
+  var l = String(t.doseNiveaux || '').split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+  if (l.length) return l;
+  return ciblesDe(t).map(function(c) { return [schemaTxt(c), c.nom ? 'au niveau de ' + c.nom : ''].filter(Boolean).join(' '); }).filter(Boolean);
 }
 function etatFinTtt(t) {
   var eg = [];
@@ -1288,26 +1432,29 @@ function dossierDe(t) {
 }
 function renderPreparation() {
   if (!D) return;
-  // Traitements en cours
-  var dn = tttAuxDernieresNouvelles(), zc = document.getElementById('prep-ttt-cours');
-  zc.innerHTML = dn.texte ? esc(dn.texte) + '<div class="source">' + esc(dn.source) + '</div>' : '<span style="color:var(--muted)">Non renseignés.</span>';
+  // Traitements en cours : fin de radiothérapie, puis dernières nouvelles, puis traitement oncologique
+  var zc = document.getElementById('prep-ttt-cours'), refT = traitementRef(null), vide = '<span style="color:var(--muted)">Non renseigné.</span>';
+  var fin = tttFinRT(refT), act = tttActuelDernieresNouvelles(), dn = tttAuxDernieresNouvelles();
+  zc.innerHTML = '<div class="sous-titre">En fin de radiothérapie' + (refT && refT.dateFin ? ' (' + fmtDate(refT.dateFin) + ')' : '') + '</div><div class="bloc">' + (fin ? esc(fin) : vide) + '</div>'
+    + '<div class="sous-titre">Actuel</div><div class="bloc">' + (act.texte && !/^fin de radiothérapie/.test(act.source) ? esc(act.texte) + '<div class="source">' + esc(act.source) + '</div>' : '<span style="color:var(--muted)">Pas encore de consultation de suivi.</span>') + '</div>'
+    + '<div class="sous-titre">Traitement oncologique</div><div class="bloc">' + (dn.texte ? esc(dn.texte) + '<div class="source">' + esc(dn.source) + '</div>' : vide) + '</div>';
 
-  // Radiothérapie
-  var zr = document.getElementById('prep-rt'), h = '';
-  var anterieurs = [];
-  D.traitements.forEach(function(t) { (t.atcdRth || []).forEach(function(l) { if (anterieurs.indexOf(l) < 0) anterieurs.push(l); }); });
-  if (anterieurs.length) h += '<div class="rt-ligne introuvable"><div class="quand">Radiothérapies plus anciennes (notées dans les fiches)</div><div class="detail">' + anterieurs.map(esc).join('<br>') + '</div></div>';
+  // Rappel du traitement et fin d'irradiation
+  var zr = document.getElementById('prep-rt'), h = '', ref = traitementRef(null), plusieurs = traitementsFaits().length > 1;
   D.traitements.forEach(function(t) {
-    var ef = etatFinTtt(t), det = '';
+    var ef = etatFinTtt(t), det = '', doses = doseLignes(t);
     var ind = (t.indication || '').trim();
     if (ind) det += '<div class="detail"><b>Indication :</b> ' + esc(ind) + '</div>';
+    if (doses.length) det += '<div class="detail"><b>Dose délivrée :</b> ' + (doses.length > 1 ? '<br>' : '') + doses.map(esc).join('<br>') + '</div>';
     if (t.dateFin || ef.eg || ef.tol.length) {
-      det += '<div class="detail"><b>À la fin du traitement' + (t.dateFin ? ' (' + fmtDate(t.dateFin) + ')' : '') + ' :</b> ' + (ef.eg ? esc(ef.eg) : '<span style="color:var(--muted)">état général non renseigné</span>');
-      if (ef.tol.length) det += '<br><b>Tolérance :</b> ' + ef.tol.map(esc).join(' ; ');
+      det += '<div class="detail"><b>En fin d\'irradiation' + (t.dateFin ? ' (' + fmtDate(t.dateFin) + ')' : '') + ' :</b> ' + (ef.eg ? esc(ef.eg) : '<span style="color:var(--muted)">état général non renseigné</span>');
+      det += '<br><b>Symptômes :</b> ' + (ef.tol.length ? ef.tol.map(esc).join(' ; ') : '<span style="color:var(--muted)">non renseignés</span>');
+      if (ef.ttt) det += '<br><b>Traitements en cours à la fin de la radiothérapie :</b> ' + esc(ef.ttt);
       det += '</div>';
     }
     h += '<div class="rt-ligne' + (t.introuvable ? ' introuvable' : '') + '">'
-      + '<div class="quand">' + esc(tttQuand(t)) + (dossierDe(t) ? ' · ' + esc(dossierDe(t)) : '') + (t.introuvable ? ' · ⚠ fiche non retrouvée (dernière lecture gardée)' : '') + '</div>'
+      + '<div class="quand">' + esc(tttQuand(t)) + (dossierDe(t) ? ' · ' + esc(dossierDe(t)) : '') + (t.introuvable ? ' · ⚠ fiche non retrouvée (dernière lecture gardée)' : '')
+        + (plusieurs && t === ref ? ' · <span class="pill pill-blue">traitement suivi dans le courrier</span>' : '') + '</div>'
       + '<div class="titre">' + esc(ciblesTxt(t) || tttLabel(t)) + (t.technique ? ' <span style="font-weight:400;color:var(--muted)">— ' + esc(t.technique) + '</span>' : '') + '</div>'
       + det + '</div>';
   });
@@ -1404,6 +1551,7 @@ function lastGrades(sauf) {
 
 var efToxRows = [];     // [{item, region, grade}]
 var efEcheances = [];
+var efImageries = [];   // [{type, typeAutre, date, resultat}]
 var efEditingId = null;
 var crEntreeId = null;  // entrée enregistrée dont le compte rendu est affiché (formulaire fermé)
 
@@ -1415,18 +1563,36 @@ function openEntryForm(editId) {
   document.getElementById('ef-date').value = date;
   document.getElementById('ef-type').value = entry ? entry.type : 'consultation';
   document.getElementById('ef-reponse').value = entry ? (entry.reponse || '') : '';
+  document.getElementById('ef-symptomes').value = entry ? (entry.symptomes || '') : '';
   document.getElementById('ef-texte').value = entry ? (entry.texte || '') : '';
   document.getElementById('ef-conclusion').value = entry ? (entry.conclusion || '') : '';
+  // Traitement concerné : proposé seulement s'il y en a plusieurs
+  var faits = traitementsFaits(), selRef = document.getElementById('ef-ref');
+  selRef.innerHTML = '<option value="">Le plus récent</option>' + faits.map(function(t) { return '<option value="' + esc(t.id) + '">' + esc(tttQuand(t) + ' — ' + tttLabel(t)) + '</option>'; }).join('');
+  selRef.value = (entry && entry.tttRef && faits.some(function(t) { return t.id === entry.tttRef; })) ? entry.tttRef : '';
+  document.getElementById('ef-ref-champ').style.display = faits.length > 1 ? '' : 'none';
+  efImageries = (entry && (entry.imageries || []).length) ? entry.imageries.map(function(x) { return Object.assign({ type: '', typeAutre: '', date: '', resultat: '' }, x); })
+                                                         : [{ type: '', typeAutre: '', date: '', resultat: '' }];
   var eg = (entry && entry.etatGeneral) ? entry.etatGeneral : {};
   document.getElementById('ef-ps').value = nonVide(eg.ps) ? eg.ps : '';
   document.getElementById('ef-poids').value = nonVide(eg.poids) ? eg.poids : '';
   document.getElementById('ef-eva').value = nonVide(eg.eva) ? eg.eva : '';
+  // Taille : dernière connue (consultation précédente, sinon courrier initial). Reprise d'office chez
+  // l'adulte ; chez l'enfant (moins de 18 ans), seulement rappelée : elle est à mesurer.
+  var tp = taillePrecedente(date, editId), enfant = estEnfant(date);
+  document.getElementById('ef-taille').value = entry ? (nonVide(eg.taille) ? eg.taille : '') : (tp && !enfant ? tp.taille : '');
+  document.getElementById('ef-taille-avant').textContent = tp ? '— ' + (entry || enfant ? 'précédente' : 'reprise') + ' : ' + tp.taille + ' cm (' + tp.quand + ')' : '';
+  document.getElementById('ef-imc').value = imcTexte(document.getElementById('ef-poids').value, document.getElementById('ef-taille').value);
 
   // Poids précédent connu (consultation précédente, sinon fin de traitement)
   var pa = poidsPrecedent(date, editId);
   document.getElementById('ef-poids-avant').textContent = pa ? '— précédent : ' + String(pa.poids).replace('.', ',') + ' kg (' + pa.quand + ')' : '';
 
-  // Traitements en cours : repris des dernières nouvelles pour une nouvelle consultation
+  // Traitement en cours actuel : repris de la consultation précédente, sinon de la fin de radiothérapie
+  var ta = tttActuelDernieresNouvelles(entry ? entry.date : null, editId);
+  document.getElementById('ef-ttt-actuel').value = entry ? (entry.tttActuel || '') : ta.texte;
+  document.getElementById('ef-ttt-actuel-source').textContent = (!entry && ta.texte) ? '— repris de la ' + ta.source + ', à mettre à jour' : '';
+  // Traitement oncologique en cours : repris des dernières nouvelles pour une nouvelle consultation
   var dn = tttAuxDernieresNouvelles(entry ? entry.date : null);
   document.getElementById('ef-ttt').value = entry ? (entry.tttEnCours || '') : dn.texte;
   document.getElementById('ef-ttt-source').textContent = (!entry && dn.texte) ? '— repris de la ' + dn.source + ', à mettre à jour' : '';
@@ -1442,12 +1608,35 @@ function openEntryForm(editId) {
     (TOX_LIB[r] || []).forEach(function(item) { if (!seen[item]) { efToxRows.push({ item: item, region: r, grade: '' }); seen[item] = true; } });
   });
 
-  renderEfTox(); renderEfEcheances();
+  renderEfTox(); renderEfEcheances(); renderEfImageries(); majTttFin();
   document.getElementById('entry-form').style.display = 'block';
   crEntreeId = null;
   majApercuCR();
   var form = document.getElementById('entry-form');
   if (form.scrollIntoView) form.scrollIntoView({ block: 'start' });
+}
+function taillePrecedente(avant, saufId) {
+  var e = suiviTrie(D).filter(function(x) { return x.id !== saufId && (x.date || '') <= avant && x.etatGeneral && nonVide(x.etatGeneral.taille); })[0];
+  if (e) return { taille: e.etatGeneral.taille, quand: fmtDate(e.date) };
+  var t = plusRecentAvec('taille');
+  return t ? { taille: t.taille, quand: 'courrier initial' + (t.dateConsult ? ' du ' + fmtDate(t.dateConsult) : '') } : null;
+}
+function estEnfant(dateISO) {
+  var n = String(D.identite.ddn || '').split('-').map(Number), d = String(dateISO || todayISO()).split('-').map(Number);
+  if (n.length !== 3 || d.length !== 3 || n.some(isNaN) || d.some(isNaN)) return D.traitements.some(function(t) { return t.pedia; });
+  var age = d[0] - n[0] - ((d[1] < n[1] || (d[1] === n[1] && d[2] < n[2])) ? 1 : 0);
+  return age < 18;
+}
+function majEfIMC() {
+  document.getElementById('ef-imc').value = imcTexte(document.getElementById('ef-poids').value, document.getElementById('ef-taille').value);
+  majApercuCR();
+}
+// Rappel affiché dans la saisie : traitement en cours à la fin de la radiothérapie concernée
+function majTttFin() {
+  var faits = traitementsFaits(), id = document.getElementById('ef-ref').value;
+  var t = (id && faits.filter(function(x) { return x.id === id; })[0]) || traitementRef({ date: document.getElementById('ef-date').value, tttRef: '' });
+  var z = document.getElementById('ef-ttt-fin'), txt = tttFinRT(t);
+  z.innerHTML = txt ? esc(txt) : '<span style="color:var(--muted)">Non renseigné dans la fiche de traitement.</span>';
 }
 function poidsPrecedent(avant, saufId) {
   var e = suiviTrie(D).filter(function(x) { return x.id !== saufId && (x.date || '') <= avant && x.etatGeneral && nonVide(x.etatGeneral.poids); })[0];
@@ -1455,6 +1644,32 @@ function poidsPrecedent(avant, saufId) {
   var t = D.traitements.slice().reverse().filter(function(x) { return nonVide(x.ecPoids); })[0];
   return t ? { poids: t.ecPoids, quand: 'fin de traitement' } : null;
 }
+// ── Imagerie(s) vue(s) à la consultation ──
+var IMG_TYPES = [['', '— type —'], ['irm', 'IRM'], ['scanner', 'Scanner'], ['tep', 'TEP'], ['echo', 'Échographie'], ['radio', 'Radiographie'], ['autre', 'Autre…']];
+function renderEfImageries() {
+  document.getElementById('ef-img-rows').innerHTML = efImageries.map(function(im, i) {
+    var sel = IMG_TYPES.map(function(o) { return '<option value="' + o[0] + '"' + (im.type === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+    return '<div class="img-row">'
+      + '<div><select onchange="onImgType(' + i + ',this.value)">' + sel + '</select>'
+        + '<input class="ech-autre" id="ef-img-autre-' + i + '" type="text" placeholder="Préciser" style="display:' + (im.type === 'autre' ? 'block' : 'none') + '" value="' + esc(im.typeAutre || '') + '" oninput="efImageries[' + i + '].typeAutre=this.value;majApercuCR()"></div>'
+      + '<div><input type="date" value="' + esc(im.date || '') + '" oninput="efImageries[' + i + '].date=this.value;majApercuCR()"></div>'
+      + '<div><textarea placeholder="Ce que l\'imagerie retrouve…" oninput="efImageries[' + i + '].resultat=this.value;majApercuCR()">' + esc(im.resultat || '') + '</textarea></div>'
+      + '<button class="tox-del" title="Retirer" onclick="removeImagerie(' + i + ')">✕</button></div>';
+  }).join('');
+}
+function onImgType(i, v) {
+  efImageries[i].type = v;
+  var a = document.getElementById('ef-img-autre-' + i);
+  if (a) a.style.display = v === 'autre' ? 'block' : 'none';
+  majApercuCR();
+}
+function addImagerie() { efImageries.push({ type: '', typeAutre: '', date: '', resultat: '' }); renderEfImageries(); }
+function removeImagerie(i) {
+  efImageries.splice(i, 1);
+  if (!efImageries.length) efImageries.push({ type: '', typeAutre: '', date: '', resultat: '' });
+  renderEfImageries(); majApercuCR();
+}
+function imagerieRenseignee(im) { return !!(im && (im.type || im.date || String(im.resultat || '').trim())); }
 function renderEfTox() {
   var last = lastGrades(efEditingId), html = '';
   efToxRows.forEach(function(r, i) {
@@ -1607,8 +1822,12 @@ function entreeDuFormulaire() {
     date: document.getElementById('ef-date').value,
     type: document.getElementById('ef-type').value,
     reponse: document.getElementById('ef-reponse').value,
-    etatGeneral: { ps: document.getElementById('ef-ps').value, poids: document.getElementById('ef-poids').value, eva: document.getElementById('ef-eva').value },
+    etatGeneral: { ps: document.getElementById('ef-ps').value, poids: document.getElementById('ef-poids').value, taille: document.getElementById('ef-taille').value, eva: document.getElementById('ef-eva').value },
+    tttActuel: document.getElementById('ef-ttt-actuel').value,
+    tttRef: document.getElementById('ef-ref').value,
     tttEnCours: document.getElementById('ef-ttt').value,
+    symptomes: document.getElementById('ef-symptomes').value,
+    imageries: efImageries.filter(imagerieRenseignee).map(function(x) { return Object.assign({}, x); }),
     toxicites: efToxRows.filter(function(r) { return nonVide(r.grade); }).map(function(r) { return { item: r.item, region: r.region || '', grade: parseInt(r.grade, 10) }; }),
     texte: document.getElementById('ef-texte').value,
     conclusion: document.getElementById('ef-conclusion').value,
@@ -1637,57 +1856,108 @@ function deleteEntry(id) {
 function voirCR(id) { closeEntryForm(); crEntreeId = id; majApercuCR(); var c = document.getElementById('cr-card'); if (c.scrollIntoView) c.scrollIntoView({ block: 'start' }); }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// COMPTE RENDU de consultation de suivi (texte à copier)
+// COURRIER de consultation de surveillance (texte à copier) — courrier type de l'utilisateur (13/11/2026)
 // ══════════════════════════════════════════════════════════════════════════════
-var CR_TITRE = { consultation: 'Consultation de suivi de radiothérapie du ', appel: 'Appel téléphonique de suivi du ', imagerie: 'Imagerie de suivi du ',
-  rcp: 'Réunion de concertation pluridisciplinaire du ', autre: 'Suivi de radiothérapie du ', fin_ttt: 'Consultation de fin de traitement du ' };
-var CR_REPONSE = { RC: 'réponse complète', RP: 'réponse partielle', stable: 'maladie stable', progression: 'progression', recidive_locale: 'récidive locale', recidive_distance: 'récidive à distance', NE: 'non évaluable' };
+var CR_REPONSE = { RC: 'réponse complète', RP: 'réponse partielle', stable: 'maladie stable', progression: 'progression', recidive_locale: 'récidive locale', recidive_distance: 'récidive à distance', NE: 'réponse non évaluable' };
+var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+var IMG_ARTICLE = { irm: 'une IRM', scanner: 'un scanner', tep: 'une TEP', echo: 'une échographie', radio: 'une radiographie' };
 function correspondantNom() {
   var t = D.traitements.slice().reverse().filter(function(x) { return x.correspNom; })[0];
   return t ? t.correspNom : '';
+}
+// « le patient » / « la patiente », « le » / « la », selon le sexe noté dans les fiches
+function genre() {
+  var f = /^f/i.test(D.identite.sexe || '');
+  return { patient: f ? 'la patiente' : 'le patient', pronom: f ? 'la' : 'le' };
+}
+// Délai écoulé entre deux dates : semaines avant 6 semaines, puis mois (au plus proche), puis années
+function delaiEcoule(deISO, aISO) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deISO || '') || !/^\d{4}-\d{2}-\d{2}$/.test(aISO || '')) return '';
+  var jours = Math.round((msDe(aISO) - msDe(deISO)) / 86400000);
+  if (jours < 0) return '';
+  if (jours < 11) return jours + ' jour' + (jours > 1 ? 's' : '');
+  if (jours < 42) return Math.round(jours / 7) + ' semaines';
+  var mois = Math.round(jours / 30.44);
+  if (mois < 24) return mois + ' mois';
+  var ans = Math.floor(mois / 12), reste = mois % 12;
+  return ans + ' ans' + (reste ? ' et ' + reste + ' mois' : '');
 }
 function echLigneCR(ech) {
   if (!ech || ech.statut === 'Annulé') return null;
   var delai = ech.delai === 'autre' ? String(ech.delaiAutre || '').trim() : (ech.delai ? ech.delai + ' mois' : '');
   if (!delai && !ech.date) return null;
-  var quand = delai ? 'Dans ' + delai : 'Le ' + fmtDate(ech.date);
-  var qui = ech.interlocuteur === 'radiotherapie' ? 'radiothérapie' : ech.interlocuteur === 'correspondant' ? (correspondantNom() || 'correspondant') : String(ech.interlocuteurAutre || '').trim();
+  var p = String(ech.date || '').split('-'), moisAn = p.length === 3 ? MOIS[parseInt(p[1], 10) - 1] + ' ' + p[0] : '';
+  var quand = delai ? 'dans ' + delai + (moisAn ? ' (' + moisAn + ')' : '') : 'le ' + fmtDate(ech.date);
+  var qui = ech.interlocuteur === 'radiotherapie' ? 'consultation de radiothérapie' : ech.interlocuteur === 'correspondant' ? (correspondantNom() || 'correspondant') : String(ech.interlocuteurAutre || '').trim();
   var img = { scanner: 'scanner', irm: 'IRM', tep: 'TEP' }[ech.imagerie] || (ech.imagerie === 'autre' ? String(ech.imagerieAutre || '').trim() : '');
-  return quand + ' : ' + qui + (img ? ', avec ' + img : '') + '.';
+  return '- ' + quand + ' : ' + qui + (img ? ', avec ' + img : '');
 }
 function crLignes(e) {
-  var L = [], o = D.options;
-  L.push((CR_TITRE[e.type] || CR_TITRE.autre) + (fmtDate(e.date) || '[date]'));
-  L.push('');
-  var atcd = String(D.contexte.atcd || '').trim();
-  if (o.crAtcd && atcd) { L.push('Antécédents :'); atcd.split('\n').forEach(function(l) { L.push(l); }); L.push(''); }
-  if (o.crRappel) {
-    var faits = traitementsFaits().filter(function(t) { return !e.date || t.dateDebut <= e.date; }), ant = [];
-    D.traitements.forEach(function(t) { (t.atcdRth || []).forEach(function(l) { if (ant.indexOf(l) < 0) ant.push(l); }); });
-    if (faits.length || ant.length) {
-      L.push('Rappel des traitements par radiothérapie :');
-      ant.forEach(function(l) { L.push('- ' + l); });
-      faits.forEach(function(t) { L.push('- ' + tttLigneCR(t)); });
-      L.push('');
-    }
+  var L = [], o = D.options, g = genre(), t = traitementRef(e);
+  function rubrique(titre, texte) {
+    texte = String(texte || '').trim();
+    if (texte.indexOf('\n') < 0) L.push(titre + ' : ' + texte);
+    else { L.push(titre + ' :'); texte.split('\n').forEach(function(l) { L.push(l); }); }
+    L.push('');
   }
-  L.push('Traitements en cours : ' + String(e.tttEnCours || '').trim());
+  // 1. Phrase d'introduction : délai depuis la fin du traitement, résumé d'indication
+  var delai = t ? delaiEcoule(t.dateFin || t.dateDebut, e.date) : '';
+  var ind = t ? String(t.indication || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean).join(' ').replace(/[.\s]+$/, '') : '';
+  var suiteIntro = ' à ' + (delai || '[n] mois') + ' du traitement par ' + (ind || '[résumé d\'indication]') + '.';
+  if (e.type === 'appel') L.push('J\'ai ce jour ' + g.patient + ' au téléphone,' + suiteIntro);
+  else if (e.type === 'consultation' || !e.type) L.push('Je vois ce jour ' + g.patient + ' en consultation de surveillance' + suiteIntro);
+  else L.push('Point de suivi (' + (TYPE_LABELS[e.type] || e.type).toLowerCase() + ') concernant ' + g.patient + ',' + suiteIntro);
   L.push('');
+  // 2. Rubriques tenues dans le suivi
+  if (o.crAtcd) rubrique('Antécédents', D.contexte.atcd);
+  if (o.crAtcdRth) rubrique('Antécédents de radiothérapie', D.contexte.atcdRth);
+  if (tttFinRT(t)) rubrique('Traitement en cours en fin de radiothérapie', tttFinRT(t));
+  rubrique('Traitement en cours actuel', e.tttActuel);
+  rubrique('Traitement oncologique en cours', e.tttEnCours);
+  if (o.crHistoire) rubrique('Histoire de la maladie', histoireComplete(e.date, e.id));
+  // 3. Rappel du traitement et fin d'irradiation
+  if (t) {
+    var dates = t.dateDebut ? (t.dateFin ? 'se déroulait du ' + fmtDate(t.dateDebut) + ' au ' + fmtDate(t.dateFin) : 'débutait le ' + fmtDate(t.dateDebut)) : 'se déroulait du [date de début] au [date de fin]';
+    var doses = doseLignes(t);
+    if (doses.length <= 1) L.push('Pour rappel, le traitement ' + dates + ' et délivrait la dose de ' + (doses[0] || '[dose délivrée]').replace(/^CTV HR\s+/, '') + '.');
+    else { L.push('Pour rappel, le traitement ' + dates + ' et délivrait la dose de :'); doses.forEach(function(l) { L.push('- ' + l); }); }
+    L.push('');
+    L.push('En fin d\'irradiation, les symptômes étaient : ' + etatFinTtt(t).tol.join(' ; '));
+    L.push('');
+  }
+  // 4. Ce jour
+  L.push('Ce jour, ' + g.patient + ' se présente avec :');
   var eg = e.etatGeneral || {}, egp = [];
-  if (nonVide(eg.ps)) egp.push('PS ' + eg.ps);
+  if (nonVide(eg.ps)) egp.push('OMS ' + eg.ps);
   if (nonVide(eg.poids)) egp.push('poids ' + String(eg.poids).replace('.', ',') + ' kg');
+  if (nonVide(eg.taille)) egp.push('taille ' + eg.taille + ' cm');
+  if (imcTexte(eg.poids, eg.taille)) egp.push('IMC ' + imcTexte(eg.poids, eg.taille) + ' kg/m²');
   if (nonVide(eg.eva)) egp.push('EVA ' + eg.eva + '/10');
-  if (egp.length) L.push('Ce jour : ' + egp.join(', ') + '.');
-  if (String(e.texte || '').trim()) e.texte.trim().split('\n').forEach(function(l) { L.push(l); });
-  if (egp.length || String(e.texte || '').trim()) L.push('');
-  var tox = (e.toxicites || []).filter(function(t) { return nonVide(t.grade); });
-  if (tox.length) { L.push('Tolérance (CTCAE v6) : ' + tox.map(function(t) { return t.item + ' grade ' + t.grade; }).join(' ; ') + '.'); L.push(''); }
-  if (e.reponse) { L.push('Efficacité : ' + (CR_REPONSE[e.reponse] || e.reponse) + '.'); L.push(''); }
-  if (String(e.conclusion || '').trim()) { L.push('Conclusion :'); e.conclusion.trim().split('\n').forEach(function(l) { L.push(l); }); L.push(''); }
-  L.push('Suite de la prise en charge :');
+  if (egp.length) L.push(egp.join(', '));
+  // symptômes : texte libre, puis symptômes et toxicités cotés (CTCAE), puis examen clinique
+  function texteLibre(txt) { if (String(txt || '').trim()) String(txt).trim().split('\n').forEach(function(l) { L.push(l); }); }
+  texteLibre(e.symptomes);
+  var tox = (e.toxicites || []).filter(function(x) { return nonVide(x.grade); });
+  if (tox.length) L.push('Cotation CTCAE v6 : ' + tox.map(function(x) { return x.item + ' grade ' + x.grade; }).join(' ; ') + '.');
+  texteLibre(e.texte);
+  L.push('');
+  // 5. Imagerie(s)
+  (e.imageries || []).filter(imagerieRenseignee).forEach(function(im, i) {
+    var quoi = IMG_ARTICLE[im.type] || (im.type === 'autre' && String(im.typeAutre || '').trim() ? 'une imagerie (' + im.typeAutre.trim() + ')' : 'une imagerie');
+    var debut = 'Je ' + g.pronom + ' vois ' + (i ? 'également ' : '') + 'avec ' + quoi + (im.date ? ' du ' + fmtDate(im.date) : '') + ' qui retrouve :';
+    var res = String(im.resultat || '').trim();
+    if (res.indexOf('\n') < 0) L.push(debut + (res ? ' ' + res : ''));
+    else { L.push(debut); res.split('\n').forEach(function(l) { L.push(l); }); }
+    L.push('');
+  });
+  // 6. Synthèse (facultative)
+  var total = [e.reponse ? (CR_REPONSE[e.reponse] || e.reponse) : '', String(e.conclusion || '').trim()].filter(Boolean);
+  if (total.length) { L.push('Au total : ' + total.join('. ').replace(/\.\.$/, '.')); L.push(''); }
+  // 7. Suite
+  L.push('Pour la suite de sa prise en charge, nous prévoyons :');
   var suite = (e.echeances || []).map(echLigneCR).filter(Boolean);
-  if (suite.length) suite.forEach(function(l) { L.push(l); }); else L.push('[à préciser]');
-  return L;
+  if (suite.length) suite.forEach(function(l) { L.push(l); });
+  return L.map(function(l) { return l.replace(/\s+$/, ''); });
 }
 function entreeDuCR() {
   if (formulaireOuvert()) return entreeDuFormulaire();
@@ -1698,7 +1968,7 @@ function majApercuCR() {
   var card = document.getElementById('cr-card'), e = entreeDuCR();
   if (!e) { card.style.display = 'none'; return; }
   card.style.display = '';
-  document.getElementById('cr-titre').textContent = 'Compte rendu' + (formulaireOuvert() ? ' — aperçu de la saisie en cours' : ' — ' + (TYPE_LABELS[e.type] || e.type).toLowerCase() + ' du ' + fmtDate(e.date));
+  document.getElementById('cr-titre').textContent = 'Courrier' + (formulaireOuvert() ? ' — aperçu de la saisie en cours' : ' — ' + (TYPE_LABELS[e.type] || e.type).toLowerCase() + ' du ' + fmtDate(e.date));
   document.getElementById('cr-apercu').textContent = crLignes(e).join('\n');
 }
 function copierTexte(texte, ok) {
@@ -1715,7 +1985,7 @@ function copierTexte(texte, ok) {
 }
 function copierCR() {
   var e = entreeDuCR();
-  if (e) copierTexte(crLignes(e).join('\n'), 'Compte rendu copié — collez-le dans le logiciel de courrier');
+  if (e) copierTexte(crLignes(e).join('\n'), 'Courrier copié — collez-le dans le logiciel de courrier');
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1733,6 +2003,8 @@ function entreeHTML(e, lectureSeule) {
   var eg = e.etatGeneral || {}, egParts = [];
   if (nonVide(eg.ps)) egParts.push('PS/OMS ' + eg.ps);
   if (nonVide(eg.poids)) egParts.push('poids ' + String(eg.poids).replace('.', ',') + ' kg');
+  if (nonVide(eg.taille)) egParts.push('taille ' + eg.taille + ' cm');
+  if (imcTexte(eg.poids, eg.taille)) egParts.push('IMC ' + imcTexte(eg.poids, eg.taille));
   if (nonVide(eg.eva)) egParts.push('EVA ' + eg.eva + '/10');
   var tox = (e.toxicites || []).length ? '<div class="entry-tox">' + e.toxicites.map(function(t) { return '<span class="tox-chip g' + esc(t.grade) + '">' + esc(t.item) + ' G' + esc(t.grade) + '</span>'; }).join('') + '</div>' : '';
   var echs = (e.echeances || []).map(function(x, i) { return { ech: x, idx: i }; }).filter(function(o) { return o.ech && o.ech.date; });
@@ -1745,15 +2017,21 @@ function entreeHTML(e, lectureSeule) {
     + '<span class="entry-date">' + esc(fmtDate(e.date)) + '</span>'
     + '<span class="pill ' + (e.type === 'fin_ttt' ? 'pill-blue' : 'pill-gray') + '">' + esc(TYPE_LABELS[e.type] || e.type) + '</span>' + repPill(e.reponse)
     + (lectureSeule ? '' : '<span class="entry-actions">'
-        + '<button class="btn btn-ghost btn-sm" title="Compte rendu de cette consultation" onclick="voirCR(\'' + esc(e.id) + '\')">📄 Compte rendu</button>'
+        + '<button class="btn btn-ghost btn-sm" title="Courrier de cette consultation" onclick="voirCR(\'' + esc(e.id) + '\')">📄 Courrier</button>'
         + '<button class="btn btn-ghost btn-sm" title="Modifier" onclick="openEntryForm(\'' + esc(e.id) + '\')">✎</button>'
         + '<button class="btn btn-ghost btn-sm" title="Supprimer" style="color:var(--red)" onclick="deleteEntry(\'' + esc(e.id) + '\')">✕</button></span>')
     + '</div>'
     + (egParts.length ? '<div class="entry-eg"><b>État général :</b> ' + esc(egParts.join(', ')) + '</div>' : '')
-    + (String(e.tttEnCours || '').trim() ? '<div class="entry-eg"><b>Traitements en cours :</b> ' + esc(e.tttEnCours.trim()) + '</div>' : '')
-    + (e.texte ? '<div class="entry-text">' + esc(e.texte) + '</div>' : '')
+    + (String(e.tttActuel || '').trim() ? '<div class="entry-eg"><b>Traitement en cours :</b> ' + esc(e.tttActuel.trim()) + '</div>' : '')
+    + (String(e.tttEnCours || '').trim() ? '<div class="entry-eg"><b>Traitement oncologique en cours :</b> ' + esc(e.tttEnCours.trim()) + '</div>' : '')
+    + (String(e.symptomes || '').trim() ? '<div class="entry-text"><b>Symptômes :</b> ' + esc(e.symptomes.trim()) + '</div>' : '')
+    + (String(e.texte || '').trim() ? '<div class="entry-text">' + (String(e.symptomes || '').trim() ? '<b>Examen clinique :</b> ' : '') + esc(e.texte.trim()) + '</div>' : '')
     + tox
-    + (String(e.conclusion || '').trim() ? '<div class="entry-text"><b>Conclusion :</b> ' + esc(e.conclusion.trim()) + '</div>' : '')
+    + (e.imageries || []).filter(imagerieRenseignee).map(function(im) {
+        var lib = (IMG_TYPES.filter(function(o) { return o[0] === im.type && o[0] && o[0] !== 'autre'; })[0] || [])[1] || String(im.typeAutre || '').trim() || 'Imagerie';
+        return '<div class="entry-text"><b>' + esc(lib) + (im.date ? ' du ' + esc(fmtDate(im.date)) : '') + ' :</b> ' + esc(String(im.resultat || '').trim()) + '</div>';
+      }).join('')
+    + (String(e.conclusion || '').trim() ? '<div class="entry-text"><b>Au total :</b> ' + esc(e.conclusion.trim()) + '</div>' : '')
     + echsHtml + '</div>';
 }
 function renderSuivi() {
