@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 14/11/2026 11:13:09 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 14/11/2026 11:48:21 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
 **47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 20 remarque(s) ℹ️.
 
@@ -72,21 +72,34 @@ Famille : Primitifs — Os · contexte : primitif · pathologie : POAN · identi
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 7 Gy en 1 fraction (7 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Selon consensus S2e de la DEGRO, « Radiotherapy of benign diseases – Part IV: Symptomatic functional disorders » (Reinartz, Eich, Pohl, Strahlenther Onkol 2015 ; doi:10.1007/s00066-014-0789-8) (niveau de preuve LoE 1-2 et le grade de recommandation A-B).
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 7 Gy en 1 fraction (7 Gy/fraction) en VMAT
+avec comme objectif :
+Selon consensus S2e de la DEGRO, « Radiotherapy of benign diseases – Part IV: Symptomatic functional disorders » (Reinartz, Eich, Pohl, Strahlenther Onkol 2015 ; doi:10.1007/s00066-014-0789-8) (niveau de preuve LoE 1-2 et le grade de recommandation A-B).
 Elle retient la fraction unique et un schéma fractionné 5×3,5 Gy réservé aux très hauts risques.
 la revue systématique de l'ASTRO (selon PubMed : Bang et al., Pract Radiat Oncol 2025;15(3):228-247 ; DOI): bénéfice cliniquement pertinent mais non statistiquement significatif.
-Efficacité attendue : DEGRO : prévention efficace chez 85-95 % des patients à haut risque, en pré- comme en postopératoire, avec réduction surtout des grades élevés (Brooker III-IV).
+, comme résultats attendus :
+DEGRO : prévention efficace chez 85-95 % des patients à haut risque, en pré- comme en postopératoire, avec réduction surtout des grades élevés (Brooker III-IV).
 ASTRO : réduction d'environ un facteur 2 du risque d'OH au suivi, preuve statistique fragile.
 Déterminant majeur d'efficacité : le timing (fenêtre <24 h préop ou <72 h postop).
-Tolérance attendue : PRO : aucun sur-risque documenté dans les essais poolés. C'est l'argument de sécurité central.
-retard de cicatrisation / pseudarthrose trochantérienne (non augmentés dans les séries à fraction unique). 
+et éléments de surveillance de la toxicité :
+PRO : aucun sur-risque documenté dans les essais poolés. C'est l'argument de sécurité central.
+retard de cicatrisation / pseudarthrose trochantérienne (non augmentés dans les séries à fraction unique).
 Et le sarcome radio-induit : risque théorique, incidence rapportée de l'ordre de 0,06 % (série ORIF de Mourad, ~1724 patients à 7 Gy, un seul cas d'ostéosarcome décrit) surtout pertinent chez le sujet jeune.
-Suivi proposé : Ni DEGRO ni PRO n'imposent de suivi RT-spécifique lourd (dose faible, monofraction). Surveillance à 1 an en radiothérapie.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Ni DEGRO ni PRO n'imposent de suivi RT-spécifique lourd (dose faible, monofraction). Surveillance à 1 an en radiothérapie.
 ```
 
 </details>
@@ -100,16 +113,29 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : GBM · iden
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Glioblastome IDH-wildtype, radiothérapie 60 Gy en 30 fractions de 2 Gy avec témozolomide concomitant puis adjuvant selon le protocole Stupp, conformément au référentiel RecoRad 2025 / ANOCEF. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.
-Efficacité attendue : Survie globale médiane ≈ >16 mois avec RT-TMZ vs ≈ 12 mois avec RT seule. SSP médiane ≈ 7 mois. (Stupp et al., NEJM 2005 ; bénéfice majoré si MGMT méthylé.)
-Tolérance attendue : Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées et nausées transitoires (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.
-Suivi proposé : 1 mois : IRM + consultation oncologue (attention pseudo-progression).
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+Glioblastome IDH-wildtype, radiothérapie 60 Gy en 30 fractions de 2 Gy avec témozolomide concomitant puis adjuvant selon le protocole Stupp, conformément au référentiel RecoRad 2025 / ANOCEF. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.
+, comme résultats attendus :
+Survie globale médiane ≈ >16 mois avec RT-TMZ vs ≈ 12 mois avec RT seule. SSP médiane ≈ 7 mois. (Stupp et al., NEJM 2005 ; bénéfice majoré si MGMT méthylé.)
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées et nausées transitoires (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+1 mois : IRM + consultation oncologue (attention pseudo-progression).
 Tous les 3 mois : IRM + consultation oncologue pendant le TMZ adjuvant.
-
 ```
 
 </details>
@@ -123,15 +149,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : GBM · iden
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 40 Gy en 15 fractions (2.67 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Schéma hypofractionné 40 Gy / 15 fractions, non inférieur à 60/30 chez le sujet âgé (Roa 2004), associé au témozolomide concomitant et adjuvant selon Perry (NEJM 2017) si état général compatible, conformément au référentiel RecoRad 2025. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.
-Efficacité attendue : Survie médiane ≈ 9 mois avec RT-TMZ vs ≈ 7,5 mois RT seule (Perry 2017). Bénéfice net si MGMT méthylé.
-Tolérance attendue : Profil comparable au 60/30, avec exposition raccourcie. Mêmes contraintes OAR.
-Suivi proposé : Identique au schéma 60/30 : IRM + consultation à 1 mois, puis tous les 2–3 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 40 Gy en 15 fractions (2,67 Gy/fraction) en VMAT
+avec comme objectif :
+Schéma hypofractionné 40 Gy / 15 fractions, non inférieur à 60/30 chez le sujet âgé (Roa 2004), associé au témozolomide concomitant et adjuvant selon Perry (NEJM 2017) si état général compatible, conformément au référentiel RecoRad 2025. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.
+, comme résultats attendus :
+Survie médiane ≈ 9 mois avec RT-TMZ vs ≈ 7,5 mois RT seule (Perry 2017). Bénéfice net si MGMT méthylé.
+et éléments de surveillance de la toxicité :
+Profil comparable au 60/30, avec exposition raccourcie. Mêmes contraintes OAR.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Identique au schéma 60/30 : IRM + consultation à 1 mois, puis tous les 2–3 mois.
 ```
 
 </details>
@@ -145,16 +184,29 @@ Famille : Métastases — Cérébrales / IET · contexte : meta · localisation 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 18 Gy en 1 fraction (18 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Métastase cérébrale unique ou en nombre limité, radiochirurgie en dose unique adaptée au diamètre selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
-Efficacité attendue : Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
-Tolérance attendue : Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
-Suivi proposé : 6–8 semaines : IRM + consultation.
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 18 Gy en 1 fraction (18 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Métastase cérébrale unique ou en nombre limité, radiochirurgie en dose unique adaptée au diamètre selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
+, comme résultats attendus :
+Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
+et éléments de surveillance de la toxicité :
+Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+6–8 semaines : IRM + consultation.
 Tous les 3 mois : IRM + consultation.
-
 ```
 
 </details>
@@ -168,16 +220,29 @@ Famille : Métastases — Cérébrales / IET · contexte : meta · localisation 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 27 Gy en 3 fractions (9 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique hypofractionnée (27 Gy / 3 fr) pour lésion volumineuse ou à proximité d'un OAR critique, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
-Efficacité attendue : Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
-Tolérance attendue : Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
-Suivi proposé : 6–8 semaines : IRM + consultation.
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 27 Gy en 3 fractions (9 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique hypofractionnée (27 Gy / 3 fr) pour lésion volumineuse ou à proximité d'un OAR critique, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
+, comme résultats attendus :
+Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
+et éléments de surveillance de la toxicité :
+Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+6–8 semaines : IRM + consultation.
 Tous les 3 mois : IRM + consultation.
-
 ```
 
 </details>
@@ -191,16 +256,29 @@ Famille : Métastases — Cérébrales / IET · contexte : meta · localisation 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 5 fractions (6 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique hypofractionnée (30 Gy / 5 fr) pour très gros volume ou OAR très contraignant, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
-Efficacité attendue : Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
-Tolérance attendue : Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
-Suivi proposé : 6–8 semaines : IRM + consultation.
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 5 fractions (6 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique hypofractionnée (30 Gy / 5 fr) pour très gros volume ou OAR très contraignant, ou en situation de cavité post-opératoire — fractionnement réduisant le risque de radionécrose à volume traité plus élevé. Métastase cérébrale unique ou en nombre limité, adaptée au diamètre de la lésion selon RTOG 90-05 et selon RecoRad 2025. Radiothérapie stéréotaxique préférée à l'irradiation encéphalique totale pour préserver la fonction cognitive (Brown, JAMA 2016). Validation de ces données de qualité de vie et fonctions cognitives en cas de localisations multiples dans l'essai CCTG-CE.7.
+, comme résultats attendus :
+Contrôle local ≈ 80–90 % à 1 an. Récidive intracrânienne à distance ≈ 50 % à 1 an → surveillance IRM rapprochée.
+et éléments de surveillance de la toxicité :
+Précoce : céphalées, nausées, œdème transitoire (corticothérapie courte si besoin), épilepsie en fonction de la localisation. Tardive : radionécrose symptomatique ≈ 5–10 % — risque évalué en dosimétrie. Alopécie localisée rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+6–8 semaines : IRM + consultation.
 Tous les 3 mois : IRM + consultation.
-
 ```
 
 </details>
@@ -214,15 +292,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 8 Gy en 1 fraction (8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Métastase rachidienne non compliquée (pas de compression médullaire, pas d'instabilité, pas d'atteinte des parties molles), à visée antalgique : 8 Gy en fraction unique, équivalent aux schémas multifractionnés pour le contrôle de la douleur, conformément aux recommandations ASTRO 2024 et à la revue systématique ESTRO 2022.
-Efficacité attendue : Réponse antalgique globale ≈ 60-70 % des patients. Nécessité de retraitement plus fréquente qu'après schéma multifractionné (≈ 20 % vs ≈ 8 %).
-Tolérance attendue : Précoce : recrudescence douloureuse transitoire (pain flare, prévention par corticoïdes courts), selon le site nausées/œsophagite/diarrhée de faible grade. Tardive : rare aux doses palliatives.
-Suivi proposé : Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
+avec comme objectif :
+Métastase rachidienne non compliquée (pas de compression médullaire, pas d'instabilité, pas d'atteinte des parties molles), à visée antalgique : 8 Gy en fraction unique, équivalent aux schémas multifractionnés pour le contrôle de la douleur, conformément aux recommandations ASTRO 2024 et à la revue systématique ESTRO 2022.
+, comme résultats attendus :
+Réponse antalgique globale ≈ 60-70 % des patients. Nécessité de retraitement plus fréquente qu'après schéma multifractionné (≈ 20 % vs ≈ 8 %).
+et éléments de surveillance de la toxicité :
+Précoce : recrudescence douloureuse transitoire (pain flare, prévention par corticoïdes courts), selon le site nausées/œsophagite/diarrhée de faible grade. Tardive : rare aux doses palliatives.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes.
 ```
 
 </details>
@@ -236,15 +327,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 8 Gy en 1 fraction (8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Métastase rachidienne compliquée (extension aux parties molles, fracture menaçante, ré-irradiation ou pronostic limité), visée antalgique en fraction unique 8 Gy. La fraction unique reste une option validée dans ce contexte selon ASTRO 2024 et la revue ESTRO 2022, au prix d'un retraitement plus fréquent.
-Efficacité attendue : Mêmes ordres de grandeur que le schéma non compliqué (réponse antalgique ≈ 60 %, retraitement plus fréquent).
-Tolérance attendue : Précoce : pain flare, selon le site nausées/œsophagite/diarrhée de faible grade. Attention au risque de fracture sur lésion lytique volumineuse. Tardive : rare aux doses palliatives.
-Suivi proposé : Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
+avec comme objectif :
+Métastase rachidienne compliquée (extension aux parties molles, fracture menaçante, ré-irradiation ou pronostic limité), visée antalgique en fraction unique 8 Gy. La fraction unique reste une option validée dans ce contexte selon ASTRO 2024 et la revue ESTRO 2022, au prix d'un retraitement plus fréquent.
+, comme résultats attendus :
+Mêmes ordres de grandeur que le schéma non compliqué (réponse antalgique ≈ 60 %, retraitement plus fréquent).
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, selon le site nausées/œsophagite/diarrhée de faible grade. Attention au risque de fracture sur lésion lytique volumineuse. Tardive : rare aux doses palliatives.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes.
 ```
 
 </details>
@@ -258,15 +362,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 10 fractions (3 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Compression médullaire métastatique (MSCC) chez un patient de bon pronostic, schéma long-cours 30 Gy / 10 fr privilégié à la fraction unique pour maximiser le contrôle local et la récupération neurologique, selon ASTRO 2024 (Alcorn) et Loblaw 2012.
-Efficacité attendue : Maintien de la marche ≈ 70 % si traitement précoce (statut ambulatoire initial déterminant, Patchell 2005). Contrôle local rachidien supérieur à la fraction unique chez les patients de bon pronostic (Rades 2022).
-Tolérance attendue : Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique rare si contraintes moelle respectées.
-Suivi proposé : Consultation + évaluation neurologique à 1 mois, puis selon évolution ; IRM en cas de signe neurologique nouveau.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
+avec comme objectif :
+Compression médullaire métastatique (MSCC) chez un patient de bon pronostic, schéma long-cours 30 Gy / 10 fr privilégié à la fraction unique pour maximiser le contrôle local et la récupération neurologique, selon ASTRO 2024 (Alcorn) et Loblaw 2012.
+, comme résultats attendus :
+Maintien de la marche ≈ 70 % si traitement précoce (statut ambulatoire initial déterminant, Patchell 2005). Contrôle local rachidien supérieur à la fraction unique chez les patients de bon pronostic (Rades 2022).
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique rare si contraintes moelle respectées.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Consultation + évaluation neurologique à 1 mois, puis selon évolution ; IRM en cas de signe neurologique nouveau.
 ```
 
 </details>
@@ -280,15 +397,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 48.5 Gy en 10 fractions (4.85 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr — le CTV_BR 30/10 en SIB est à ajouter à la main), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.
-Efficacité attendue : Contrôle local > 95 % à 1 an. Amélioration significative des douleurs (> 50 %) à 1 an.
-Tolérance attendue : Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare. Jeu de contraintes OAR dédié « DOSIS » (10 fr) à charger.
-Suivi proposé : IRM rachidienne + consultation à 3 mois, puis /3–4 mois la 1re année.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 48,5 Gy en 10 fractions (4,85 Gy/fraction) en VMAT
+avec comme objectif :
+Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr — le CTV_BR 30/10 en SIB est à ajouter à la main), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.
+, comme résultats attendus :
+Contrôle local > 95 % à 1 an. Amélioration significative des douleurs (> 50 %) à 1 an.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare. Jeu de contraintes OAR dédié « DOSIS » (10 fr) à charger.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM rachidienne + consultation à 3 mois, puis /3–4 mois la 1re année.
 ```
 
 </details>
@@ -302,15 +432,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 24 Gy en 2 fractions (12 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique rachidienne 24 Gy / 2 fr, supérieure au fractionnement conventionnel pour la réponse antalgique complète chez des patients sélectionnés (rachis stable, sans compression), selon l'essai SC24 (Sahgal, Lancet Oncol 2021) et le consensus ASTRO 2024.
-Efficacité attendue : Réponse antalgique complète à 6 mois supérieure au conventionnel (≈ 35 % vs ≈ 14 %). Contrôle local > 80 % à 2 ans.
-Tolérance attendue : Précoce : pain flare (prophylaxie cortico). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.
-Suivi proposé : IRM + consultation à 3 mois, puis /3 mois la 1re année.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 24 Gy en 2 fractions (12 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique rachidienne 24 Gy / 2 fr, supérieure au fractionnement conventionnel pour la réponse antalgique complète chez des patients sélectionnés (rachis stable, sans compression), selon l'essai SC24 (Sahgal, Lancet Oncol 2021) et le consensus ASTRO 2024.
+, comme résultats attendus :
+Réponse antalgique complète à 6 mois supérieure au conventionnel (≈ 35 % vs ≈ 14 %). Contrôle local > 80 % à 2 ans.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare (prophylaxie cortico). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /3 mois la 1re année.
 ```
 
 </details>
@@ -324,15 +467,28 @@ Famille : Métastases — Rachis · contexte : meta · localisation : Osseuse ·
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 35 Gy en 5 fractions (7 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Schéma stéréotaxique fractionné en 5 séances, réservé aux situations à risque médullaire (lésion épidurale/au contact de la moelle, ré-irradiation), le fractionnement abaissant le risque de myélopathie, selon le consensus ESTRO 2024.
-Efficacité attendue : Contrôle local élevé > 80 % à 2 ans ; alternative aux schémas 1–2 fr quand les contraintes moelle l'imposent.
-Tolérance attendue : Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (10-15 %), myélopathie rare.
-Suivi proposé : IRM + consultation à 3 mois, puis /3–4 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 35 Gy en 5 fractions (7 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Schéma stéréotaxique fractionné en 5 séances, réservé aux situations à risque médullaire (lésion épidurale/au contact de la moelle, ré-irradiation), le fractionnement abaissant le risque de myélopathie, selon le consensus ESTRO 2024.
+, comme résultats attendus :
+Contrôle local élevé > 80 % à 2 ans ; alternative aux schémas 1–2 fr quand les contraintes moelle l'imposent.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (10-15 %), myélopathie rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /3–4 mois.
 ```
 
 </details>
@@ -346,15 +502,28 @@ Famille : Métastases — Os (hors rachis) · contexte : meta · localisation : 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 8 Gy en 1 fraction (8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Métastase osseuse extra-rachidienne à visée antalgique, 8 Gy en fraction unique, standard palliatif selon RecoRad 2025.
-Efficacité attendue : Réponse antalgique globale ≈ 60-70 % ; retraitement plus fréquent qu'après multifractionné.
-Tolérance attendue : Précoce : pain flare, réaction locale de faible grade. Tardive : rare.
-Suivi proposé : Évaluation antalgique à 4–6 semaines ; imagerie à la demande.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
+avec comme objectif :
+Métastase osseuse extra-rachidienne à visée antalgique, 8 Gy en fraction unique, standard palliatif selon RecoRad 2025.
+, comme résultats attendus :
+Réponse antalgique globale ≈ 60-70 % ; retraitement plus fréquent qu'après multifractionné.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, réaction locale de faible grade. Tardive : rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Évaluation antalgique à 4–6 semaines ; imagerie à la demande.
 ```
 
 </details>
@@ -368,15 +537,28 @@ Famille : Métastases — Os (hors rachis) · contexte : meta · localisation : 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 10 fractions (3 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Irradiation 30 Gy / 10 fr d'une lésion osseuse à risque fracturaire ou en post-opératoire (après ostéosynthèse/prothèse), visant la consolidation et le contrôle local, selon RecoRad 2025 et Willeumier 2016.
-Efficacité attendue : Amélioration du contrôle local, du statut fonctionnel et de la reminéralisation. Réduction du risque d'événement osseux ultérieur en contexte prophylactique/post-op.
-Tolérance attendue : Précoce : réaction locale, selon site nausées/diarrhée de faible grade, pain flare. Tardive : rare.
-Suivi proposé : Consultation à 1 mois ; imagerie de contrôle selon site et symptômes.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
+avec comme objectif :
+Irradiation 30 Gy / 10 fr d'une lésion osseuse à risque fracturaire ou en post-opératoire (après ostéosynthèse/prothèse), visant la consolidation et le contrôle local, selon RecoRad 2025 et Willeumier 2016.
+, comme résultats attendus :
+Amélioration du contrôle local, du statut fonctionnel et de la reminéralisation. Réduction du risque d'événement osseux ultérieur en contexte prophylactique/post-op.
+et éléments de surveillance de la toxicité :
+Précoce : réaction locale, selon site nausées/diarrhée de faible grade, pain flare. Tardive : rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Consultation à 1 mois ; imagerie de contrôle selon site et symptômes.
 ```
 
 </details>
@@ -390,15 +572,28 @@ Famille : Métastases — Os (hors rachis) · contexte : meta · localisation : 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 27 Gy en 3 fractions (9 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique osseuse 27 Gy / 3 fr en situation oligométastatique ou de contrôle local durable, selon le guideline ISRS 2025.
-Efficacité attendue : Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.
-Tolérance attendue : Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.
-Suivi proposé : Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 27 Gy en 3 fractions (9 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique osseuse 27 Gy / 3 fr en situation oligométastatique ou de contrôle local durable, selon le guideline ISRS 2025.
+, comme résultats attendus :
+Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année.
 ```
 
 </details>
@@ -412,15 +607,28 @@ Famille : Métastases — Os (hors rachis) · contexte : meta · localisation : 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 5 fractions (6 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Schéma stéréotaxique osseux en 5 fractions pour lésion volumineuse ou proche d'un OAR critique, le fractionnement sécurisant les OAR de voisinage, selon ISRS 2025.
-Efficacité attendue : Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.
-Tolérance attendue : Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.
-Suivi proposé : Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 5 fractions (6 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Schéma stéréotaxique osseux en 5 fractions pour lésion volumineuse ou proche d'un OAR critique, le fractionnement sécurisant les OAR de voisinage, selon ISRS 2025.
+, comme résultats attendus :
+Contrôle local > 90 % à 1 an. Contrôle des douleurs amélioré à partir du 3e mois par rapport à un traitement conventionnel.
+et éléments de surveillance de la toxicité :
+Précoce : pain flare, réaction locale. Tardive : fracture radique < 10 % selon site et volume, toxicité d'OAR de voisinage.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Imagerie + consultation à 3 mois, puis /3–4 mois la 1re année.
 ```
 
 </details>
@@ -434,15 +642,28 @@ Famille : Métastases — Ganglionnaire · contexte : meta · localisation : Gan
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 35 Gy en 5 fractions (7 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Traitement stéréotaxique d'une adénopathie pelvienne oligométastatique (fréquemment d'origine prostatique), visant à retarder le traitement systémique et prolonger la survie sans progression, selon les essais STOMP (Ost 2018) et ORIOLE (Phillips 2020), l'essai RADIOSA (association à l'hormonothérapie) et les recommandations EAU-ESTRO 2026.
-Efficacité attendue : Allongement de la survie sans progression et de l'intervalle sans traitement systémique (STOMP, ORIOLE). Bénéfice renforcé en association à l'hormonothérapie (RADIOSA).
-Tolérance attendue : Précoce : troubles digestifs/urinaires de faible grade selon topographie. Tardive : toxicité digestive/urinaire tardive rare si contraintes respectées.
-Suivi proposé : Imagerie (TEP/TDM selon primitif) + PSA si prostate, consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 35 Gy en 5 fractions (7 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Traitement stéréotaxique d'une adénopathie pelvienne oligométastatique (fréquemment d'origine prostatique), visant à retarder le traitement systémique et prolonger la survie sans progression, selon les essais STOMP (Ost 2018) et ORIOLE (Phillips 2020), l'essai RADIOSA (association à l'hormonothérapie) et les recommandations EAU-ESTRO 2026.
+, comme résultats attendus :
+Allongement de la survie sans progression et de l'intervalle sans traitement systémique (STOMP, ORIOLE). Bénéfice renforcé en association à l'hormonothérapie (RADIOSA).
+et éléments de surveillance de la toxicité :
+Précoce : troubles digestifs/urinaires de faible grade selon topographie. Tardive : toxicité digestive/urinaire tardive rare si contraintes respectées.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Imagerie (TEP/TDM selon primitif) + PSA si prostate, consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -456,15 +677,28 @@ Famille : Métastases — Surrénale · contexte : meta · localisation : Surré
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 50 Gy en 5 fractions (10 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique d'une métastase surrénalienne en situation oligométastatique, schéma 50 Gy / 5 fr à visée de contrôle local ablatif, selon le guideline ISRS 2025.
-Efficacité attendue : Contrôle local élevé : > 80 % à 1 an et > 70 % à 2 ans.
-Tolérance attendue : Précoce : nausées, asthénie, gastrite/douleur épigastrique. Tardive : ulcération gastro-duodénale, atteinte rénale — contraintes digestives et rénales déterminantes. Absence de toxicité de grade 3-4 décrite dans la littérature.
-Suivi proposé : Imagerie + consultation à 3 mois, puis /3–4 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique d'une métastase surrénalienne en situation oligométastatique, schéma 50 Gy / 5 fr à visée de contrôle local ablatif, selon le guideline ISRS 2025.
+, comme résultats attendus :
+Contrôle local élevé : > 80 % à 1 an et > 70 % à 2 ans.
+et éléments de surveillance de la toxicité :
+Précoce : nausées, asthénie, gastrite/douleur épigastrique. Tardive : ulcération gastro-duodénale, atteinte rénale — contraintes digestives et rénales déterminantes. Absence de toxicité de grade 3-4 décrite dans la littérature.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Imagerie + consultation à 3 mois, puis /3–4 mois.
 ```
 
 </details>
@@ -478,15 +712,28 @@ Famille : Métastases — Cérébrales / IET · contexte : meta · localisation 
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 10 fractions (3 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Irradiation encéphalique totale 30 Gy / 10 fr pour métastases cérébrales multiples non accessibles à la radiochirurgie, ou en situation palliative, selon RecoRad 2025. Discuter la préservation hippocampique ± mémantine selon le pronostic ; en cas de pronostic très défavorable, la question du bénéfice de l'IET vs soins de support se pose.
-Efficacité attendue : Contrôle symptomatique et amélioration de la qualité de vie ; contrôle intracrânien dépendant du type histologique à moyen terme.
-Tolérance attendue : Précoce : asthénie, alopécie, céphalées/nausées (œdème — corticoïdes), otite séreuse. Tardive : troubles cognitifs / mnésiques, alopécie définitive possible.
-Suivi proposé : Consultation à 1 mois ; IRM encéphalique selon évolution clinique.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
+avec comme objectif :
+Irradiation encéphalique totale 30 Gy / 10 fr pour métastases cérébrales multiples non accessibles à la radiochirurgie, ou en situation palliative, selon RecoRad 2025. Discuter la préservation hippocampique ± mémantine selon le pronostic ; en cas de pronostic très défavorable, la question du bénéfice de l'IET vs soins de support se pose.
+, comme résultats attendus :
+Contrôle symptomatique et amélioration de la qualité de vie ; contrôle intracrânien dépendant du type histologique à moyen terme.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, céphalées/nausées (œdème — corticoïdes), otite séreuse. Tardive : troubles cognitifs / mnésiques, alopécie définitive possible.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Consultation à 1 mois ; IRM encéphalique selon évolution clinique.
 ```
 
 </details>
@@ -500,15 +747,28 @@ Famille : Métastases — Pulmonaire · contexte : meta · localisation : Pulmon
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 1 fraction (30 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie stéréotaxique en dose unique 30 Gy d'une métastase pulmonaire périphérique oligométastatique, non inférieure au schéma multifractionné pour le contrôle local dans l'essai SAFRON II (JAMA Oncol 2021), cohérente avec RTOG 0915 (Videtic 2019) et RecoRad 2025.
-Efficacité attendue : Contrôle local ≈ 90 % à 1 an.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Radiothérapie stéréotaxique en dose unique 30 Gy d'une métastase pulmonaire périphérique oligométastatique, non inférieure au schéma multifractionné pour le contrôle local dans l'essai SAFRON II (JAMA Oncol 2021), cohérente avec RTOG 0915 (Videtic 2019) et RecoRad 2025.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1 an.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -522,15 +782,28 @@ Famille : Métastases — Pulmonaire · contexte : meta · localisation : Pulmon
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 49.5 Gy en 3 fractions (16.5 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Schéma stéréotaxique 49,5 Gy / 3 fr pour métastase pulmonaire périphérique, standard de dose ablative selon les recommandations ESTRO-ACROP 2017 et RecoRad 2025.
-Efficacité attendue : Contrôle local ≈ 90 % à 1 an.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 49,5 Gy en 3 fractions (16,5 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Schéma stéréotaxique 49,5 Gy / 3 fr pour métastase pulmonaire périphérique, standard de dose ablative selon les recommandations ESTRO-ACROP 2017 et RecoRad 2025.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1 an.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -544,15 +817,28 @@ Famille : Métastases — Pulmonaire · contexte : meta · localisation : Pulmon
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 50 Gy en 5 fractions (10 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Schéma stéréotaxique en 5 fractions pour lésion centrale ou proche d'un OAR critique (paroi, bronche, œsophage, plexus), le fractionnement sécurisant les OAR, préféré en situation centrale, selon ESTRO-ACROP 2017 et RecoRad 2025.
-Efficacité attendue : Contrôle local ≈ 90 % à 1 an.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Schéma stéréotaxique en 5 fractions pour lésion centrale ou proche d'un OAR critique (paroi, bronche, œsophage, plexus), le fractionnement sécurisant les OAR, préféré en situation centrale, selon ESTRO-ACROP 2017 et RecoRad 2025.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1 an.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée ; réserver aux lésions périphériques (risque majoré en central/ultra-central).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -566,15 +852,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : LGG · iden
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Tumeur gliale de bas grade circonscrite (grade 1) de l'adulte, radiothérapie 54 Gy / 30 fr en cas de résidu évolutif ou de forme non résécable, selon le guideline EANO-EURACAN-SNO 2022 (Rudà).
-Efficacité attendue : Contrôle local > 70 % après chirurgie non complète.
-Tolérance attendue : Précoce : asthénie, alopécie en regard, céphalées/nausées transitoires. Tardive : troubles cognitifs, troubles endocriniens selon topographie, radionécrose rare, alopécie définitive rare.
-Suivi proposé : IRM + consultation à 3 mois, puis /6 mois selon évolution.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Tumeur gliale de bas grade circonscrite (grade 1) de l'adulte, radiothérapie 54 Gy / 30 fr en cas de résidu évolutif ou de forme non résécable, selon le guideline EANO-EURACAN-SNO 2022 (Rudà).
+, comme résultats attendus :
+Contrôle local > 70 % après chirurgie non complète.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie en regard, céphalées/nausées transitoires. Tardive : troubles cognitifs, troubles endocriniens selon topographie, radionécrose rare, alopécie définitive rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /6 mois selon évolution.
 ```
 
 </details>
@@ -588,15 +887,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : LGG · iden
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome diffus de l'adulte grade 2, radiothérapie 54 Gy / 30 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).
-Efficacité attendue : Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).
-Tolérance attendue : Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.
-Suivi proposé : IRM + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome diffus de l'adulte grade 2, radiothérapie 54 Gy / 30 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).
+, comme résultats attendus :
+Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -610,15 +922,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : HGG · iden
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 59.4 Gy en 33 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome diffus de l'adulte grade 3, radiothérapie 59,4 Gy / 33 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).
-Efficacité attendue : Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).
-Tolérance attendue : Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.
-Suivi proposé : IRM + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 59,4 Gy en 33 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome diffus de l'adulte grade 3, radiothérapie 59,4 Gy / 33 fr (± chimiothérapie selon statut moléculaire IDH/1p19q), selon le guideline EANO 2021 (Weller) ; contourage selon consensus ESTRO-EANO (Baumert).
+, comme résultats attendus :
+Allongement de la survie sans progression ; pronostic fortement dépendant du statut moléculaire (IDH muté / codélétion 1p19q plus favorables).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, céphalées/nausées transitoires ; hématotoxicité si chimiothérapie associée. Tardive : troubles cognitifs, radionécrose rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -632,25 +957,38 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : LGG · péd
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 50.4 Gy en 28 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome de bas grade de l’enfant (astrocytome pilocytique, OMS grade 1), progressif ou symptomatique, non résécable sans séquelle, après échec ou intolérance des traitements médicaux, conformément aux recommandations SIOP-E-BTG / GPOH (Gnekow et al., 2019) et après discussion en RCP de neuro-oncologie pédiatrique.
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50,4 Gy en 28 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome de bas grade de l’enfant (astrocytome pilocytique, OMS grade 1), progressif ou symptomatique, non résécable sans séquelle, après échec ou intolérance des traitements médicaux, conformément aux recommandations SIOP-E-BTG / GPOH (Gnekow et al., 2019) et après discussion en RCP de neuro-oncologie pédiatrique.
 Dose de 50,4 Gy en 28 fractions de 1,8 Gy : dans l’étude prospective HIT-LGG 1996, une dose supérieure à 50,4 Gy n’améliorait pas la survie sans progression des astrocytomes pilocytiques (Müller et al., 2013). La dose de référence des essais nord-américains reste 54 Gy (Merchant, J Clin Oncol 2009 ; ACNS0221).
 Protonthérapie à discuter pour réduire la dose à l’encéphale en développement, à l’hypothalamus, aux voies optiques et au polygone de Willis.
-Efficacité attendue : Pour les astrocytomes pilocytiques irradiés dans HIT-LGG 1996 : survie sans progression à 10 ans de 70 % et survie globale à 10 ans de 97 % (Müller 2013).
+, comme résultats attendus :
+Pour les astrocytomes pilocytiques irradiés dans HIT-LGG 1996 : survie sans progression à 10 ans de 70 % et survie globale à 10 ans de 97 % (Müller 2013).
 Série prospective de St Jude (54 Gy, CTV 10 mm) : survie sans événement à 10 ans de 74 % et survie globale à 10 ans de 96 % (Merchant et al., 2009).
 La réponse est lente : stabilisation ou diminution progressive sur plusieurs mois à plusieurs années.
-Tolérance attendue : Précoce : asthénie, alopécie en regard des faisceaux, érythème cutané, céphalées et nausées transitoires (œdème).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie en regard des faisceaux, érythème cutané, céphalées et nausées transitoires (œdème).
 Pseudo-progression fréquente dans la première année (augmentation transitoire de volume ou de la composante kystique, environ 1 cas sur 3, plus fréquente après protonthérapie : Ludmir et al.,2019).
 Tardive : déficits hypothalamo-hypophysaires (déficit en hormone de croissance chez plus d’un tiers des enfants, puberté précoce ; risque accru si dose moyenne à l’hypothalamus ≥ 36 Gy : van Iersel et al.,2020), troubles neurocognitifs et des apprentissages, atteinte visuelle selon la topographie.
 Vasculopathie (syndrome de moyamoya) : environ 5 % à 6 ans, risque plus élevé avant 5 ans, en cas de NF1 et pour les tumeurs proches du polygone de Willis (Merchant 2009 ; Ullrich et al., 2007).
 Rares : radionécrose, second cancer radio-induit, transformation maligne exceptionnelle.
-Suivi proposé : IRM cérébrale et consultation à 3 mois, puis tous les 3 à 6 mois pendant 2 ans, puis tous les 6 à 12 mois (pseudo-progression possible dans la première année).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM cérébrale et consultation à 3 mois, puis tous les 3 à 6 mois pendant 2 ans, puis tous les 6 à 12 mois (pseudo-progression possible dans la première année).
 Bilan endocrinien annuel (croissance, puberté, axes thyréotrope et corticotrope), examen ophtalmologique (acuité et champ visuels) si tumeur des voies optiques, évaluation neuropsychologique.
 Surveillance vasculaire : ARM en cas de symptôme neurologique ou de tumeur proche du polygone de Willis. Suivi à long terme dans une consultation de suivi des survivants (recommandations COG).
-
 ```
 
 </details>
@@ -664,15 +1002,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : HGG · péd
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome de haut grade de l'enfant, radiothérapie 54 Gy / 30 fr sur lit tumoral, selon le guideline SIOPE 2025.
-Efficacité attendue : Pronostic réservé ; la radiothérapie prolonge le contrôle local et la survie sans être curative dans la majorité des cas.
-Tolérance attendue : Précoce : asthénie, alopécie, céphalées/nausées transitoires. Tardive : troubles cognitifs et endocriniens, radionécrose rare.
-Suivi proposé : IRM + consultation à 1–3 mois (attention pseudo-progression), puis /2–3 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome de haut grade de l'enfant, radiothérapie 54 Gy / 30 fr sur lit tumoral, selon le guideline SIOPE 2025.
+, comme résultats attendus :
+Pronostic réservé ; la radiothérapie prolonge le contrôle local et la survie sans être curative dans la majorité des cas.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, céphalées/nausées transitoires. Tardive : troubles cognitifs et endocriniens, radionécrose rare.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 1–3 mois (attention pseudo-progression), puis /2–3 mois.
 ```
 
 </details>
@@ -686,15 +1037,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : DIPG · pé
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Gliome infiltrant du tronc cérébral (DIPG), radiothérapie 54 Gy / 30 fr — traitement de référence à visée de contrôle symptomatique, selon le protocole BIOMEDE 2.
-Efficacité attendue : Amélioration symptomatique chez la majorité des enfants ; survie globale médiane ≈ 10–12 mois — pronostic très défavorable.
-Tolérance attendue : Précoce : asthénie, alopécie, aggravation transitoire possible (œdème — corticoïdes). Tardive : peu documentée du fait du pronostic.
-Suivi proposé : IRM + consultation à 1 mois (attention pseudo-progression), puis rapproché selon clinique.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome infiltrant du tronc cérébral (DIPG), radiothérapie 54 Gy / 30 fr — traitement de référence à visée de contrôle symptomatique, selon le protocole BIOMEDE 2.
+, comme résultats attendus :
+Amélioration symptomatique chez la majorité des enfants ; survie globale médiane ≈ 10–12 mois — pronostic très défavorable.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, aggravation transitoire possible (œdème — corticoïdes). Tardive : peu documentée du fait du pronostic.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 1 mois (attention pseudo-progression), puis rapproché selon clinique.
 ```
 
 </details>
@@ -708,15 +1072,28 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Craniophary
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Craniopharyngiome (adulte ou enfant), radiothérapie 54 Gy / 30 fr après chirurgie (résiduel ou récidive), selon les recommandations SFCE 2024 et, chez l'enfant, le guideline UK (Gan 2023). Protonthérapie privilégiée chez l'enfant pour l'épargne hypothalamo-hypophysaire, optique et des lobes temporaux (séquelles cognitives).
-Efficacité attendue : Contrôle local excellent (≈ 90 % et plus à long terme).
-Tolérance attendue : Précoce : asthénie, céphalées, pseudo-progression jusqu'à un an après le traitement. Tardive : troubles endocriniens (panhypopituitarisme), troubles visuels, atteinte hypothalamique (troubles pondéraux/comportementaux), troubles cognitifs, atteinte vasculaire.
-Suivi proposé : IRM + consultation à 3 mois, puis /6–12 mois ; suivi endocrinien et ophtalmologique au long cours.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en protonthérapie
+avec comme objectif :
+Craniopharyngiome (adulte ou enfant), radiothérapie 54 Gy / 30 fr après chirurgie (résiduel ou récidive), selon les recommandations SFCE 2024 et, chez l'enfant, le guideline UK (Gan 2023). Protonthérapie privilégiée chez l'enfant pour l'épargne hypothalamo-hypophysaire, optique et des lobes temporaux (séquelles cognitives).
+, comme résultats attendus :
+Contrôle local excellent (≈ 90 % et plus à long terme).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, céphalées, pseudo-progression jusqu'à un an après le traitement. Tardive : troubles endocriniens (panhypopituitarisme), troubles visuels, atteinte hypothalamique (troubles pondéraux/comportementaux), troubles cognitifs, atteinte vasculaire.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM + consultation à 3 mois, puis /6–12 mois ; suivi endocrinien et ophtalmologique au long cours.
 ```
 
 </details>
@@ -737,18 +1114,27 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Médullobla
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 23.4 Gy en 13 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Médulloblastome de l’enfant de plus de 3 ans à risque standard, en association à la chimiothérapie selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 23,4 Gy en 13 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Médulloblastome de l’enfant de plus de 3 ans à risque standard, en association à la chimiothérapie selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
 Irradiation cranio-spinale (ICS) de 23,4 Gy en 13 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy (le boost limité au lit tumoral n’est pas inférieur au boost de toute la fosse postérieure : Michalski et al., 2021).
 Volumes de l’ICS selon le consensus SIOPE (Ajithkumar et al., 2018).
 Radiothérapie à débuter dans les 28 jours suivant la chirurgie, au plus tard à 40 jours (SFCE 2026) ; un délai de plus de 7 semaines aggrave le pronostic (Lannering et al., 2012).
-Efficacité attendue : HIT-SIOP PNET 4 : survie sans événement à 5 ans de 77 % et survie globale à 5 ans de 87 % (Lannering et al., 2012).
+, comme résultats attendus :
+HIT-SIOP PNET 4 : survie sans événement à 5 ans de 77 % et survie globale à 5 ans de 87 % (Lannering et al., 2012).
 COG A9961 (23,4 Gy) : survie sans événement à 5 ans de 81 % et survie globale à 5 ans de 86 % (Packer et al., 2006).
 ACNS0331 : survie sans événement à 5 ans de 82,5 % avec boost du lit tumoral (Michalski et al., 2021).
-Tolérance attendue : Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
 Tardive :
 ophtalmologique : cataracte précoce ;
 cognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;
@@ -758,10 +1144,14 @@ auditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux co
 atteintes gonadique et cardiaque ;
 vasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;
 second cancer radio-induit, notamment méningiomes.
-Suivi proposé : IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
 Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.
 Suivi à long terme (recommandations COG).
-
 ```
 
 </details>
@@ -782,14 +1172,23 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Médullobla
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 36 Gy en 20 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Médulloblastome de l’enfant de plus de 3 ans à haut risque, en association à une chimiothérapie intensive selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 36 Gy en 20 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Médulloblastome de l’enfant de plus de 3 ans à haut risque, en association à une chimiothérapie intensive selon le protocole retenu en RCP de neuro-oncologie pédiatrique, conformément aux recommandations SIOP-Europe (Bailey et al., 2025).
 ICS de 36 Gy en 20 fractions de 1,8 Gy, suivie d’un boost du lit tumoral jusqu’à 54 Gy, et des sites résiduels et métastatiques selon la SFCE 2026 : résidu 59,4 Gy ; métastases rachidiennes au-dessus du cône médullaire 39,6 Gy ; métastases sus-tentorielles ou sous le cône 54 Gy.
-Efficacité attendue : COG ACNS0332 (ICS 36 Gy) : survie sans événement à 5 ans de 63 % et survie globale à 5 ans de 73 %.
-Tolérance attendue : Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
+, comme résultats attendus :
+COG ACNS0332 (ICS 36 Gy) : survie sans événement à 5 ans de 63 % et survie globale à 5 ans de 73 %.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie, nausées et vomissements, érythème cutané, œsophagite selon le niveau rachidien, toxicité hématologique (majorée par la chimiothérapie).
 Tardive :
 ophtalmologique : cataracte précoce ;
 cognitive : troubles d’apprentissage, plus marqués chez les plus jeunes (Ris et al., 2013 ; Michalski et al., 2021) ;
@@ -799,10 +1198,14 @@ auditive, avec appareillage pouvant être nécessaire (cisplatine et dose aux co
 atteintes gonadique et cardiaque ;
 vasculaire : risque d’accident vasculaire augmenté par rapport à la population générale, nécessitant un contrôle des facteurs de risque (tabac, HTA) ;
 second cancer radio-induit, notamment méningiomes.
-Suivi proposé : IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM cérébrale et médullaire et consultation à 3 mois, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu’à 5 ans, puis annuelle.
 Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique et soutien scolaire.
 Suivi à long terme (recommandations COG).
-
 ```
 
 </details>
@@ -816,15 +1219,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 30 Gy en 1 fraction (30 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC de stade précoce périphérique, inopérable ou refus chirurgical, radiothérapie stéréotaxique en dose unique 30 Gy, selon RTOG 0915 (Videtic 2019) et les recommandations ESTRO-ACROP 2017.
-Efficacité attendue : Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+NSCLC de stade précoce périphérique, inopérable ou refus chirurgical, radiothérapie stéréotaxique en dose unique 30 Gy, selon RTOG 0915 (Videtic 2019) et les recommandations ESTRO-ACROP 2017.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -838,15 +1254,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 3 fractions (18 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC de stade précoce périphérique, schéma ablatif 54 Gy / 3 fr (BED élevée), standard pour lésion périphérique éloignée de la paroi et des OAR centraux, selon ESTRO-ACROP 2017.
-Efficacité attendue : Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 3 fractions (18 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+NSCLC de stade précoce périphérique, schéma ablatif 54 Gy / 3 fr (BED élevée), standard pour lésion périphérique éloignée de la paroi et des OAR centraux, selon ESTRO-ACROP 2017.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -860,15 +1289,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 50 Gy en 5 fractions (10 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC de stade précoce, schéma 50 Gy / 5 fr adapté aux lésions proches de la paroi ou modérément centrales, selon ESTRO-ACROP 2017.
-Efficacité attendue : Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
-Tolérance attendue : Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
-Suivi proposé : TDM thoracique + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+NSCLC de stade précoce, schéma 50 Gy / 5 fr adapté aux lésions proches de la paroi ou modérément centrales, selon ESTRO-ACROP 2017.
+, comme résultats attendus :
+Contrôle local ≈ 90 % à 1–3 ans sur lésion périphérique.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, pneumopathie radique de faible grade. Tardive : fibrose localisée, fracture costale/douleur pariétale ; réserver aux lésions périphériques.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM thoracique + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -882,15 +1324,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 50 Gy en 5 fractions (10 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC de stade précoce central, schéma stéréotaxique en 5 fractions (fractionnement de sécurité pour bronche/œsophage/gros vaisseaux), selon ESTRO-ACROP 2017.
-Efficacité attendue : Contrôle local élevé.
-Tolérance attendue : Vigilance toxicité centrale (hémoptysie, sténose bronchique, œsophagite) — contraintes des structures centrales déterminantes.
-Suivi proposé : TDM + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+NSCLC de stade précoce central, schéma stéréotaxique en 5 fractions (fractionnement de sécurité pour bronche/œsophage/gros vaisseaux), selon ESTRO-ACROP 2017.
+, comme résultats attendus :
+Contrôle local élevé.
+et éléments de surveillance de la toxicité :
+Vigilance toxicité centrale (hémoptysie, sténose bronchique, œsophagite) — contraintes des structures centrales déterminantes.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -904,15 +1359,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 15 fractions (4 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC ultra-central (au contact de l'arbre bronchique proximal/œsophage), schéma hypofractionné modéré en 15 fractions privilégié à la stéréotaxie hypofractionnée pour limiter la toxicité sévère, selon l'essai LUSTRE (JAMA Oncol 2024).
-Efficacité attendue : Contrôle local > 80 % à 3 ans avec profil de toxicité amélioré en ultra-central vs SBRT (LUSTRE).
-Tolérance attendue : Précoce : œsophagite, toux, pneumopathie radique ; toux grade 1-2 : 20 % ; dyspnée grade 1-2 : 20 % ; fatigue grade 1-2 : 11 % ; pas de toxicité de grade 3. Tardive : sténose bronchique, hémoptysie (moindre qu'en SBRT ultra-central).
-Suivi proposé : TDM + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 15 fractions (4 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC ultra-central (au contact de l'arbre bronchique proximal/œsophage), schéma hypofractionné modéré en 15 fractions privilégié à la stéréotaxie hypofractionnée pour limiter la toxicité sévère, selon l'essai LUSTRE (JAMA Oncol 2024).
+, comme résultats attendus :
+Contrôle local > 80 % à 3 ans avec profil de toxicité amélioré en ultra-central vs SBRT (LUSTRE).
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite, toux, pneumopathie radique ; toux grade 1-2 : 20 % ; dyspnée grade 1-2 : 20 % ; fatigue grade 1-2 : 11 % ; pas de toxicité de grade 3. Tardive : sténose bronchique, hémoptysie (moindre qu'en SBRT ultra-central).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -926,15 +1394,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC localement avancé non résécable (stade III), radiochimiothérapie concomitante 60 Gy / 30 fr suivie de consolidation par durvalumab (immunothérapie), selon l'essai PACIFIC — standard actuel.
-Efficacité attendue : Gain en survie sans progression et en survie globale apporté par le durvalumab en consolidation (PACIFIC) ; 42 % de survie à 5 ans.
-Tolérance attendue : Précoce : œsophagite (souvent grade 2–3), pneumopathie radique, asthénie, hématotoxicité (chimio). Tardive/immuno : pneumopathie (radique + immuno-induite) 30 % de grade 1-2 (radiologique), 15 % de grade > 2 (clinique), toxicités immunes (thyroïde, etc.).
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois ; surveillance de la tolérance au durvalumab.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC localement avancé non résécable (stade III), radiochimiothérapie concomitante 60 Gy / 30 fr suivie de consolidation par durvalumab (immunothérapie), selon l'essai PACIFIC — standard actuel.
+, comme résultats attendus :
+Gain en survie sans progression et en survie globale apporté par le durvalumab en consolidation (PACIFIC) ; 42 % de survie à 5 ans.
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite (souvent grade 2–3), pneumopathie radique, asthénie, hématotoxicité (chimio). Tardive/immuno : pneumopathie (radique + immuno-induite) 30 % de grade 1-2 (radiologique), 15 % de grade > 2 (clinique), toxicités immunes (thyroïde, etc.).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois ; surveillance de la tolérance au durvalumab.
 ```
 
 </details>
@@ -948,15 +1429,27 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC localement avancé, radiochimiothérapie concomitante 60 Gy / 30 fr (sans immunothérapie de consolidation, si contre-indication/non-indication), la dose de 60 Gy restant le standard (pas de bénéfice de l'escalade à 74 Gy), selon RTOG 0617.
-Efficacité attendue : 60 Gy = standard ; l'escalade de dose à 74 Gy n'améliore pas la survie (et l'aggrave) — RTOG 0617.
-Tolérance attendue : Précoce : œsophagite (18 % grade 2-3), pneumopathie radique (< 10 %), asthénie, hématotoxicité. Tardive : fibrose, toxicité cardiaque.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC localement avancé, radiochimiothérapie concomitante 60 Gy / 30 fr (sans immunothérapie de consolidation, si contre-indication/non-indication), la dose de 60 Gy restant le standard (pas de bénéfice de l'escalade à 74 Gy), selon RTOG 0617.
+, comme résultats attendus 60 Gy = standard ; l'escalade de dose à 74 Gy n'améliore pas la survie (et l'aggrave) — RTOG 0617.
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite (18 % grade 2-3), pneumopathie radique (< 10 %), asthénie, hématotoxicité. Tardive : fibrose, toxicité cardiaque.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois.
 ```
 
 </details>
@@ -970,15 +1463,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC localement avancé non éligible à la concomitance, radiochimiothérapie séquentielle puis consolidation par durvalumab, selon l'essai PACIFIC-6.
-Efficacité attendue : Consolidation par durvalumab faisable et active après RCC séquentielle (profil bénéfice/tolérance favorable — PACIFIC-6) ; 56 % de survie globale à 3 ans.
-Tolérance attendue : Proche de la RCC concomitante ; pneumopathie (radique + immuno) 37 % tout grade et 5 % clinique ; toxicités immunes.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois ; surveillance durvalumab.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC localement avancé non éligible à la concomitance, radiochimiothérapie séquentielle puis consolidation par durvalumab, selon l'essai PACIFIC-6.
+, comme résultats attendus :
+Consolidation par durvalumab faisable et active après RCC séquentielle (profil bénéfice/tolérance favorable — PACIFIC-6) ; 56 % de survie globale à 3 ans.
+et éléments de surveillance de la toxicité :
+Proche de la RCC concomitante ; pneumopathie (radique + immuno) 37 % tout grade et 5 % clinique ; toxicités immunes.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois ; surveillance durvalumab.
 ```
 
 </details>
@@ -992,15 +1498,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 15 fractions (4 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC localement avancé chez un patient non candidat à une chimiothérapie, radiothérapie exclusive hypofractionnée 60 Gy / 15 fr, schéma raccourci à visée de contrôle local, selon Iyengar 2021.
-Efficacité attendue : Contrôle local et survie acceptables en l'absence d'option de RCC ; schéma pragmatique.
-Tolérance attendue : Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose ; vigilance dose-volume accrue du fait de la dose/fraction élevée.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 15 fractions (4 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC localement avancé chez un patient non candidat à une chimiothérapie, radiothérapie exclusive hypofractionnée 60 Gy / 15 fr, schéma raccourci à visée de contrôle local, selon Iyengar 2021.
+, comme résultats attendus :
+Contrôle local et survie acceptables en l'absence d'option de RCC ; schéma pragmatique.
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose ; vigilance dose-volume accrue du fait de la dose/fraction élevée.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois.
 ```
 
 </details>
@@ -1014,15 +1533,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : NSCLC localement avancé, radiothérapie exclusive normofractionnée 60 Gy / 30 fr quand la chimiothérapie n'est pas réalisable mais qu'un fractionnement standard est préféré, selon Iyengar 2021 et RTOG 0617 (60 Gy = dose de référence).
-Efficacité attendue : Contrôle local et survie acceptables en l'absence d'option de RCC ; profil de tolérance de fractionnement standard.
-Tolérance attendue : Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose, toxicité cardiaque.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+NSCLC localement avancé, radiothérapie exclusive normofractionnée 60 Gy / 30 fr quand la chimiothérapie n'est pas réalisable mais qu'un fractionnement standard est préféré, selon Iyengar 2021 et RTOG 0617 (60 Gy = dose de référence).
+, comme résultats attendus :
+Contrôle local et survie acceptables en l'absence d'option de RCC ; profil de tolérance de fractionnement standard.
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : fibrose, toxicité cardiaque.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois.
 ```
 
 </details>
@@ -1036,15 +1568,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : NSCLC · i
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Radiothérapie post-opératoire (PORT) 54 Gy / 30 fr pour NSCLC réséqué pN2, indication à poser au cas par cas : l'essai Lung ART n'a pas montré de bénéfice en survie sans maladie et impose une sélection prudente (rapport bénéfice/toxicité, notamment cardiaque).
-Efficacité attendue : Pas de bénéfice démontré en survie sans maladie en pN2 tout-venant (Lung ART) → indication restreinte / discutée en RCP.
-Tolérance attendue : Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : toxicité cardiaque et pulmonaire.
-Suivi proposé : TDM + consultation à 3 mois, puis /3–6 mois.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Radiothérapie post-opératoire (PORT) 54 Gy / 30 fr pour NSCLC réséqué pN2, indication à poser au cas par cas : l'essai Lung ART n'a pas montré de bénéfice en survie sans maladie et impose une sélection prudente (rapport bénéfice/toxicité, notamment cardiaque).
+, comme résultats attendus :
+Pas de bénéfice démontré en survie sans maladie en pN2 tout-venant (Lung ART) → indication restreinte / discutée en RCP.
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite, pneumopathie radique, asthénie. Tardive : toxicité cardiaque et pulmonaire.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 3 mois, puis /3–6 mois.
 ```
 
 </details>
@@ -1058,15 +1603,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : SCLC · id
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 45 Gy en 30 fractions (1.5 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : CBPC localisé (limited-stage), radiochimiothérapie concomitante bifractionnée 45 Gy / 30 fr (1,5 Gy × 2/j sur ~15 jours — schéma de Turrisi) suivie d'une consolidation par durvalumab, selon l'essai ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux). NB : bifractionné (2 séances/j) — vérifier nb séances / EQD2 ; jeu de contraintes OAR dédié « SCLC bifrac » à charger.
-Efficacité attendue : Gain de survie globale et sans progression, médiane de survie 56 mois, apporté par le durvalumab en consolidation (ADRIATIC).
-Tolérance attendue : Précoce : œsophagite (souvent marquée en bifractionné), pneumopathie radique (3 % de grade 3-4 et 38 % tout grade), hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP (irradiation cérébrale prophylactique) ; surveillance durvalumab.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 45 Gy en 30 fractions (1,5 Gy/fraction) en VMAT
+avec comme objectif :
+CBPC localisé (limited-stage), radiochimiothérapie concomitante bifractionnée 45 Gy / 30 fr (1,5 Gy × 2/j sur ~15 jours — schéma de Turrisi) suivie d'une consolidation par durvalumab, selon l'essai ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux). NB : bifractionné (2 séances/j) — vérifier nb séances / EQD2 ; jeu de contraintes OAR dédié « SCLC bifrac » à charger.
+, comme résultats attendus :
+Gain de survie globale et sans progression, médiane de survie 56 mois, apporté par le durvalumab en consolidation (ADRIATIC).
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite (souvent marquée en bifractionné), pneumopathie radique (3 % de grade 3-4 et 38 % tout grade), hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP (irradiation cérébrale prophylactique) ; surveillance durvalumab.
 ```
 
 </details>
@@ -1080,15 +1638,28 @@ Famille : Primitifs — Poumon · contexte : primitif · pathologie : SCLC · id
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : CBPC localisé, radiochimiothérapie concomitante normofractionnée 60 Gy / 30 fr (alternative au bifractionné) suivie de consolidation par durvalumab, selon ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux).
-Efficacité attendue : Gain de survie globale et sans progression apporté par le durvalumab en consolidation (ADRIATIC).
-Tolérance attendue : Précoce : œsophagite (en principe moindre qu'en bifractionné), pneumopathie radique, hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.
-Suivi proposé : TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP ; surveillance durvalumab.
+Ce jour, le patient se présente avec : [OMS, poids].
 
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+CBPC localisé, radiochimiothérapie concomitante normofractionnée 60 Gy / 30 fr (alternative au bifractionné) suivie de consolidation par durvalumab, selon ADRIATIC ; contourage ESTRO-ACROP (Le Péchoux).
+, comme résultats attendus :
+Gain de survie globale et sans progression apporté par le durvalumab en consolidation (ADRIATIC).
+et éléments de surveillance de la toxicité :
+Précoce : œsophagite (en principe moindre qu'en bifractionné), pneumopathie radique, hématotoxicité, asthénie. Tardive/immuno : pneumopathie, toxicités immunes.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+TDM + consultation à 1–3 mois, puis /3 mois ; discuter ICP ; surveillance durvalumab.
 ```
 
 </details>
@@ -1102,31 +1673,44 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Méningiome
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 54 Gy en 30 fractions (1.8 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Le méningiome G1 est bénin ; la stratégie est hiérarchisée (EANO 2021, NCCN). 
-Petite lésion asymptomatique (< 3 cm) → surveillance. 
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Le méningiome G1 est bénin ; la stratégie est hiérarchisée (EANO 2021, NCCN).
+Petite lésion asymptomatique (< 3 cm) → surveillance.
 Après exérèse, la RT n'est pas systématique :
-- le bras bas risque de RTOG 0539 (G1 réséqué, GTR ou STR) est observé sans RT. 
+- le bras bas risque de RTOG 0539 (G1 réséqué, GTR ou STR) est observé sans RT.
 - La RT (adjuvante ou exclusive) est retenue pour : lésion inopérable/symptomatique/évolutive (RT exclusive), résidu significatif ou lésion en site à risque, et récidive.
-Efficacité attendue : Radiochirurgie (SRS) — schéma de réf. : 12-16 Gy en fraction unique (petite lésion, à distance des voies optiques). 
-Contrôle local 5 ans 86-100 %, 10 ans > 90 % ; série dédiée G1 : CL 5/10 ans 97 %/95 % (dose médiane 15 Gy). 
-RT fractionnée / SRT — schéma de réf. : 50,4-54 Gy en 28-30 fractions de 1,8 Gy (ESTRO-ACROP : 45-60 Gy / 25-33 fr). Contrôle local 5 ans 90-95 %. Préférée pour lésions volumineuses ou proches des voies optiques/tronc. 
+, comme résultats attendus :
+Radiochirurgie (SRS) — schéma de réf. : 12-16 Gy en fraction unique (petite lésion, à distance des voies optiques).
+Contrôle local 5 ans 86-100 %, 10 ans > 90 % ; série dédiée G1 : CL 5/10 ans 97 %/95 % (dose médiane 15 Gy).
+RT fractionnée / SRT — schéma de réf. : 50,4-54 Gy en 28-30 fractions de 1,8 Gy (ESTRO-ACROP : 45-60 Gy / 25-33 fr). Contrôle local 5 ans 90-95 %. Préférée pour lésions volumineuses ou proches des voies optiques/tronc.
 Option hypofractionnée SRT (ex. 25 Gy/5 fr) selon plateau.
 Récidive G1 → RT 54 Gy/30 fr (bras intermédiaire RTOG 0539) : SSP 3 ans 96 %, échec local 2 %.
-Tolérance attendue : SRS : œdème péritumoral radio-induit (≈ 20-25 %, le plus souvent transitoire/pauci-symptomatique, plus fréquent ≥ 14 Gy) ; radionécrose rare ; neuropathie crânienne selon site (voies optiques, sinus caverneux).
+et éléments de surveillance de la toxicité :
+SRS : œdème péritumoral radio-induit (≈ 20-25 %, le plus souvent transitoire/pauci-symptomatique, plus fréquent ≥ 14 Gy) ; radionécrose rare ; neuropathie crânienne selon site (voies optiques, sinus caverneux).
 
-RT fractionnée (RTOG 0539, IMRT/3D 54 Gy) : effets grade 1-2, aucun grade 3 lié au protocole ; rares effets tardifs (ex. baisse auditive subjective). 
+RT fractionnée (RTOG 0539, IMRT/3D 54 Gy) : effets grade 1-2, aucun grade 3 lié au protocole ; rares effets tardifs (ex. baisse auditive subjective).
 Points de vigilance selon localisation : neuropathie optique (favorise le fractionnement en périoptique), hypopituitarisme (sellaire/parasellaire), audition.
 
 Risques tardifs : compte tenu de la longue espérance de vie en pathologie bénigne, minimiser la dose intégrale (conformation, stéréotaxie) — risque faible mais non nul de neoplasie radio-induite et d'effets neurocognitifs.
-Suivi proposé : IRM : EANO — tous les 12 mois, puis après 5 ans tous les 2 ans ; 
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM : EANO — tous les 12 mois, puis après 5 ans tous les 2 ans ;
 NCCN — à 3, 6, 12 mois, puis tous les 6-12 mois pendant 5 ans, puis tous les 1-3 ans.
 Évaluation de réponse : critères RANO méningiome.
 Surveillance RT-spécifique : œdème/radionécrose (IRM ± perfusion), bilan endocrinien si champ sellaire, ophtalmologique (acuité/champ visuel) si périoptique.
-
 ```
 
 </details>
@@ -1141,30 +1725,43 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Méningiome
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Le G2 récidive dans ≈ 30-58 % à 5 ans après chirurgie seule (protocole ROAM). 
-Consensus EANO/NCCN : RT adjuvante recommandée après résection subtotale (STR) et pour toute récidive. 
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+Le G2 récidive dans ≈ 30-58 % à 5 ans après chirurgie seule (protocole ROAM).
+Consensus EANO/NCCN : RT adjuvante recommandée après résection subtotale (STR) et pour toute récidive.
 Après résection complète (GTR, Simpson I-III), la RT adjuvante reste débattue : EANO présente surveillance et RT comme deux options sans trancher pour le cas individuel.
-Efficacité attendue : GTR + RT 54 Gy/30 fr (RTOG 0539, bras intermédiaire, IMRT/3D) : SSP 3 ans 96 %, échec local 2 %.
+, comme résultats attendus :
+GTR + RT 54 Gy/30 fr (RTOG 0539, bras intermédiaire, IMRT/3D) : SSP 3 ans 96 %, échec local 2 %.
 Résection complète + RT 60 Gy/30 fr (EORTC 22042) : SSP 3 ans 88,7 % (vs 70 % attendu → supériorité au contrôle historique) ; récidive 14,3 % à 3 ans.
 Long terme (RTOG 0539, cohorte intermédiaire mixte G1réc/G2) : SSP 10 ans 72,2 %, SG 84,7 %.
-Schéma RT de référence : 
-GTR → 54-60 Gy ; 
-STR → 60 Gy ; 30 fractions de 1,8-2 Gy. 
+Schéma RT de référence :
+GTR → 54-60 Gy ;
+STR → 60 Gy ; 30 fractions de 1,8-2 Gy.
 Technique IMRT/VMAT (± SIB 60/54 Gy), 3D-CRT acceptable ; protons en option (base du crâne, sujet jeune) sans gain de contrôle démontré.
 Signal vs preuve : bénéfice sur le contrôle local solide ; bénéfice de survie non démontré et gain après GTR non tranché (attente phases III).
-Tolérance attendue : RT 60 Gy (EORTC 22042) : 
-toxicité tardive grade 3-4 ≈ 9-14 % (crise comitiale, névrite/rétinopathie optique, ischémie cérébrale) 
-RT 54 Gy (RTOG 0539) : effets grade 1-2, toxicité sévère minime 
+et éléments de surveillance de la toxicité :
+RT 60 Gy (EORTC 22042) :
+toxicité tardive grade 3-4 ≈ 9-14 % (crise comitiale, névrite/rétinopathie optique, ischémie cérébrale)
+RT 54 Gy (RTOG 0539) : effets grade 1-2, toxicité sévère minime
 Points de vigilance : voies optiques, tronc, cognition (volume cérébral irradié).
-Suivi proposé : IRM : EANO — tous les 6 mois, après 5 ans tous les 12 mois / NCCN — à 3/6/12 mois puis tous les 6-12 mois (5 ans) puis 1-3 ans.
-Réponse : critères RANO méningiome.
-Surveillance RT-spécifique : 
-radionécrose/œdème, bilan visuel si périoptique, endocrinien si sellaire, neurocognitif si large volume.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM : EANO — tous les 6 mois, après 5 ans tous les 12 mois / NCCN — à 3/6/12 mois puis tous les 6-12 mois (5 ans) puis 1-3 ans.
+Réponse : critères RANO méningiome.
+Surveillance RT-spécifique :
+radionécrose/œdème, bilan visuel si périoptique, endocrinien si sellaire, neurocognitif si large volume.
 ```
 
 </details>
@@ -1178,22 +1775,35 @@ Famille : Primitifs — Neuro · contexte : primitif · pathologie : Méningiome
 <details><summary>Aperçu du courrier généré</summary>
 
 ```text
-Je vois ce jour en consultation le patient pour [indication du patient].
+Je vois ce jour le patient en consultation pour [indication du patient].
 
-Modalités du traitement :
-Nous discutons d'un traitement 60 Gy en 30 fractions (2 Gy/fraction) sur le scanner du 05/10/2026.
-Justification : Le G3 est malin, à fort risque de récidive locale et de décès. 
-Consensus EANO/NCCN : RT adjuvante recommandée pour tout G3, quelle que soit l'étendue de résection (GTR ou STR). C'est l'indication de RT la moins controversée des trois grades. 
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
+avec comme objectif :
+Le G3 est malin, à fort risque de récidive locale et de décès.
+Consensus EANO/NCCN : RT adjuvante recommandée pour tout G3, quelle que soit l'étendue de résection (GTR ou STR). C'est l'indication de RT la moins controversée des trois grades.
 ⚠️ Preuve = phase II (RTOG 0539 haut risque, EORTC 22042) et rétrospectives.
-Efficacité attendue : RTOG 0539 haut risque (majorité G3 ± G2 STR/récidivant, RT 60 Gy/30 fr) : long terme SSP 10 ans 42,5 %, SG 51,1 % — traduit le pronostic sévère malgré la RT.
+, comme résultats attendus :
+RTOG 0539 haut risque (majorité G3 ± G2 STR/récidivant, RT 60 Gy/30 fr) : long terme SSP 10 ans 42,5 %, SG 51,1 % — traduit le pronostic sévère malgré la RT.
 EORTC 22042 haut risque : IMRT SIB 60 Gy (haute dose) / 54 Gy (basse dose) en 30 fr ; strate G3 de moins bon pronostic que G2.
-Schéma RT de référence : 59,4-60 Gy en 30-33 fractions de 1,8-2 Gy, marges CTV plus larges qu'en bas grade (risque infiltrant). 
+Schéma RT de référence : 59,4-60 Gy en 30-33 fractions de 1,8-2 Gy, marges CTV plus larges qu'en bas grade (risque infiltrant).
 IMRT/VMAT ± SIB ; protons en option. RT précoce postopératoire.
 Signal vs preuve : RT = standard de fait, mais contrôle et survie restent limités ; pas de bénéfice de survie établi par essai randomisé.
-Tolérance attendue : RT haute dose (60 Gy) : toxicité tardive grade 3-4 ≈ 9-14 % (EORTC 22042 : névrite/rétinopathie optique, comitialité, ischémie), majorée par volumes larges et OAR proches.
-Suivi proposé : IRM rapprochée : EANO — rythme selon l'évolution clinique (soutenu) ; NCCN — tous les 2-4 mois les 3 premières années, puis tous les 3-6 mois.
-Surveillance RT-spécifique : radionécrose vs récidive (IRM multimodale, ± TEP-DOTATOC), toxicité visuelle/endocrinienne/cognitive selon site.
+et éléments de surveillance de la toxicité :
+RT haute dose (60 Gy) : toxicité tardive grade 3-4 ≈ 9-14 % (EORTC 22042 : névrite/rétinopathie optique, comitialité, ischémie), majorée par volumes larges et OAR proches.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM rapprochée : EANO — rythme selon l'évolution clinique (soutenu) ; NCCN — tous les 2-4 mois les 3 premières années, puis tous les 3-6 mois.
+Surveillance RT-spécifique : radionécrose vs récidive (IRM multimodale, ± TEP-DOTATOC), toxicité visuelle/endocrinienne/cognitive selon site.
 ```
 
 </details>

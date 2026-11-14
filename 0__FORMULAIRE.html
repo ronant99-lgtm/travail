@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v92)</title>
-<meta name="formulaire-rt-version" content="92">
+<title>Fiche Patient — Radiothérapie (v93)</title>
+<meta name="formulaire-rt-version" content="93">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -1290,7 +1290,7 @@
     <h2 style="margin:0 0 4px">Courrier initial</h2>
     <p style="color:var(--muted);font-size:13px;margin:0 0 18px">
       Les paragraphes <b>libres</b> se saisissent ci-dessous ; les éléments repris de la Saisie
-      (indication, ATCD, doses, imagerie) et du template sont insérés à la génération.
+      (sexe, indication, antécédents de radiothérapie, dose et technique, imagerie de fusion, organisation du suivi, pacemaker du Mosaic) et du template sont insérés à la génération, dans l'ordre du courrier type.
       Les blocs du template sont éditables pour ajustement patient par patient.
     </p>
 
@@ -1329,9 +1329,9 @@
       <textarea id="crc-suivi" style="min-height:60px"></textarea></div>
 
     <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 8px">Suite de prise en charge</div>
-    <div class="field span-2"><label>Pour la suite de sa prise en charge, nous prévoyons</label>
+    <div class="field span-2"><label>Pour la suite de sa prise en charge — précisions <span style="font-weight:400;color:var(--muted)">(après « nous prévoyons un scanner… »)</span></label>
       <textarea id="crc-suite" style="min-height:70px"></textarea></div>
-    <div class="field span-2"><label>RDV déjà prévus</label>
+    <div class="field span-2"><label>RDV déjà prévus <span style="font-weight:400;color:var(--muted)">(en plus de la 1<sup>re</sup> ligne de « Organisation du suivi », reprise d'office)</span></label>
       <textarea id="crc-rdv" style="min-height:60px"></textarea></div>
 
     <div style="display:flex;gap:8px;align-items:center;margin:18px 0 8px">
@@ -2698,36 +2698,6 @@ function crFmtFR(d) {
   catch (e) { return d; }
 }
 
-function crDoseString() {
-  var g = crGet;
-  function niveau(sfx, etiq) {
-    var dose = g('dose-tot'+sfx), nb = g('nb-seances'+sfx), fr = g('dose-frac'+sfx), loc = g('loc'+(sfx?sfx:'-hr'));
-    if (!dose || !nb) return '';
-    var s = dose + ' Gy en ' + nb + ' fraction' + (nb === '1' ? '' : 's') + (fr ? ' (' + fr + '/fraction)' : '');
-    if (loc) s += ' (localisation : ' + loc + ')';
-    return (etiq ? etiq + ' ' : '') + s;
-  }
-  var parts = [];
-  var hr = niveau('', ''); if (hr) parts.push(hr);
-  var ri = niveau('-ri', '— complément :'); if (ri) parts.push(ri);
-  var br = niveau('-br', '— boost :'); if (br) parts.push(br);
-  return parts.join(' ');
-}
-
-function crImagerieString() {
-  var g = crGet;
-  var mod = g('ref-modalite'), dt = g('date-scan'), seq = g('scan-sequence'), si = g('scan-serie-image');
-  if (!mod && !dt && !seq && !si) return '';
-  var label = mod === 'IRM' ? "l'IRM" : (mod === 'TEP' ? "la TEP" : (mod === 'TDM' ? "le scanner" : "l'imagerie de référence"));
-  var s = label;
-  if (dt) s += ' du ' + crFmtFR(dt);
-  var extra = [];
-  if (seq) extra.push(seq);
-  if (si) extra.push('série · image ' + si);
-  if (extra.length) s += ' (' + extra.join(', ') + ')';
-  return s;
-}
-
 // ── IMC (v91) : poids (kg) / taille (m)², une décimale ; vide si l'une des deux valeurs manque
 // ou si la taille est manifestement saisie dans une autre unité (hors 30–230 cm).
 function imcValeur(poids, tailleCm) {
@@ -2750,50 +2720,139 @@ function majIMC(sansApercu) {
   if (!sansApercu && typeof renderCREnCours === 'function') renderCREnCours();
 }
 
+// ── Courrier initial (v93) : mis en forme selon le courrier type de l'utilisateur (14/11/2026) ──
+// « le patient » / « la patiente », « il » / « elle », « lui » / « elle » selon le sexe de la Saisie
+// (non précisé : masculin, avec un avertissement à la génération).
+function crGenre() {
+  var f = crGet('sexe') === 'F';
+  return { patient: f ? 'la patiente' : 'le patient', il: f ? 'Elle' : 'Il', lui: f ? 'elle' : 'lui' };
+}
+// Texte libre sur une ligne (retours à la ligne remplacés par des espaces), sans point final
+function crUneLigne(t) {
+  return String(t || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean).join(' ').replace(/[.\s]+$/, '');
+}
+var CR_TECHNIQUE = { 'Protonthérapie': 'en protonthérapie', 'RC3D': 'en RC3D', 'Stéréotaxie CyberKnife': 'en stéréotaxie (CyberKnife)',
+  'Stéréotaxie VersaHD': 'en stéréotaxie (VersaHD)', 'Tomotherapy': 'en tomothérapie', 'VMAT': 'en VMAT' };
+// Dose HR (et technique), puis complément et boost s'ils existent. La localisation n'est plus écrite
+// (elle fait doublon avec le résumé d'indication : décision du 14/11/2026).
+// Dose écrite pour un courrier : « 3.00 Gy » → « 3 Gy », « 1.80 » → « 1,8 Gy »
+function crGy(x) {
+  var n = parseFloat(String(x).replace(',', '.'));
+  return isNaN(n) ? String(x) : String(+n.toFixed(2)).replace('.', ',') + ' Gy';
+}
+function crDoseString() {
+  var g = crGet;
+  function niveau(sfx, etiq) {
+    var dose = g('dose-tot'+sfx), nb = g('nb-seances'+sfx), fr = g('dose-frac'+sfx);
+    if (!dose || !nb) return '';
+    return (etiq ? etiq + ' ' : '') + crGy(dose) + ' en ' + nb + ' fraction' + (nb === '1' ? '' : 's') + (fr ? ' (' + crGy(fr) + '/fraction)' : '');
+  }
+  var parts = [];
+  var hr = niveau('', '');
+  if (hr) { var tech = g('technique'); if (tech) hr += ' ' + (CR_TECHNIQUE[tech] || 'en ' + tech); parts.push(hr); }
+  var ri = niveau('-ri', '— complément :'); if (ri) parts.push(ri);
+  var br = niveau('-br', '— boost :'); if (br) parts.push(br);
+  return parts.join(' ');
+}
+// Une ligne de la section 6 « Organisation du suivi » (n = 1, 2, 3) ; null si ni délai ni date, ou annulée.
+// Le délai se compte depuis la fin de la radiothérapie (calcSuivi).
+var CR_SUIVI_IDS = { 1: ['s6m', 'st6m'], 2: ['s12m', 'st12m'], 3: ['slibre', 'stlibre'] };
+function crSuiviLigne(n) {
+  var g = crGet, ids = CR_SUIVI_IDS[n];
+  if (g(ids[1]) === 'Annulé') return null;
+  var d = g('s' + n + '-delai'), delai = d === 'autre' ? g('s' + n + '-delai-autre') : (d ? d + ' mois' : ''), date = g(ids[0]);
+  if (!delai && !date) return null;
+  var quand = date ? 'le ' + crFmtFR(date) + (delai ? ' (' + delai + ' après la radiothérapie)' : '') : delai + ' après la radiothérapie';
+  var it = g('s' + n + '-interlocuteur');
+  var qui = it === 'correspondant' ? (g('corresp-nom') || 'correspondant') : it === 'autre' ? (g('s' + n + '-interlocuteur-autre') || 'autre interlocuteur') : 'consultation de radiothérapie';
+  var im = g('s' + n + '-imagerie'), img = { scanner: 'scanner', irm: 'IRM', tep: 'TEP' }[im] || (im === 'autre' ? g('s' + n + '-imagerie-autre') : '');
+  return '- ' + quand + ' : ' + qui + (img ? ', avec ' + img : '');
+}
+
 function genereCourrier(silent) {
   var out = document.getElementById('crc-courrier');
   if (!out) return;
   if (!silent && out.value.trim()) {
     if (!confirm('Régénérer le courrier ? Les retouches faites dans la zone du courrier seront reconstruites à partir de la Saisie, du template et des paragraphes libres (vos zones de texte libre sont conservées).')) return;
   }
-  var g = crGet, L = [];
-  var ind = g('indication');
-  L.push('Je vois ce jour en consultation le patient pour ' + (ind || '…') + '.');
-  if (g('crc-situation')) L.push('Situation clinique : ' + g('crc-situation'));
-  if (g('crc-atcd'))      L.push('Antécédents : ' + g('crc-atcd'));
-  if (g('atcd-rth'))      L.push('Antécédents de radiothérapie : ' + g('atcd-rth'));
-  if (g('ttt-en-cours'))  L.push('Traitements en cours : ' + g('ttt-en-cours'));
-  var onco = oncoTexte();
-  if (onco)               L.push('Traitement oncologique en cours : ' + onco);
-  if (g('crc-histoire'))  L.push('Histoire de la maladie : ' + g('crc-histoire'));
+  var g = crGet, L = [], ge = crGenre();
+  // Rubrique : texte d'une ligne à la suite du titre, texte de plusieurs lignes en dessous ; rien si vide
+  function rubrique(titre, texte) {
+    texte = String(texte || '').trim();
+    if (!texte) return;
+    if (texte.indexOf('\n') < 0) L.push(titre + ' : ' + texte);
+    else { L.push(titre + ' :'); texte.split('\n').forEach(function(l) { L.push(l); }); }
+    L.push('');
+  }
+  // Phrase du courrier type suivie d'un texte de la fiche : à la suite si c'est une seule ligne qui
+  // commence par une minuscule (« avec comme objectif le contrôle antalgique ») ; sinon le texte (souvent
+  // un paragraphe de template) passe à la ligne après « : ». Vide : repère [ … ] à compléter.
+  // « de » élidé devant une voyelle (« nous discuterons d'une IRM… »). Lignes ajoutées ensuite : autres.
+  function enchainer(debut, texte, repere, fin, autres) {
+    texte = String(texte || '').trim(); fin = fin || ''; autres = autres || [];
+    if (!texte && !autres.length) { L.push(debut + ' ' + repere + fin); return; }
+    if (texte && texte.indexOf('\n') < 0 && /^[a-z0-9àâäéèêëîïôöùûüçœ]/.test(texte)) {
+      L.push((/ de$/.test(debut) && /^[aeiouyéèêàâîôûœ]/.test(texte) ? debut.slice(0, -3) + ' d\'' : debut + ' ') + texte + (autres.length ? ' :' : fin));
+    } else {
+      L.push(debut + ' :');
+      var lignes = texte ? texte.split('\n') : [];
+      lignes.forEach(function(l, i) { L.push(i === lignes.length - 1 && !autres.length ? l.replace(/\s+$/, '') + fin : l); });
+    }
+    autres.forEach(function(l) { L.push(l); });
+  }
+  var ind = crUneLigne(g('indication'));
+  L.push('Je vois ce jour ' + ge.patient + ' en consultation pour ' + (ind || '[résumé d\'indication]') + '.');
+  L.push('');
+  // État général : OMS (= PS), poids, taille, IMC, EVA
   var eg = [];
-  if (g('crc-ps') !== '')    eg.push('PS ' + g('crc-ps'));
-  if (g('crc-poids') !== '') eg.push('poids ' + g('crc-poids') + ' kg');
+  if (g('crc-ps') !== '')     eg.push('OMS ' + g('crc-ps'));
+  if (g('crc-poids') !== '')  eg.push('poids ' + g('crc-poids').replace('.', ',') + ' kg');
   if (g('crc-taille') !== '') eg.push('taille ' + g('crc-taille') + ' cm');
   var imc0 = imcTexte(g('crc-poids'), g('crc-taille'));
-  if (imc0)                  eg.push('IMC ' + imc0 + ' kg/m²');
-  if (g('crc-eva') !== '')   eg.push('EVA ' + g('crc-eva') + '/10');
-  var examLibre = g('crc-exam-libre');
-  if (eg.length && examLibre) L.push('Examen clinique (J0) : ' + eg.join(', ') + '. ' + examLibre);
-  else if (eg.length)         L.push('Examen clinique (J0) : ' + eg.join(', '));
-  else if (examLibre)         L.push('Examen clinique (J0) : ' + examLibre);
+  if (imc0)                   eg.push('IMC ' + imc0 + ' kg/m²');
+  if (g('crc-eva') !== '')    eg.push('EVA ' + g('crc-eva') + '/10');
+  L.push('Ce jour, ' + ge.patient + ' se présente avec : ' + (eg.join(', ') || '[OMS, poids]') + '.');
   L.push('');
-  L.push('Modalités du traitement :');
-  var dose = crDoseString(), img = crImagerieString();
-  var ligne = 'Nous discutons d\'un traitement';
-  if (dose) ligne += ' ' + dose;
-  if (img)  ligne += ' sur ' + img;
-  L.push(ligne + '.');
-  if (g('crc-justif')) L.push('Justification : ' + g('crc-justif'));
-  if (g('crc-effic'))  L.push('Efficacité attendue : ' + g('crc-effic'));
-  if (g('crc-tol'))    L.push('Tolérance attendue : ' + g('crc-tol'));
-  if (g('crc-suivi'))  L.push('Suivi proposé : ' + g('crc-suivi'));
+  rubrique(ge.il + ' présente en plainte symptomatique', g('crc-situation'));
+  rubrique('À l\'examen clinique', g('crc-exam-libre'));
+  L.push('Je reprends avec ' + ge.lui + ' ses antécédents et l\'histoire de la maladie.');
   L.push('');
-  if (g('crc-suite')) L.push('Pour la suite de sa prise en charge, nous prévoyons : ' + g('crc-suite'));
+  rubrique('Antécédents', g('crc-atcd'));
+  rubrique('Antécédents de radiothérapie', g('atcd-rth'));
+  var pmCase = document.getElementById('mosaic-pm-check');
+  rubrique('Pacemaker / défibrillateur', !pmCase || pmCase.checked ? 'non' : 'oui' + (g('mosaic-pm-detail') ? ' (' + g('mosaic-pm-detail') + ')' : ''));
+  rubrique('Traitement oncologique en cours', oncoTexte());
+  rubrique('Traitements en cours', g('ttt-en-cours'));
+  rubrique('Histoire de la maladie', g('crc-histoire'));
+  // Proposition thérapeutique
+  L.push('Je reprends ces éléments avec ' + ge.lui + '.');
+  L.push('À l\'aide du PPS remis en main propre ce jour, nous discutons d\'une indication de ' + (ind || '[résumé d\'indication]')
+    + ' à une dose de ' + (crDoseString() || '[dose et technique]'));
+  enchainer('avec comme objectif', g('crc-justif'), '[objectif]');
+  enchainer(', comme résultats attendus', g('crc-effic'), '[résultats attendus]');
+  enchainer('et éléments de surveillance de la toxicité', g('crc-tol').replace(/[.\s]+$/, ''), '[éléments de surveillance]', '.');
+  L.push('Ceux-ci feront l\'objet d\'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.');
+  L.push('');
+  // Suite : scanner (+ imagerie de fusion si cochée), précisions libres, RadioSync
+  var fusion = '';
+  if (document.getElementById('flag-irm') && document.getElementById('flag-irm').checked) {
+    var mf = g('fusion-modalite') || 'IRM';
+    fusion = ' et ' + (mf === 'TEP' ? 'une TEP' : mf === 'TDM' ? 'un scanner' : 'une IRM') + ' de fusion';
+  }
+  L.push('Pour la suite de sa prise en charge, nous prévoyons un scanner' + fusion + ' pour un traitement dans les prochaines semaines.');
+  if (g('crc-suite')) g('crc-suite').split('\n').forEach(function(l) { L.push(l); });
   radioSyncLignes().forEach(function(x) { L.push(x); });
-  if (g('crc-rdv'))   L.push('Nous notons en RDV déjà prévus : ' + g('crc-rdv'));
-  out.value = L.join('\n');
-  if (!silent) toast('Courrier régénéré');
+  L.push('');
+  // Rendez-vous : 1re ligne de l'organisation du suivi (rendez-vous le plus proche, souvent l'oncologue)
+  // et « RDV déjà prévus » ; lignes suivantes = surveillance après la radiothérapie (décision du 14/11/2026)
+  var rdv = [crSuiviLigne(1)].filter(Boolean);
+  if (g('crc-rdv')) g('crc-rdv').split('\n').forEach(function(l) { if (l.trim()) rdv.push(l); });
+  if (rdv.length) { L.push('Nous notons pour la suite les rendez-vous déjà prévus :'); rdv.forEach(function(l) { L.push(l); }); L.push(''); }
+  var surv = [crSuiviLigne(2), crSuiviLigne(3)].filter(Boolean), suivi = g('crc-suivi');
+  if (suivi || surv.length) enchainer('Par ailleurs, en termes de surveillance, nous discuterons de', suivi, '', '', surv);
+  while (L.length && L[L.length - 1] === '') L.pop();
+  out.value = L.map(function(l) { return l.replace(/\s+$/, ''); }).join('\n');
+  if (!silent) toast(g('sexe') ? 'Courrier régénéré' : 'Courrier régénéré — sexe non précisé dans la Saisie : « le patient » par défaut');
 }
 
 function syncCourrier() {
