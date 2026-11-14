@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v91)</title>
-<meta name="formulaire-rt-version" content="91">
+<title>Fiche Patient — Radiothérapie (v92)</title>
+<meta name="formulaire-rt-version" content="92">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -8317,6 +8317,13 @@ function repriseTraiter(lues, noms, conseil, suivi) {
       else for (var i = fiches.length - 1; i >= 0 && !v; i--) v = fiches[i][x[1]] || '';
       if (el && v && !el.value.trim()) { el.value = v; reprisCrc.push(x[2] + (duSuivi ? ' (à jour du suivi)' : '')); }
     });
+    // v92 : « Traitements en cours » = traitement en cours actuel de la dernière consultation de suivi
+    var tttEl = document.getElementById('ttt-en-cours');
+    if (suivi && suivi.tttActuel && tttEl && !tttEl.value.trim()) {
+      tttEl.value = suivi.tttActuel;
+      tttEl.dispatchEvent(new Event('input', { bubbles: true }));
+      reprisCrc.push('traitements en cours (consultation de suivi du ' + fmtDate(suivi.tttActuelDate) + ')');
+    }
 
     // Ré-irradiation : bloc EQD2 pré-rempli avec le traitement le plus récent
     var dernier = null;
@@ -8338,7 +8345,7 @@ function repriseTraiter(lues, noms, conseil, suivi) {
       '• Identité : ' + (repris.length ? repris.join(', ') + ' repris' : 'déjà saisie, non modifiée') + '.\n' +
       '• Antécédents de radiothérapie : ' + (ajout.length ? ajout.length + ' ligne' + (ajout.length > 1 ? 's' : '') + ' ajoutée' + (ajout.length > 1 ? 's' : '') : (dernier ? 'déjà présents, rien ajouté' : 'aucun traitement trouvé dans la fiche')) + '.\n' +
       '• Indication : ' + (reprisInd.length ? reprisInd.join(', ') + ' repris' : 'rien repris') + '.\n' +
-      '• Courrier initial : ' + (reprisCrc.length ? reprisCrc.join(' et ') + ' repris (à mettre à jour)' : 'rien repris') + '.\n' +
+      '• Courrier initial : ' + (reprisCrc.length ? (reprisCrc.length > 1 ? reprisCrc.slice(0, -1).join(', ') + ' et ' : '') + reprisCrc[reprisCrc.length - 1] + ' repris (à mettre à jour)' : 'rien repris') + '.\n' +
       (suivi ? '• Fiche de suivi du patient lue (' + suivi.fichier + ') : ' + (suivi.nbLignes ? suivi.nbLignes + ' ligne' + (suivi.nbLignes > 1 ? 's' : '') + ' ajoutée' + (suivi.nbLignes > 1 ? 's' : '') + ' à l\'histoire de la maladie (radiothérapie et consultations de suivi)' : 'rien à ajouter à l\'histoire de la maladie') + '.\n' : '') +
       '• « Nouveau patient » décoché.' + msgReirr +
       (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
@@ -8404,8 +8411,13 @@ function repriseHistoireSuivi(d, fiches) {
     if (total) evts.push({ date: e.date, texte: (REPRISE_TYPES[e.type] || 'Suivi') + ' du ' + fmtDate(e.date) + ' : ' + total.replace(/\.$/, '') + '.' });
   });
   evts.sort(function(a, b) { return a.date.localeCompare(b.date); });
+  // v92 : traitement en cours actuel = celui de la consultation de suivi la plus récente qui en note un
+  // (le traitement oncologique n'est pas repris : décision de l'utilisateur, 14/11/2026)
+  var dern = (Array.isArray(d.suivi) ? d.suivi : []).filter(function(e) { return e && e.date && String(e.tttActuel || '').trim(); })
+    .sort(function(a, b) { return b.date.localeCompare(a.date); })[0];
   return { histoire: [base].concat(evts.map(function(x) { return x.texte; })).filter(Boolean).join('\n'), nbLignes: evts.length,
-           atcd: ctx.atcdManuel ? String(ctx.atcd || '').trim() : '' };
+           atcd: ctx.atcdManuel ? String(ctx.atcd || '').trim() : '',
+           tttActuel: dern ? String(dern.tttActuel).trim() : '', tttActuelDate: dern ? dern.date : '' };
 }
 async function repriseSuivi(racine, fiches) {
   if (!fiches.length) return null;
