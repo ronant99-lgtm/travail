@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v93)</title>
-<meta name="formulaire-rt-version" content="93">
+<title>Fiche Patient — Radiothérapie (v94)</title>
+<meta name="formulaire-rt-version" content="94">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -878,6 +878,11 @@
         <div class="field"><label>Traité</label>
           <select id="traite"><option value="1">Oui</option><option value="0">Non</option></select>
         </div>
+        <!-- v94 : rythme repris dans le CR de fin de traitement (non coché = quotidien, même en stéréotaxie) -->
+        <div class="field"><label>Rythme</label>
+          <label class="flag-check" style="margin-top:6px" title="Coché : « 1 fraction 1 jour/2 » dans le CR de fin de traitement. Non coché : traitement quotidien, même en stéréotaxie.">
+            <input type="checkbox" id="flag-1j2"><span>1 jour/2</span></label>
+        </div>
       </div>
       <div class="sep"></div>
 
@@ -1433,6 +1438,11 @@
   <div class="btn-row" style="margin-bottom:16px">
     <button class="btn btn-green" onclick="copierCRbis()">Copier le texte</button>
     <button class="btn btn-secondary" onclick="showPage('saisie', document.querySelectorAll('.tab')[0])">← Retour saisie</button>
+  </div>
+  <div class="ctf-box" id="crf-box" style="margin-bottom:12px">
+    <div class="ctf-title">Localisations traitées <span style="font-weight:400;text-transform:none;letter-spacing:0">· un chapitre par localisation dans le compte rendu (dates à corriger si une lésion a été traitée à d'autres dates ; interruption : « non » par défaut)</span></div>
+    <div id="crf-rows"></div>
+    <input type="hidden" id="crf-chapitres" value="[]">
   </div>
   <div class="ctf-box">
     <div class="ctf-title">Toxicités CTCAE v6 — fin de traitement <span style="font-weight:400;text-transform:none;letter-spacing:0">· items cotés repris sous « Tolérance de la radiothérapie »</span></div>
@@ -3119,7 +3129,7 @@ function showPage(id, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + id).classList.add('active');
   if (btn) btn.classList.add('active');
-  if (id === 'apercubis') renderCRbis();
+  if (id === 'apercubis') { renderCrfRows(); renderCRbis(); }
   if (id === 'export') renderCSV();
   if (id === 'encours') syncEnCours();
   if (id === 'saisie') refreshToxHistoryDisplay();
@@ -7607,26 +7617,99 @@ function getDosiLinesBis() {
   return out;
 }
 
+// ── CR de fin de traitement (v94) : modèle de l'utilisateur du 14/11/2026 ──
+// Un chapitre par localisation traitée (lésions de la section 4 en multi-lésions, sinon la localisation HR) :
+// localisation + imagerie de référence, ligne d'imagerie de fusion, dates, interruption (> 3 jours).
+// #crf-chapitres = JSON [{debut, fin, interr: 'non'|'oui', detail}], dans l'ordre de getLesionsFilled()
+// (une seule entrée hors multi-lésions). Date vide = dates générales de la section 4.
+function crfChapitres() {
+  try { var a = JSON.parse(g('crf-chapitres') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function crfSet(i, cle, val) {
+  var a = crfChapitres();
+  while (a.length <= i) a.push({});
+  a[i] = a[i] || {}; a[i][cle] = val;
+  document.getElementById('crf-chapitres').value = JSON.stringify(a);
+  renderCRbis();
+}
+// Lésions en multi-lésions (même règle que le CR en cours : au moins 2 lésions renseignées), sinon null
+function crfMulti() {
+  var l = getLesionsFilled();
+  return lesionsActif() && l.length >= 2 ? l : null;
+}
+// Imagerie de référence : « TDM 18/10/2026 Se4 Im125 » (série · image de la lésion si elle en a une)
+function crfImagerieRef(si) {
+  var dt = g('date-scan'), s = si || g('scan-serie-image');
+  if (!dt && !s && !gChk('flag-scan')) return '';
+  return [g('ref-modalite') || 'TDM', fmtDate(dt), s].filter(Boolean).join(' ');
+}
+// Ligne d'imagerie de fusion (si cochée) : « IRM de fusion le 18/10/2026 »
+function crfFusion() {
+  if (!gChk('flag-irm')) return '';
+  return (g('fusion-modalite') || 'IRM') + ' de fusion' + (g('date-irm') ? ' le ' + fmtDate(g('date-irm')) : '');
+}
+// « 24 Gy / 30 Gy » (dose cumulée du dernier CR en cours / dose prévue) ; repère […] si inconnue
+function crfDoseJour(cumul, prevue) {
+  cumul = String(cumul == null ? '' : cumul).trim(); prevue = String(prevue == null ? '' : prevue).trim();
+  return (cumul ? crGy(cumul) : '[…] Gy') + ' / ' + (prevue ? crGy(prevue) : '[…] Gy');
+}
+// Tableau de l'onglet : une ligne par localisation. Rendu à l'ouverture de l'onglet seulement (la saisie
+// ne le redessine pas : le curseur reste en place). Champs sans id : seul #crf-chapitres est enregistré.
+function renderCrfRows() {
+  var box = document.getElementById('crf-rows'); if (!box) return;
+  var multi = crfMulti(), ch = crfChapitres();
+  var esc = function(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var locs = multi ? multi.map(function(l, i) { return (l.nom || '').trim() || 'Lésion ' + (i + 1); }) : [g('loc-hr') || 'Localisation HR (section 4)'];
+  var html = '<table class="oar-table"><thead><tr><th style="text-align:left">Localisation</th><th style="width:140px">Début</th><th style="width:140px">Fin</th>'
+    + '<th style="width:120px">Interruption &gt; 3 j</th><th style="text-align:left">Précision (durée, motif)</th></tr></thead><tbody>';
+  locs.forEach(function(nom, i) {
+    var c = ch[i] || {};
+    var date = function(cle, gen) {
+      if (!multi) return '<td style="text-align:center;color:var(--muted)">' + (fmtDate(g(gen)) || '—') + '</td>';
+      return '<td><input type="date" class="oar-val" style="width:100%" value="' + esc(c[cle] || g(gen)) + '" onchange="crfSet(' + i + ',\'' + cle + '\',this.value)"></td>';
+    };
+    html += '<tr><td style="text-align:left">' + esc(nom) + '</td>' + date('debut', 'date-debut') + date('fin', 'date-fin')
+      + '<td><select style="width:100%" onchange="crfSet(' + i + ',\'interr\',this.value)"><option value="non">Non</option><option value="oui"' + (c.interr === 'oui' ? ' selected' : '') + '>Oui</option></select></td>'
+      + '<td><input type="text" class="oar-val" style="width:100%;text-align:left" placeholder="Ex : 5 jours, panne machine" value="' + esc(c.detail || '') + '" oninput="crfSet(' + i + ',\'detail\',this.value)"></td></tr>';
+  });
+  box.innerHTML = html + '</tbody></table>' + (multi ? '' : '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">Dates : celles de la section 4 de la Saisie.</div>');
+}
+
 function buildCRbisLines() {
-  var indication = g('indication').trim();
-  var debut = fmtDate(g('date-debut'));
-  var fin   = fmtDate(g('date-fin'));
+  var g = crGet;   // valeurs sans espaces superflus
+  var indication = g('indication');
   var tech  = g('technique');
   var doseTot = g('dose-tot');
   var stereo = isStereotaxie();
   var suivi = buildSuiviBis();
-
   var doseLines = buildDoseDelivreeBis();
+  var multi = crfMulti(), ch = crfChapitres(), fusion = crfFusion();
 
   var lines = [];
-  lines.push('Consultation de fin de traitement de ' + (indication || '[indication]'));
+  lines.push('Compte rendu de fin de traitement de radiothérapie');
+  lines.push(indication.split('\n').map(function(l) { return l.trim(); }).filter(Boolean).join(' ') || '[indication]');
   lines.push('');
-  lines.push('Date de début de radiothérapie : ' + (debut || ''));
-  lines.push('Date de fin de radiothérapie : ' + (fin || ''));
-  lines.push('Interruption de traitement (>3 jours) : oui/non');
-  lines.push('');
+  // Chapitres : un par localisation traitée
+  function chapitre(i, loc, si, doseJour) {
+    var c = ch[i] || {};
+    lines.push('Localisation traitée : ' + [loc, crfImagerieRef(si)].filter(Boolean).join(' '));
+    if (fusion) lines.push(fusion);
+    lines.push('Date de début de radiothérapie : ' + fmtDate(c.debut || g('date-debut')));
+    lines.push('Date de fin de radiothérapie : ' + fmtDate(c.fin || g('date-fin')));
+    lines.push('Interruption de traitement (>3 jours) : ' + (c.interr === 'oui' ? 'oui' : 'non') + (String(c.detail || '').trim() ? ' (' + String(c.detail).trim() + ')' : ''));
+    if (doseJour) lines.push('Dose reçue le jour de la consultation : ' + doseJour);
+    lines.push('');
+  }
+  if (multi) {
+    var cumul = getEcLocCumul();
+    multi.forEach(function(l, i) {
+      chapitre(i, (l.nom || '').trim() || 'Lésion ' + (i + 1), String(l.si || '').trim(), crfDoseJour(cumul[i], l.dose));
+    });
+  } else {
+    chapitre(0, g('loc-hr'), '', '');
+  }
   lines.push('Technique : ' + (tech || ''));
-  lines.push('Photons 6 MeV');
+  lines.push(tech === 'Protonthérapie' ? 'Protons' : 'Photons 6 MV');
   lines.push('');
   lines.push('Dose délivrée :');
   if (doseLines.length) {
@@ -7634,14 +7717,10 @@ function buildCRbisLines() {
   } else {
     lines.push('');
   }
-  if (stereo) {
-    lines.push('Isodose 80%');
-    lines.push('1 fraction 1 jour/2');
-  } else {
-    lines.push('1 fraction quotidienne, 5 fractions par semaine');
-  }
-  lines.push('');
-  lines.push('Dose reçue le jour de la consultation : Gy/' + (doseTot ? doseTot : ''));
+  if (stereo) lines.push('Isodose 80%');
+  // Rythme : case « 1 jour/2 » de la section 4 (non cochée = quotidien, même en stéréotaxie) ; fraction unique
+  var uneFraction = multi ? multi.every(function(l) { return String(l.fx || '').trim() === '1'; }) : doseTot !== '' && g('nb-seances') === '1';
+  lines.push(uneFraction ? 'Fraction unique' : gChk('flag-1j2') ? '1 fraction 1 jour/2' : '1 fraction quotidienne, 5 fractions par semaine');
   lines.push('');
   var dosiFree = g('oar').trim();
   var dosiLines = getDosiLinesBis();
@@ -7657,27 +7736,37 @@ function buildCRbisLines() {
   }
   lines.push('Les données des histogrammes-doses-volumes relatant des doses reçues aux organes critiques sont disponibles sur simple demande au secrétariat de radiothérapie.');
   lines.push('');
-  lines.push('Traitement concomitant : ');
+  // Dose reçue (dernier CR en cours) : ici hors multi-lésions ; sinon dans le chapitre de chaque lésion
+  if (!multi) {
+    lines.push('Dose reçue le jour de la consultation : ' + crfDoseJour(g('ec-dose-cumul'), doseTot));
+    lines.push('');
+  }
+  lines.push('Traitement concomitant : ' + oncoTexte());
   lines.push('');
+  // Tolérance : toxicités notables (section 4), paliers du CR en cours, CTCAE de fin de traitement
   lines.push('Tolérance de la radiothérapie : ');
-  var toxHist = getToxHistoryLinesBis();
-  toxHist.forEach(function(l) { lines.push(l); });
+  g('toxicites').split('\n').forEach(function(l) { if (l.trim()) lines.push(l.trim()); });
+  getToxHistoryLinesBis().forEach(function(l) { lines.push(l); });
   var ctfLine = getCtfCRLine();
   if (ctfLine) lines.push(ctfLine);
   lines.push('');
-  // PS / Poids / EVA repris du dernier CR en cours rempli
-  var ecPs    = ((document.getElementById('ec-ps')    || {}).value || '').trim();
-  var ecPoids = ((document.getElementById('ec-poids') || {}).value || '').trim();
-  var ecEva   = ((document.getElementById('ec-eva')   || {}).value || '').trim();
-  lines.push('Ce jour, PS ' + ecPs);
-  lines.push('Poids ' + ecPoids + (ecPoids ? ' kg' + imcSuffixe(ecPoids) : ''));
-  lines.push('EVA ' + ecEva + '/10');
-  lines.push('');
-  lines.push('Au total, excellente bonne mauvaise tolérance de la radiothérapie à court terme.');
+  // À la dernière consultation : dernier CR en cours (état général, toxicité, remarques)
+  var ecPs = g('ec-ps'), ecPoids = g('ec-poids'), ecEva = g('ec-eva');
+  var eg = [];
+  if (ecPs !== '')    eg.push('OMS ' + ecPs);
+  if (ecPoids !== '') eg.push('poids ' + ecPoids.replace('.', ',') + ' kg' + imcSuffixe(ecPoids));
+  if (ecEva !== '')   eg.push('EVA ' + ecEva + '/10');
+  lines.push('À la dernière consultation :');
+  lines.push(eg.join(', ') || '[OMS, poids, EVA]');
+  if (g('ec-toxicite')) lines.push('Toxicité : ' + g('ec-toxicite').split('\n').map(function(l) { return l.trim(); }).filter(Boolean).join(' ; '));
+  var rem = g('ec-notes-libres');
+  if (rem) {
+    if (rem.indexOf('\n') < 0) lines.push('Remarques : ' + rem);
+    else { lines.push('Remarques :'); rem.split('\n').forEach(function(l) { lines.push(l); }); }
+  }
   lines.push('');
   // « Traitements en cours » repris du dernier CR en cours (champ traitement médicamenteux en cours)
-  var ecTtt = ((document.getElementById('ec-traitement') || {}).value || '').trim();
-  lines.push('Traitements en cours : ' + ecTtt);
+  lines.push('Traitements en cours : ' + g('ec-traitement'));
   lines.push('');
   lines.push('Suite de la prise en charge :');
   // buildSuiviBis fournit déjà chaque suivi correctement formaté, une ligne par suivi
@@ -7706,7 +7795,7 @@ function renderCRbis() {
 function copierCRbis() {
   renderCRbis();
   var txt = buildCRbisLines().join('\n');
-  navigator.clipboard.writeText(txt).then(function() { toast('CR bis copié !'); });
+  navigator.clipboard.writeText(txt).then(function() { toast('CR de fin de traitement copié !'); });
 }
 
 // ── Export ligne Excel (post cslt.xlsx) ───────────────────────────────────────
