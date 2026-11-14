@@ -106,7 +106,7 @@ const proche = (a, b) => a != null && Math.abs(a - b) < 0.005;
     return { affiche, courrier, enCours, fin, enMetres: document.getElementById('crc-imc').value, ref: [imcTexte(72, 172), imcTexte('72,5', '172'), imcTexte(20, 110), imcTexte('', 172), imcTexte(72, '')] };
   });
   ok(imc.affiche === '24,3' && JSON.stringify(imc.ref) === JSON.stringify(['24,3', '24,5', '16,5', '', '']), 'IMC : 72 kg / 172 cm → ' + imc.affiche + ' ; autres cas ' + JSON.stringify(imc.ref));
-  ok(/Examen clinique \(J0\) : PS 1, poids 72 kg, taille 172 cm, IMC 24,3 kg\/m², EVA 2\/10/.test(imc.courrier), 'courrier initial : taille et IMC sur la ligne PS, poids, EVA');
+  ok(/se présente avec : OMS 1, poids 72 kg, taille 172 cm, IMC 24,3 kg\/m², EVA 2\/10\./.test(imc.courrier), 'courrier initial : taille et IMC sur la ligne PS, poids, EVA');
   ok(/État général : PS 1, poids 70 kg \(IMC 23,7 kg\/m²\)/.test(imc.enCours), 'CR en cours : IMC du jour (poids du jour, taille du courrier initial)');
   ok(/Poids 70 kg \(IMC 23,7 kg\/m²\)/.test(imc.fin), 'CR de fin de traitement : IMC du jour');
   ok(imc.enMetres === '', 'taille saisie en mètres (1.72) : pas d\'IMC affiché');
