@@ -684,6 +684,21 @@
         "tolerance": "RT haute dose (60 Gy) : toxicité tardive grade 3-4 ≈ 9-14 % (EORTC 22042 : névrite/rétinopathie optique, comitialité, ischémie), majorée par volumes larges et OAR proches.",
         "suivi": "IRM rapprochée : EANO — rythme selon l'évolution clinique (soutenu) ; NCCN — tous les 2-4 mois les 3 premières années, puis tous les 3-6 mois.\nSurveillance RT-spécifique : radionécrose vs récidive (IRM multimodale, ± TEP-DOTATOC), toxicité visuelle/endocrinienne/cognitive selon site."
       }
+    },
+    "p22_hgg_medullaire_504_28": {
+      "label": "Gliome de haut grade médullaire — 50,4 Gy / 28 fr",
+      "contexte": "primitif",
+      "pathologie": "HGG",
+      "schema": "50.4|28|1.8",
+      "technique": "VMAT",
+      "oarRegion": "rachis",
+      "courrier": {
+        "justification": "Gliome de haut grade intramédullaire (astrocytome de grade 3 ou 4, gliome diffus de la ligne médiane H3 K27-altéré), après chirurgie d’exérèse maximale sans aggravation neurologique ou biopsie, sur décision de la RCP de neuro-oncologie.\nRadiothérapie locale de 50,4 Gy en 28 fractions de 1,8 Gy, sur le volume tumoral avec une marge cranio-caudale pouvant aller jusqu’à 2 cm (Szychot et al., 2025). Pas de recommandation fondée sur un essai pour ces tumeurs rares.\nIrradiation cranio-spinale (36 Gy, puis complément sur les métastases) réservée aux formes disséminées au diagnostic.\nChimiothérapie concomitante (témozolomide) à discuter en RCP, par extrapolation des gliomes cérébraux, sans bénéfice démontré dans cette localisation (Akinduro et al., 2021).",
+        "efficacite": "Pronostic réservé, la radiothérapie visant le contrôle local et la stabilisation neurologique.\nEnfant : survie globale médiane de 2,5 ans (HIT-GBM, Wolff et al., 2012), survie globale à 5 ans de 17 % (Nunna et al., 2021).\nAdulte : survie globale médiane de 24 mois pour les glioblastomes médullaires (Haque et al., 2021).\nDissémination le long du névraxe fréquente, environ 45 % des grades 3 et 4 (Choi et al., 2019).",
+        "tolerance": "Précoce : asthénie, érythème cutané, œsophagite ou nausées selon le niveau irradié, toxicité hématologique si chimiothérapie, aggravation neurologique transitoire possible (œdème, corticoïdes).\nTardive :\nmyélopathie radique, rare à cette dose (risque inférieur à 1 % à 54 Gy : Kirkpatrick et al., 2010) ;\nchez l’enfant : troubles de croissance rachidienne, cyphose ou scoliose, atteinte thyroïdienne en cas d’irradiation cervicale ;\nsecond cancer radio-induit.",
+        "suivi": "IRM de l’ensemble du névraxe (encéphale et moelle) et consultation 1 mois après la radiothérapie, puis tous les 2 à 3 mois.\nÉvaluation neurologique et fonctionnelle (motricité, sphincters), rééducation.\nChez l’enfant : suivi de croissance et orthopédique, bilan thyroïdien si irradiation cervicale."
+      },
+      "modifieLe": "2026-11-21"
     }
   },
   "groups": [
@@ -698,6 +713,7 @@
         "p03_lgg_enfant_504_28",
         "p04_hgg_enfant_54_30",
         "p05_dipg_54_30",
+        "p22_hgg_medullaire_504_28",
         "p06_craniopharyngiome_54_30",
         "p07_medullo_ics_234",
         "p08_medullo_ics_36",

@@ -1,8 +1,8 @@
 # Rapport de vérification des templates
 
-*Généré le 14/11/2026 11:48:21 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 21/11/2026 16:50:00 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
-**47 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 20 remarque(s) ℹ️.
+**48 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
 
 Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vérifier · ℹ️ pour information.
 
@@ -57,6 +57,7 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Primitifs — Neuro | [Méningiome G1](#méningiome-g1) | 54 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
 | Primitifs — Neuro | [Méningiome G2](#méningiome-g2) | 60 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  | 2 |
 | Primitifs — Neuro | [Méningiome G3](#méningiome-g3) | 60 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
+| Primitifs — Neuro | [Gliome de haut grade médullaire — 50,4 Gy / 28 fr](#gliome-de-haut-grade-médullaire--504-gy--28-fr) | 50.4 Gy / 28 fx | VMAT | rachis (quantec, 7) |  |  | 3 |
 
 ## Détail par template
 
@@ -1804,6 +1805,55 @@ Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traiteme
 Par ailleurs, en termes de surveillance, nous discuterons de :
 IRM rapprochée : EANO — rythme selon l'évolution clinique (soutenu) ; NCCN — tous les 2-4 mois les 3 premières années, puis tous les 3-6 mois.
 Surveillance RT-spécifique : radionécrose vs récidive (IRM multimodale, ± TEP-DOTATOC), toxicité visuelle/endocrinienne/cognitive selon site.
+```
+
+</details>
+
+### Gliome de haut grade médullaire — 50,4 Gy / 28 fr
+
+Famille : Primitifs — Neuro · contexte : primitif · pathologie : HGG · identifiant : `p22_hgg_medullaire_504_28`
+
+- ℹ️ Tolérance : ligne 3 commence par une minuscule (« myélopathie radique, rare à cette dose (… »)
+- ℹ️ Tolérance : ligne 4 commence par une minuscule (« chez l’enfant : troubles de croissance r… »)
+- ℹ️ Tolérance : ligne 5 commence par une minuscule (« second cancer radio-induit.… »)
+
+<details><summary>Aperçu du courrier généré</summary>
+
+```text
+Je vois ce jour le patient en consultation pour [indication du patient].
+
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50,4 Gy en 28 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Gliome de haut grade intramédullaire (astrocytome de grade 3 ou 4, gliome diffus de la ligne médiane H3 K27-altéré), après chirurgie d’exérèse maximale sans aggravation neurologique ou biopsie, sur décision de la RCP de neuro-oncologie.
+Radiothérapie locale de 50,4 Gy en 28 fractions de 1,8 Gy, sur le volume tumoral avec une marge cranio-caudale pouvant aller jusqu’à 2 cm (Szychot et al., 2025). Pas de recommandation fondée sur un essai pour ces tumeurs rares.
+Irradiation cranio-spinale (36 Gy, puis complément sur les métastases) réservée aux formes disséminées au diagnostic.
+Chimiothérapie concomitante (témozolomide) à discuter en RCP, par extrapolation des gliomes cérébraux, sans bénéfice démontré dans cette localisation (Akinduro et al., 2021).
+, comme résultats attendus :
+Pronostic réservé, la radiothérapie visant le contrôle local et la stabilisation neurologique.
+Enfant : survie globale médiane de 2,5 ans (HIT-GBM, Wolff et al., 2012), survie globale à 5 ans de 17 % (Nunna et al., 2021).
+Adulte : survie globale médiane de 24 mois pour les glioblastomes médullaires (Haque et al., 2021).
+Dissémination le long du névraxe fréquente, environ 45 % des grades 3 et 4 (Choi et al., 2019).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, érythème cutané, œsophagite ou nausées selon le niveau irradié, toxicité hématologique si chimiothérapie, aggravation neurologique transitoire possible (œdème, corticoïdes).
+Tardive :
+myélopathie radique, rare à cette dose (risque inférieur à 1 % à 54 Gy : Kirkpatrick et al., 2010) ;
+chez l’enfant : troubles de croissance rachidienne, cyphose ou scoliose, atteinte thyroïdienne en cas d’irradiation cervicale ;
+second cancer radio-induit.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM de l’ensemble du névraxe (encéphale et moelle) et consultation 1 mois après la radiothérapie, puis tous les 2 à 3 mois.
+Évaluation neurologique et fonctionnelle (motricité, sphincters), rééducation.
+Chez l’enfant : suivi de croissance et orthopédique, bilan thyroïdien si irradiation cervicale.
 ```
 
 </details>
