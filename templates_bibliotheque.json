@@ -24,7 +24,7 @@
       "courrier": {
         "justification": "Glioblastome IDH-wildtype, radiothérapie 60 Gy en 30 fractions de 2 Gy avec témozolomide concomitant puis adjuvant selon le protocole Stupp, conformément au référentiel RecoRad 2025 / ANOCEF. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.",
         "efficacite": "Survie globale médiane ≈ >16 mois avec RT-TMZ vs ≈ 12 mois avec RT seule. SSP médiane ≈ 7 mois. (Stupp et al., NEJM 2005 ; bénéfice majoré si MGMT méthylé.)",
-        "tolerance": "Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées et nausées transitoires (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.",
+        "tolerance": "Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées, nausées transitoires et récidive des troubles neurologiques (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.",
         "suivi": "1 mois : IRM + consultation oncologue (attention pseudo-progression).\nTous les 3 mois : IRM + consultation oncologue pendant le TMZ adjuvant."
       }
     },
@@ -38,7 +38,7 @@
       "courrier": {
         "justification": "Schéma hypofractionné 40 Gy / 15 fractions, non inférieur à 60/30 chez le sujet âgé (Roa 2004), associé au témozolomide concomitant et adjuvant selon Perry (NEJM 2017) si état général compatible, conformément au référentiel RecoRad 2025. Volumes définis sur IRM post-opératoire fusionnée au scanner dosimétrique selon référentiel ESTRO-EANO 2023.",
         "efficacite": "Survie médiane ≈ 9 mois avec RT-TMZ vs ≈ 7,5 mois RT seule (Perry 2017). Bénéfice net si MGMT méthylé.",
-        "tolerance": "Profil comparable au 60/30, avec exposition raccourcie. Mêmes contraintes OAR.",
+        "tolerance": "Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées, nausées transitoires et récidive des troubles neurologiques (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.",
         "suivi": "Identique au schéma 60/30 : IRM + consultation à 1 mois, puis tous les 2–3 mois."
       }
     },
@@ -112,7 +112,7 @@
       "oarRegion": "rachis",
       "courrier": {
         "justification": "Métastase rachidienne compliquée (extension aux parties molles, fracture menaçante, ré-irradiation ou pronostic limité), visée antalgique en fraction unique 8 Gy. La fraction unique reste une option validée dans ce contexte selon ASTRO 2024 et la revue ESTRO 2022, au prix d'un retraitement plus fréquent.",
-        "efficacite": "Mêmes ordres de grandeur que le schéma non compliqué (réponse antalgique ≈ 60 %, retraitement plus fréquent).",
+        "efficacite": "Réponse antalgique globale ≈ 60-70 % des patients. Nécessité de retraitement plus fréquente qu'après schéma multifractionné (≈ 20 % vs ≈ 8 %).",
         "tolerance": "Précoce : pain flare, selon le site nausées/œsophagite/diarrhée de faible grade. Attention au risque de fracture sur lésion lytique volumineuse. Tardive : rare aux doses palliatives.",
         "suivi": "Évaluation clinique de la réponse antalgique à 4–6 semaines ; imagerie à la demande selon symptômes."
       }
@@ -128,7 +128,7 @@
       "courrier": {
         "justification": "Compression médullaire métastatique (MSCC) chez un patient de bon pronostic, schéma long-cours 30 Gy / 10 fr privilégié à la fraction unique pour maximiser le contrôle local et la récupération neurologique, selon ASTRO 2024 (Alcorn) et Loblaw 2012.",
         "efficacite": "Maintien de la marche ≈ 70 % si traitement précoce (statut ambulatoire initial déterminant, Patchell 2005). Contrôle local rachidien supérieur à la fraction unique chez les patients de bon pronostic (Rades 2022).",
-        "tolerance": "Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique rare si contraintes moelle respectées.",
+        "tolerance": "Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique < 1 %.",
         "suivi": "Consultation + évaluation neurologique à 1 mois, puis selon évolution ; IRM en cas de signe neurologique nouveau."
       }
     },
@@ -141,9 +141,9 @@
       "technique": "VMAT",
       "oarRegion": "rachis",
       "courrier": {
-        "justification": "Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr — le CTV_BR 30/10 en SIB est à ajouter à la main), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.",
+        "justification": "Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.",
         "efficacite": "Contrôle local > 95 % à 1 an. Amélioration significative des douleurs (> 50 %) à 1 an.",
-        "tolerance": "Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare. Jeu de contraintes OAR dédié « DOSIS » (10 fr) à charger.",
+        "tolerance": "Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare.",
         "suivi": "IRM rachidienne + consultation à 3 mois, puis /3–4 mois la 1re année."
       }
     },
@@ -158,7 +158,7 @@
       "courrier": {
         "justification": "Radiothérapie stéréotaxique rachidienne 24 Gy / 2 fr, supérieure au fractionnement conventionnel pour la réponse antalgique complète chez des patients sélectionnés (rachis stable, sans compression), selon l'essai SC24 (Sahgal, Lancet Oncol 2021) et le consensus ASTRO 2024.",
         "efficacite": "Réponse antalgique complète à 6 mois supérieure au conventionnel (≈ 35 % vs ≈ 14 %). Contrôle local > 80 % à 2 ans.",
-        "tolerance": "Précoce : pain flare (prophylaxie cortico). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.",
+        "tolerance": "Précoce : pain flare (prophylaxie à discuter). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.",
         "suivi": "IRM + consultation à 3 mois, puis /3 mois la 1re année."
       }
     },
