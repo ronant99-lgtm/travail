@@ -80,7 +80,7 @@ const boutons = pg => pg.evaluate(() => ['rt-boot-btn', 'rt-boot-btn2'].map(id =
   ok(await m.textContent('#rt-boot-msg') === 'Démarrage…', 'mémoire bloquée : pendant les premières secondes, « Démarrage… »');
   await m.waitForTimeout(4000);
   const msg4 = await m.textContent('#rt-boot-msg'), b4 = await boutons(m);
-  ok(/mémoire où il retient le dossier[\s\S]*Delete database[\s\S]*rien n'est perdu/.test(msg4) && b4[0] === 'Choisir le dossier…' && b4[1] === 'Réessayer',
+  ok(/mémoire où il retient le dossier[\s\S]*Ctrl \+ Maj \+ I[\s\S]*Application[\s\S]*rt-recap[\s\S]*Supprimer la base de données[\s\S]*Ctrl \+ Maj \+ Suppr[\s\S]*rien n'est perdu/.test(msg4) && b4[0] === 'Choisir le dossier…' && b4[1] === 'Réessayer',
     'mémoire bloquée : message clair au bout de 5 s, « Choisir le dossier… » et « Réessayer »');
   console.log('   ' + msg4.replace(/\n/g, ' | '));
   await m.click('#rt-boot-btn'); await m.waitForTimeout(7500);
@@ -116,7 +116,7 @@ const boutons = pg => pg.evaluate(() => ['rt-boot-btn', 'rt-boot-btn2'].map(id =
   await e6.close();
   const e7 = await ctx.newPage(); C.suivre(e7, errs, 'RT7');
   await e7.goto(base + 'RT_muet.html'); await e7.waitForTimeout(16000);
-  ok(/reste bloqué au démarrage[\s\S]*Delete database/.test(await e7.textContent('#rt-boot-msg')), 'démarrage jamais lancé : message au bout de 15 s');
+  ok(/reste bloqué au démarrage[\s\S]*Supprimer la base de données[\s\S]*Ctrl \+ Maj \+ Suppr/.test(await e7.textContent('#rt-boot-msg')), 'démarrage jamais lancé : message au bout de 15 s');
   await e7.close();
   fs.unlinkSync(path.join(C.SRV, 'patients', 'RT_erreur.html')); fs.unlinkSync(path.join(C.SRV, 'patients', 'RT_muet.html'));
 
