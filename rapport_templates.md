@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 21/11/2026 16:50:00 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 23/11/2026 16:48:27 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
 **48 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
 
@@ -129,7 +129,7 @@ Glioblastome IDH-wildtype, radiothérapie 60 Gy en 30 fractions de 2 Gy avec té
 , comme résultats attendus :
 Survie globale médiane ≈ >16 mois avec RT-TMZ vs ≈ 12 mois avec RT seule. SSP médiane ≈ 7 mois. (Stupp et al., NEJM 2005 ; bénéfice majoré si MGMT méthylé.)
 et éléments de surveillance de la toxicité :
-Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées et nausées transitoires (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.
+Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées, nausées transitoires et récidive des troubles neurologiques (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
 Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
@@ -165,7 +165,7 @@ Schéma hypofractionné 40 Gy / 15 fractions, non inférieur à 60/30 chez le su
 , comme résultats attendus :
 Survie médiane ≈ 9 mois avec RT-TMZ vs ≈ 7,5 mois RT seule (Perry 2017). Bénéfice net si MGMT méthylé.
 et éléments de surveillance de la toxicité :
-Profil comparable au 60/30, avec exposition raccourcie. Mêmes contraintes OAR.
+Précoce : asthénie, alopécie, érythème/épidermite cutanée, céphalées, nausées transitoires et récidive des troubles neurologiques (œdème). Risque hématologique lié au témozolomide (lymphopénie, thrombopénie — surveillance NFS hebdomadaire). À long terme : troubles cognitifs, radionécrose tardive rare, alopécie définitive rare.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
 Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
@@ -341,7 +341,7 @@ Je reprends ces éléments avec lui.
 avec comme objectif :
 Métastase rachidienne compliquée (extension aux parties molles, fracture menaçante, ré-irradiation ou pronostic limité), visée antalgique en fraction unique 8 Gy. La fraction unique reste une option validée dans ce contexte selon ASTRO 2024 et la revue ESTRO 2022, au prix d'un retraitement plus fréquent.
 , comme résultats attendus :
-Mêmes ordres de grandeur que le schéma non compliqué (réponse antalgique ≈ 60 %, retraitement plus fréquent).
+Réponse antalgique globale ≈ 60-70 % des patients. Nécessité de retraitement plus fréquente qu'après schéma multifractionné (≈ 20 % vs ≈ 8 %).
 et éléments de surveillance de la toxicité :
 Précoce : pain flare, selon le site nausées/œsophagite/diarrhée de faible grade. Attention au risque de fracture sur lésion lytique volumineuse. Tardive : rare aux doses palliatives.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
@@ -378,7 +378,7 @@ Compression médullaire métastatique (MSCC) chez un patient de bon pronostic, s
 , comme résultats attendus :
 Maintien de la marche ≈ 70 % si traitement précoce (statut ambulatoire initial déterminant, Patchell 2005). Contrôle local rachidien supérieur à la fraction unique chez les patients de bon pronostic (Rades 2022).
 et éléments de surveillance de la toxicité :
-Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique rare si contraintes moelle respectées.
+Précoce : œsophagite/nausées/diarrhée selon le niveau, asthénie, pain flare. Tardive : myélopathie radique < 1 %.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
 Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
@@ -409,11 +409,11 @@ Pacemaker / défibrillateur : non
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 48,5 Gy en 10 fractions (4,85 Gy/fraction) en VMAT
 avec comme objectif :
-Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr — le CTV_BR 30/10 en SIB est à ajouter à la main), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.
+Radiothérapie stéréotaxique rachidienne avec boost intégré (CTV_HR 48,5 Gy / CTV_BR 30 Gy en 10 fr), schéma évalué dans l'essai DOSIS (Guckenberger 2025), visant un contrôle local durable sur lésion sans compression médullaire.
 , comme résultats attendus :
 Contrôle local > 95 % à 1 an. Amélioration significative des douleurs (> 50 %) à 1 an.
 et éléments de surveillance de la toxicité :
-Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare. Jeu de contraintes OAR dédié « DOSIS » (10 fr) à charger.
+Précoce : pain flare, œsophagite selon niveau. Tardive : fracture vertébrale radique (surveillance) < 5 % à 1 an et < 10 % à 2 ans ; risque théorique de myélopathie rare.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
 Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
@@ -448,7 +448,7 @@ Radiothérapie stéréotaxique rachidienne 24 Gy / 2 fr, supérieure au fraction
 , comme résultats attendus :
 Réponse antalgique complète à 6 mois supérieure au conventionnel (≈ 35 % vs ≈ 14 %). Contrôle local > 80 % à 2 ans.
 et éléments de surveillance de la toxicité :
-Précoce : pain flare (prophylaxie cortico). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.
+Précoce : pain flare (prophylaxie à discuter). Tardive : fracture vertébrale radique (surveillance), myélopathie rare.
 Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
 
 Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
