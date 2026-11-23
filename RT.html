@@ -826,7 +826,7 @@ body {
 /* ── RT : démarrage, statut de synchronisation ── */
 .rt-boot { position:fixed; inset:0; background:var(--overlay-bg); display:flex; align-items:center; justify-content:center; z-index:2000; }
 .rt-boot.cache { display:none; }
-.rt-boot-card { background:var(--card-bg); color:var(--fg); border-radius:12px; padding:26px 30px; max-width:520px; width:calc(100% - 32px); box-shadow:0 10px 40px rgba(0,0,0,.25); }
+.rt-boot-card { background:var(--card-bg); color:var(--fg); border-radius:12px; padding:26px 30px; max-width:520px; width:calc(100% - 32px); box-shadow:0 10px 40px rgba(0,0,0,.25); max-height:calc(100vh - 84px); overflow:auto; }
 .rt-boot-card h2 { margin:0 0 8px; font-size:20px; }
 .rt-boot-card p { line-height:1.55; margin:0 0 16px; white-space:pre-line; }
 .rt-boot-card .btn-primary { margin-right:8px; }
@@ -1180,6 +1180,17 @@ body {
 // ── Surveillance du démarrage (23/11/2026) ──
 // Script séparé, placé avant le script principal : il fonctionne même si celui-ci s'arrête sur une erreur.
 // Si l'écran reste sur « Démarrage… », il affiche la cause au lieu d'attendre sans rien dire.
+// Marche à suivre pour effacer la mémoire d'Edge du Récap (aussi utilisée par le script principal)
+var AIDE_EFFACER_MEMOIRE = 'Pour effacer la mémoire du Récap sur ce poste :\n'
+  + '1. Sur cette page, appuyez sur F12 (sur un portable : Fn + F12), ou Ctrl + Maj + I, '
+  + 'ou menu « … » en haut à droite → Plus d\'outils → Outils de développement.\n'
+  + '2. Dans le panneau qui s\'ouvre, cliquez sur l\'onglet « Application » (souvent caché derrière « » » ou « + » au bout des onglets).\n'
+  + '3. Dans la colonne de gauche, rubrique « Stockage » : dépliez « IndexedDB », puis cliquez sur « rt-recap ».\n'
+  + '4. Cliquez sur « Supprimer la base de données » (Delete database), fermez le panneau, puis rechargez la page (F5) '
+  + 'et choisissez à nouveau M:\\patients.\n'
+  + 'Si ce panneau ne s\'ouvre pas (outils bloqués par l\'hôpital) : Ctrl + Maj + Suppr → cocher « Cookies et autres '
+  + 'données de site » → « Effacer maintenant » (vos connexions aux autres sites sont aussi effacées).\n'
+  + 'Vos données sont sur M: : rien n\'est perdu.';
 (function() {
   var premiere = '';
   function bloque() {
@@ -1198,7 +1209,7 @@ body {
   window.addEventListener('load', function() {
     setTimeout(function() {
       if (bloque()) afficher('⛔ Le Récap reste bloqué au démarrage.' + (premiere ? '\nErreur : ' + premiere : '')
-        + '\nRechargez la page (F5). Si cela recommence : F12 → Application → IndexedDB → clic droit sur « rt-recap » → Delete database, puis rechargez (vos données sont sur M:, rien n\'est perdu).');
+        + '\nRechargez la page (F5). Si cela recommence :\n\n' + AIDE_EFFACER_MEMOIRE);
     }, 15000);
   });
 })();
@@ -2980,8 +2991,7 @@ function avecDelai(promesse, ms) {
   });
 }
 var MSG_MEMOIRE_BLOQUEE = '⛔ Edge ne répond pas : la mémoire où il retient le dossier M:\\patients semble bloquée sur ce poste.\n'
-  + 'Vous pouvez choisir le dossier maintenant. Si cela recommence à chaque ouverture : F12 → Application → IndexedDB → '
-  + 'clic droit sur « rt-recap » → Delete database, puis rechargez la page (F5).\nVos données sont sur M: : rien n\'est perdu.';
+  + 'Vous pouvez choisir le dossier maintenant (bouton ci-dessous). Si cela recommence à chaque ouverture :\n\n' + AIDE_EFFACER_MEMOIRE;
 
 async function demarrer() {
   if (!('showDirectoryPicker' in window)) {
