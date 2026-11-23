@@ -407,6 +407,7 @@ Après les essais de la Fiche patient v8 sur M: : la structure du compte rendu c
 | Texte commençant par « = », « + » ou « - » dans la ligne Excel (résumé d'indication) | Excel peut l'interpréter comme une formule | Le faire précéder d'une apostrophe à la copie |
 | Changer la date de fin de traitement | Recalcule les dates de suivi, même corrigées à la main | Ne recalculer que les dates encore vides, ou demander |
 | Calculs | Seuls EQD2, ré-irradiation et dates ont des cas de référence | Étape 6 : PENTEC et conformité / gradient dans `outils/tests_calculs/` |
+| `RT.html` figé sur « Démarrage… » sur un seul poste (signalé le 23/11/2026) | La mémoire d'Edge de ce poste (IndexedDB `rt-recap`, où Edge retient le dossier M:) ne répondait plus, sans erreur ; réglé par l'utilisateur en effaçant les données de navigation | ✅ 23/11/2026 : délai de 5 s puis message clair (comment effacer `rt-recap`, « Choisir le dossier… »), délai sur l'autorisation, erreurs de démarrage affichées |
 
 ### Fiche patient (v7) : état avant la v8
 Outil d'avant l'étape C, alors en pause. Il fonctionnait (aucune erreur), mais :

@@ -1177,6 +1177,33 @@ body {
 </div>
 
 <script>
+// ── Surveillance du démarrage (23/11/2026) ──
+// Script séparé, placé avant le script principal : il fonctionne même si celui-ci s'arrête sur une erreur.
+// Si l'écran reste sur « Démarrage… », il affiche la cause au lieu d'attendre sans rien dire.
+(function() {
+  var premiere = '';
+  function bloque() {
+    var fond = document.getElementById('rt-boot'), msg = document.getElementById('rt-boot-msg');
+    return fond && msg && !fond.classList.contains('cache') && msg.textContent === 'Démarrage…';
+  }
+  function afficher(texte) {
+    var msg = document.getElementById('rt-boot-msg');
+    if (msg) msg.textContent = texte;
+  }
+  window.addEventListener('error', function(e) {
+    if (!premiere) premiere = (e.message || 'erreur') + (e.lineno ? ' (ligne ' + e.lineno + ')' : '');
+    if (bloque()) afficher('⛔ Le Récap n\'a pas pu démarrer sur ce poste.\nErreur : ' + premiere
+      + '\nVérifiez la version d\'Edge (edge://version) et que ce RT.html est bien la dernière copie, complète.');
+  });
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      if (bloque()) afficher('⛔ Le Récap reste bloqué au démarrage.' + (premiere ? '\nErreur : ' + premiere : '')
+        + '\nRechargez la page (F5). Si cela recommence : F12 → Application → IndexedDB → clic droit sur « rt-recap » → Delete database, puis rechargez (vos données sont sur M:, rien n\'est perdu).');
+    }, 15000);
+  });
+})();
+</script>
+<script>
 // ══════════════════════════════════════════════════════════════
 // STOCKAGE — M:\patients\_rt\recap.json (plus aucune donnée dans le navigateur)
 // Les fiches ne sont JAMAIS modifiées : seul le dossier _rt\ est écrit.
@@ -2944,20 +2971,46 @@ function boot(msg, btn, action, btn2, action2) {
   });
 }
 
+// Une promesse qui ne répond pas (mémoire d'Edge bloquée, lecteur réseau figé) est abandonnée après ms millisecondes.
+var DELAI_MEMOIRE = 5000, DELAI_AUTORISATION = 10000;
+function avecDelai(promesse, ms) {
+  return new Promise(function(res, rej) {
+    var t = setTimeout(function() { var e = new Error('délai dépassé'); e.name = 'DelaiDepasse'; rej(e); }, ms);
+    promesse.then(function(v) { clearTimeout(t); res(v); }, function(e) { clearTimeout(t); rej(e); });
+  });
+}
+var MSG_MEMOIRE_BLOQUEE = '⛔ Edge ne répond pas : la mémoire où il retient le dossier M:\\patients semble bloquée sur ce poste.\n'
+  + 'Vous pouvez choisir le dossier maintenant. Si cela recommence à chaque ouverture : F12 → Application → IndexedDB → '
+  + 'clic droit sur « rt-recap » → Delete database, puis rechargez la page (F5).\nVos données sont sur M: : rien n\'est perdu.';
+
 async function demarrer() {
   if (!('showDirectoryPicker' in window)) {
     boot('Ce navigateur ne permet pas l\'accès direct au dossier M:\\patients.\nOuvrez ce fichier avec Microsoft Edge.');
     return;
   }
   var h = null;
-  try { h = await idbDossier('readonly', function(st) { return st.get('dossier'); }); } catch (e) {}
+  try { h = await avecDelai(idbDossier('readonly', function(st) { return st.get('dossier'); }), DELAI_MEMOIRE); }
+  catch (e) {
+    if (e && e.name === 'DelaiDepasse') {
+      boot(MSG_MEMOIRE_BLOQUEE, 'Choisir le dossier…', choisirDossier, 'Réessayer', demarrer);
+      return;
+    }
+  }
   if (!h) {
     boot('Première ouverture : choisissez le dossier M:\\patients.\nLe Récap lira les fiches qui s\'y trouvent, sans jamais les modifier.',
       'Choisir le dossier…', choisirDossier);
     return;
   }
   var perm = 'prompt';
-  try { perm = await h.queryPermission({ mode: 'readwrite' }); } catch (e) {}
+  try { perm = await avecDelai(h.queryPermission({ mode: 'readwrite' }), DELAI_AUTORISATION); }
+  catch (e) {
+    if (e && e.name === 'DelaiDepasse') {
+      boot('⛔ Edge ne répond pas en vérifiant l\'accès au dossier « ' + h.name + ' ».\n'
+        + 'Vérifiez que le lecteur M: s\'ouvre normalement dans l\'Explorateur Windows, puis réessayez.',
+        'Réessayer', demarrer, 'Choisir un autre dossier…', choisirDossier);
+      return;
+    }
+  }
   if (perm === 'granted') return ouvrir(h);
   boot('Autoriser l\'accès au dossier « ' + h.name + ' » ?\n(Edge le demande à chaque ouverture : c\'est une protection.)',
     'Autoriser', async function() {
@@ -2979,7 +3032,8 @@ async function choisirDossier() {
   }
   if (h.name.toLowerCase() !== 'patients' &&
       !confirm('Le dossier choisi s\'appelle « ' + h.name + ' » et non « patients ».\nL\'utiliser quand même ?')) return demarrer();
-  try { await idbDossier('readwrite', function(st) { return st.put(h, 'dossier'); }); } catch (e) {}
+  // Mémoire d'Edge bloquée : le dossier s'ouvre quand même, il faudra seulement le rechoisir à la prochaine ouverture
+  try { await avecDelai(idbDossier('readwrite', function(st) { return st.put(h, 'dossier'); }), DELAI_MEMOIRE); } catch (e) {}
   ouvrir(h);
 }
 
