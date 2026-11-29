@@ -1,6 +1,6 @@
 # Rapport de vérification des templates
 
-*Généré le 29/11/2026 17:04:13 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 29/11/2026 17:46:08 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
 **50 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
 
@@ -81,7 +81,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 7 Gy en 1 fraction (7 Gy/fraction) en VMAT
@@ -122,7 +124,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -158,7 +162,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 40 Gy en 15 fractions (2,67 Gy/fraction) en VMAT
@@ -193,7 +199,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 18 Gy en 1 fraction (18 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -229,7 +237,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 27 Gy en 3 fractions (9 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -265,7 +275,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 5 fractions (6 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -301,7 +313,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
@@ -336,7 +350,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
@@ -371,7 +387,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
@@ -406,7 +424,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 48,5 Gy en 10 fractions (4,85 Gy/fraction) en VMAT
@@ -441,7 +461,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 24 Gy en 2 fractions (12 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -476,7 +498,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 35 Gy en 5 fractions (7 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -511,7 +535,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 8 Gy en 1 fraction (8 Gy/fraction) en VMAT
@@ -546,7 +572,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
@@ -581,7 +609,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 27 Gy en 3 fractions (9 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -616,7 +646,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 5 fractions (6 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -651,7 +683,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 35 Gy en 5 fractions (7 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -686,7 +720,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -721,7 +757,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 10 fractions (3 Gy/fraction) en VMAT
@@ -756,7 +794,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -791,7 +831,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 49,5 Gy en 3 fractions (16,5 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -826,7 +868,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -861,7 +905,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -896,7 +942,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -931,7 +979,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 59,4 Gy en 33 fractions (1,8 Gy/fraction) en VMAT
@@ -966,7 +1016,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50,4 Gy en 28 fractions (1,8 Gy/fraction) en VMAT
@@ -1011,7 +1063,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -1046,7 +1100,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -1081,7 +1137,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en protonthérapie
@@ -1123,7 +1181,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 23,4 Gy en 13 fractions (1,8 Gy/fraction) en VMAT
@@ -1181,7 +1241,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 36 Gy en 20 fractions (1,8 Gy/fraction) en VMAT
@@ -1228,7 +1290,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -1263,7 +1327,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 3 fractions (18 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -1298,7 +1364,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -1333,7 +1401,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50 Gy en 5 fractions (10 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -1368,7 +1438,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 15 fractions (4 Gy/fraction) en VMAT
@@ -1403,7 +1475,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1438,7 +1512,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1472,7 +1548,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1507,7 +1585,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 15 fractions (4 Gy/fraction) en VMAT
@@ -1542,7 +1622,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1577,7 +1659,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -1612,7 +1696,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 45 Gy en 30 fractions (1,5 Gy/fraction) en VMAT
@@ -1647,7 +1733,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1682,7 +1770,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 54 Gy en 30 fractions (1,8 Gy/fraction) en VMAT
@@ -1734,7 +1824,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1784,7 +1876,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 60 Gy en 30 fractions (2 Gy/fraction) en VMAT
@@ -1828,7 +1922,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 50,4 Gy en 28 fractions (1,8 Gy/fraction) en VMAT
@@ -1875,7 +1971,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
@@ -1919,7 +2017,9 @@ Ce jour, le patient se présente avec : [OMS, poids].
 
 Je reprends avec lui ses antécédents et l'histoire de la maladie.
 
-Pacemaker / défibrillateur : non
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
 
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
