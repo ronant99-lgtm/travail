@@ -1,8 +1,8 @@
 # Rapport de vérification des templates
 
-*Généré le 23/11/2026 16:48:27 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 29/11/2026 17:04:13 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
-**48 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
+**50 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
 
 Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vérifier · ℹ️ pour information.
 
@@ -58,6 +58,8 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Primitifs — Neuro | [Méningiome G2](#méningiome-g2) | 60 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  | 2 |
 | Primitifs — Neuro | [Méningiome G3](#méningiome-g3) | 60 Gy / 30 fx | VMAT | encephale (quantec, 17) |  |  |  |
 | Primitifs — Neuro | [Gliome de haut grade médullaire — 50,4 Gy / 28 fr](#gliome-de-haut-grade-médullaire--504-gy--28-fr) | 50.4 Gy / 28 fx | VMAT | rachis (quantec, 7) |  |  | 3 |
+| Métastases — Pulmonaire | [Cancer bronchique oligopersistant — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligopersistant--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
+| Métastases — Pulmonaire | [Cancer bronchique oligoprogressif — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligoprogressif--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
 
 ## Détail par template
 
@@ -759,7 +761,7 @@ Pacemaker / défibrillateur : non
 Je reprends ces éléments avec lui.
 À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
 avec comme objectif :
-Radiothérapie stéréotaxique en dose unique 30 Gy d'une métastase pulmonaire périphérique oligométastatique, non inférieure au schéma multifractionné pour le contrôle local dans l'essai SAFRON II (JAMA Oncol 2021), cohérente avec RTOG 0915 (Videtic 2019) et RecoRad 2025.
+Radiothérapie stéréotaxique en dose unique de 30 Gy d'une métastase pulmonaire périphérique oligométastatique. La dose unique est non inférieure au schéma multifractionné pour le contrôle local (28 Gy en 1 fraction : SAFRON II, Siva et al., 2021), conformément à RecoRad 2025.
 , comme résultats attendus :
 Contrôle local ≈ 90 % à 1 an.
 et éléments de surveillance de la toxicité :
@@ -1854,6 +1856,94 @@ Par ailleurs, en termes de surveillance, nous discuterons de :
 IRM de l’ensemble du névraxe (encéphale et moelle) et consultation 1 mois après la radiothérapie, puis tous les 2 à 3 mois.
 Évaluation neurologique et fonctionnelle (motricité, sphincters), rééducation.
 Chez l’enfant : suivi de croissance et orthopédique, bilan thyroïdien si irradiation cervicale.
+```
+
+</details>
+
+### Cancer bronchique oligopersistant — SBRT pulmonaire (1 à 5 fractions)
+
+Famille : Métastases — Pulmonaire · contexte : meta · pathologie : NSCLC · localisation : Pulmonaire · identifiant : `m17_pulm_nsclc_oligopersistant`
+
+- ✅ aucun problème détecté
+
+<details><summary>Aperçu du courrier généré</summary>
+
+```text
+Je vois ce jour le patient en consultation pour [indication du patient].
+
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Carcinome bronchique non à petites cellules métastatique, maladie oligopersistante (au plus 3 à 5 sites restant actifs sous traitement systémique, le reste de la maladie étant contrôlé : Guckenberger et al., 2020), sur décision de la RCP de cancérologie thoracique.
+Radiothérapie stéréotaxique de consolidation des sites persistants, avec poursuite du traitement systémique.
+Dose unique de 30 Gy pour une lésion périphérique (Singh et al., 2019 ; SAFRON II, Siva et al., 2021), ou 5 fractions (30 à 50 Gy) pour une lésion centrale ou proche d'un organe à risque.
+Bénéfice démontré avec la chimiothérapie seule (Gomez et al., 2019 ; Iyengar et al., 2018) et dans les cancers mutés EGFR (SINDAS, Wang et al., 2023) ; non confirmé sous chimio-immunothérapie (NRG-LU002, Iyengar et al., 2026) : indication discutée au cas par cas.
+, comme résultats attendus :
+Contrôle local de la lésion irradiée d'environ 90 % à 1 an.
+Après traitement local de consolidation : survie sans progression médiane de 14,2 mois contre 4,4 mois, survie globale médiane de 41,2 mois contre 17,0 mois (Gomez et al., 2019).
+Sous chimio-immunothérapie : pas de gain démontré de survie sans progression ni de survie globale (NRG-LU002).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, douleur thoracique, pneumopathie radique de faible grade.
+Pneumopathie de grade 3 ou plus plus fréquente en association à l'immunothérapie (10 % contre 1 % dans NRG-LU002) : surveillance clinique rapprochée et information de l'oncologue.
+Tardive : fibrose pulmonaire localisée ; douleur pariétale ou fracture de côte pour les lésions périphériques ; risque bronchique ou hémorragique pour les lésions centrales et ultra-centrales (Lindberg et al., 2021).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Scanner thoracique et consultation à 3 mois, puis au rythme des évaluations du traitement systémique.
+La fibrose radique peut simuler une récidive : TEP-scanner en cas de doute.
+Poursuite du traitement systémique, en coordination avec l'oncologue.
+```
+
+</details>
+
+### Cancer bronchique oligoprogressif — SBRT pulmonaire (1 à 5 fractions)
+
+Famille : Métastases — Pulmonaire · contexte : meta · pathologie : NSCLC · localisation : Pulmonaire · identifiant : `m18_pulm_nsclc_oligoprogressif`
+
+- ✅ aucun problème détecté
+
+<details><summary>Aperçu du courrier généré</summary>
+
+```text
+Je vois ce jour le patient en consultation pour [indication du patient].
+
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pacemaker / défibrillateur : non
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 30 Gy en 1 fraction (30 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Carcinome bronchique non à petites cellules métastatique, maladie oligoprogressive (au plus 5 lésions en progression sous traitement systémique, le reste de la maladie restant contrôlé : Guckenberger et al., 2020), sur décision de la RCP de cancérologie thoracique.
+Radiothérapie stéréotaxique des sites en progression, avec poursuite du même traitement systémique, afin de prolonger la ligne en cours et de différer un changement de traitement.
+Dose unique de 30 Gy pour une lésion périphérique (Singh et al., 2019 ; SAFRON II, Siva et al., 2021), ou 5 fractions (30 à 50 Gy) pour une lésion centrale ou proche d'un organe à risque.
+Bénéfice sur la survie sans progression dans le cancer bronchique dans l'essai CURB (Tsai et al., 2024), non retrouvé dans l'essai STOP (Schellenberg et al., 2025). En cas d'addiction oncogénique (EGFR, ALK) : poursuite de l'inhibiteur de tyrosine kinase après le traitement local (Weickhardt et al., 2012).
+, comme résultats attendus :
+CURB, cancer bronchique : survie sans progression médiane de 10,0 mois contre 2,2 mois.
+Contrôle des lésions irradiées de 70 % contre 38 % sans stéréotaxie (STOP).
+Addiction oncogénique : environ 6 mois de contrôle supplémentaire sous le même inhibiteur (Weickhardt et al., 2012).
+Pas de bénéfice démontré sur la survie globale.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, toux, douleur thoracique, pneumopathie radique de faible grade.
+Pneumopathie de grade 3 ou plus plus fréquente en association à l'immunothérapie (10 % contre 1 % dans NRG-LU002) : surveillance clinique rapprochée et information de l'oncologue.
+Tardive : fibrose pulmonaire localisée ; douleur pariétale ou fracture de côte pour les lésions périphériques ; risque bronchique ou hémorragique pour les lésions centrales et ultra-centrales (Lindberg et al., 2021).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Scanner thoracique et consultation à 3 mois, avec réévaluation de l'ensemble de la maladie pour confirmer le caractère oligoprogressif, puis au rythme des évaluations du traitement systémique.
+TEP-scanner en cas de doute entre fibrose radique et récidive.
 ```
 
 </details>
