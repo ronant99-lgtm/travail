@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v94)</title>
-<meta name="formulaire-rt-version" content="94">
+<title>Fiche Patient — Radiothérapie (v95)</title>
+<meta name="formulaire-rt-version" content="95">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -543,6 +543,21 @@
       <div class="field" style="margin-top:10px">
         <label>Antécédent de radiothérapie <span style="font-weight:400;color:var(--muted)">(une ligne par traitement — laisser vide si aucun)</span></label>
         <textarea id="atcd-rth" placeholder="Ex : C3C7, 30Gy/10 fractions du 01/02/2025 au 10/02/2025" style="min-height:52px;font-size:13px"></textarea>
+      </div>
+      <!-- Pacemaker / défibrillateur et allergies (v95). Case décochée = « Pas de pacemaker / défibrillateur »,
+           « Pas d'allergie connue » dans le courrier initial. La case du pacemaker est la copie inverse de
+           #mosaic-pm-check (« Pas de PM », cochée par défaut), qui reste le champ enregistré et lu dans les
+           anciennes fiches : ne pas renommer ces id. -->
+      <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:10px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:240px">
+          <label class="flag-check"><input type="checkbox" id="pm-present" onchange="pmSaisie()"><span>Pacemaker / défibrillateur</span></label>
+          <input id="mosaic-pm-detail" type="text" placeholder="Type, précisions (centre de rythmologie prévenu…)" oninput="genereMosaic()" style="display:none;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;background:var(--pale);width:300px;max-width:100%">
+          <input type="checkbox" id="mosaic-pm-check" checked hidden>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:240px">
+          <label class="flag-check"><input type="checkbox" id="flag-allergie" onchange="toggleAllergie()"><span>Allergies</span></label>
+          <input id="allergie-detail" type="text" placeholder="Type d'allergie : pénicilline, iode, latex…" style="display:none;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;background:var(--pale);width:300px;max-width:100%">
+        </div>
       </div>
       <!-- Traitement oncologique en cours (v82) : molécules de la liste RadioSync + texte libre -->
       <div class="ctf-box" style="margin:12px 0 0">
@@ -1295,7 +1310,7 @@
     <h2 style="margin:0 0 4px">Courrier initial</h2>
     <p style="color:var(--muted);font-size:13px;margin:0 0 18px">
       Les paragraphes <b>libres</b> se saisissent ci-dessous ; les éléments repris de la Saisie
-      (sexe, indication, antécédents de radiothérapie, dose et technique, imagerie de fusion, organisation du suivi, pacemaker du Mosaic) et du template sont insérés à la génération, dans l'ordre du courrier type.
+      (sexe, indication, antécédents de radiothérapie, dose et technique, imagerie de fusion, organisation du suivi, pacemaker et allergies de la section 1) et du template sont insérés à la génération, dans l'ordre du courrier type.
       Les blocs du template sont éditables pour ajustement patient par patient.
     </p>
 
@@ -1359,16 +1374,8 @@
       <!-- Options PM / ATCD -->
       <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-start">
         <div style="display:flex;flex-direction:column;gap:6px">
-          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Pacemaker / PM</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-            <input type="checkbox" id="mosaic-pm-check" checked onchange="toggleMosaicPM();genereMosaic()">
-            <span>Pas de PM</span>
-          </label>
-          <div id="mosaic-pm-detail-wrap" style="display:none">
-            <input id="mosaic-pm-detail" type="text" placeholder="Précisions PM…"
-              style="font-family:'DM Sans',sans-serif;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--fg);outline:none;width:220px;"
-              oninput="genereMosaic()">
-          </div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Pacemaker / défibrillateur</label>
+          <span style="font-size:12px;color:var(--muted);font-style:italic">Lu depuis la section 1 — Identité</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px">
           <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">ATCD de radiothérapie</label>
@@ -1701,11 +1708,30 @@ function exportICS(fieldId, titre, description) {
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 // ── Mosaic ────────────────────────────────────────────────────────────────────
+// Pacemaker / défibrillateur (v95 : saisi dans la section 1). #mosaic-pm-check (« Pas de PM ») reste le champ
+// enregistré ; #pm-present en est l'inverse, affiché. toggleMosaicPM : fiche ouverte → case affichée.
 function toggleMosaicPM() {
-  var wrap = document.getElementById('mosaic-pm-detail-wrap');
-  var checked = document.getElementById('mosaic-pm-check').checked;
-  wrap.style.display = checked ? 'none' : 'block';
-  if (checked) document.getElementById('mosaic-pm-detail').value = '';
+  var present = !document.getElementById('mosaic-pm-check').checked;
+  document.getElementById('pm-present').checked = present;
+  document.getElementById('mosaic-pm-detail').style.display = present ? '' : 'none';
+}
+function pmSaisie() {
+  var present = document.getElementById('pm-present').checked;
+  document.getElementById('mosaic-pm-check').checked = !present;
+  if (!present) document.getElementById('mosaic-pm-detail').value = '';
+  toggleMosaicPM();
+  genereMosaic();
+}
+function pmTexte() {   // « présent (précisions) », ou '' s'il n'y a pas de pacemaker / défibrillateur
+  if (document.getElementById('mosaic-pm-check').checked) return '';
+  var d = (document.getElementById('mosaic-pm-detail').value || '').trim();
+  return 'présent' + (d ? ' (' + d + ')' : '');
+}
+// Allergies (v95) : case décochée = pas d'allergie connue ; cochée → type d'allergie
+function toggleAllergie() {
+  var oui = document.getElementById('flag-allergie').checked, d = document.getElementById('allergie-detail');
+  d.style.display = oui ? '' : 'none';
+  if (!oui) d.value = '';
 }
 
 function toggleMosaicATCD() {
@@ -1814,13 +1840,8 @@ function genereMosaic() {
     lines.push(imgLine2);
   }
 
-  // Ligne 4 : PM
-  if (gChked('mosaic-pm-check')) {
-    lines.push('pas de PM');
-  } else {
-    var pmDetail = gVal('mosaic-pm-detail');
-    lines.push('PM : ' + (pmDetail || '—'));
-  }
+  // Ligne 4 : pacemaker / défibrillateur (section 1)
+  lines.push(pmTexte() ? 'pacemaker / défibrillateur : ' + pmTexte() : 'pas de pacemaker / défibrillateur');
 
   // Ligne 5 : ATCD de rth (lu depuis section 1)
   var atcdRth = gVal('atcd-rth');
@@ -2829,8 +2850,11 @@ function genereCourrier(silent) {
   L.push('');
   rubrique('Antécédents', g('crc-atcd'));
   rubrique('Antécédents de radiothérapie', g('atcd-rth'));
-  var pmCase = document.getElementById('mosaic-pm-check');
-  rubrique('Pacemaker / défibrillateur', !pmCase || pmCase.checked ? 'non' : 'oui' + (g('mosaic-pm-detail') ? ' (' + g('mosaic-pm-detail') + ')' : ''));
+  // Pacemaker / défibrillateur puis allergies (v95, section 1)
+  if (pmTexte()) rubrique('Pacemaker / défibrillateur', pmTexte());
+  else { L.push('Pas de pacemaker / défibrillateur'); L.push(''); }
+  if (document.getElementById('flag-allergie').checked) rubrique('Allergies', g('allergie-detail') || '[type d\'allergie]');
+  else { L.push('Pas d\'allergie connue'); L.push(''); }
   rubrique('Traitement oncologique en cours', oncoTexte());
   rubrique('Traitements en cours', g('ttt-en-cours'));
   rubrique('Histoire de la maladie', g('crc-histoire'));
@@ -7930,6 +7954,7 @@ function resetForm() {
   document.getElementById('ec-calc-info').textContent = '';
   syncLibraryField();
   toggleMosaicPM();
+  toggleAllergie();
   document.getElementById('tox-history').value = '[]';
   document.getElementById('ctcae-fin-data').value = '[]';
   renderCtf();
@@ -9519,6 +9544,7 @@ function initFormulaire() {
   restoreImages();
   ['pathologie','corresp-inst'].forEach(toggleAutre);
   majIMC(true);
+  toggleMosaicPM(); toggleAllergie();   // pacemaker et allergies (section 1, v95)
   // Restaurer l'état des métastases et de l'imagerie de suivi (après réouverture d'une fiche sauvegardée)
   toggleMeta();
   toggleMetaAutre();
