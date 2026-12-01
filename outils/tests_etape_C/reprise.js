@@ -14,7 +14,10 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
     Object.keys(P).forEach(k => document.getElementById(k).value = P[k]); document.getElementById('sexe').value = 'F';
     // Données cliniques de l'ancienne fiche (2020) : seules les plus récentes doivent être reprises
     document.getElementById('pathologie').value = 'Sein'; document.getElementById('histologie').value = 'carcinome lobulaire';
-    document.getElementById('crc-atcd').value = 'HTA, diabète'; document.getElementById('crc-histoire').value = 'Histoire 2020'; });
+    document.getElementById('crc-atcd').value = 'HTA, diabète'; document.getElementById('crc-histoire').value = 'Histoire 2020';
+    // v96 : correspondant et poids anciens (remplacés par ceux de 2024), pacemaker noté seulement en 2020
+    document.getElementById('corresp-nom').value = 'Dr ANCIEN'; document.getElementById('crc-poids').value = '64';
+    document.getElementById('mosaic-pm-check').checked = false; document.getElementById('mosaic-pm-detail').value = 'pacemaker posé en 2019'; });
   const [dl] = await Promise.all([o.waitForEvent('download'), o.evaluate(() => sauvegarderFiche())]);
   await dl.saveAs(C.OUT + '/r1_old.html'); await o.close();
   await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette_40.html', fs.readFileSync(C.OUT + '/r1_old.html', 'utf8'));
@@ -25,9 +28,13 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
     ['Osseuse', 'Hépatique'].forEach(v => { document.querySelector('.meta-loc[value="' + v + '"]').checked = true; });
     const fausse = document.querySelector('.meta-loc[value="Tronc"]'); fausse.checked = true; fausse.value = 'Locus inconnu';   // localisation d'une autre version
     document.getElementById('cim10-data').value = JSON.stringify([{ c: 'C50.9', role: 'primitif', cible: false, prec: '', lib: 'sein' }, { c: 'C79.5', role: 'secondaire', cible: true, prec: '', lib: 'os' }]);
+    // v96 : hôpital absent de la liste actuelle (→ « Autre »), allergie
+    document.getElementById('corresp-inst').add(new Option('Clinique Lointaine')); document.getElementById('corresp-inst').value = 'Clinique Lointaine';
+    document.getElementById('flag-allergie').checked = true; toggleAllergie(); document.getElementById('allergie-detail').value = 'iode';
   });
   await C.ecrireM(g, 'fin de ttt faite/Fiche_R1_REPRISE_Yvette.html', await v2({ nom: 'REPRISE Yvette', dossier: 'R1', ddn: '1950-05-05', sexe: 'F', 'loc-hr': 'Rachis D8', 'dose-tot': '8', 'nb-seances': '1', 'date-debut': '2024-03-04', 'date-fin': '2024-03-04',
-    pathologie: 'Sein', histologie: 'carcinome canalaire', 'crc-histoire': 'Histoire 2024' }));
+    pathologie: 'Sein', histologie: 'carcinome canalaire', 'crc-histoire': 'Histoire 2024',
+    'corresp-nom': 'Dr RECENT', 'crc-taille': '163', 'crc-poids': '61', 'ec-poids': '58.5' }));
   await g.reload();
   await C.ecrireM(g, 'sans ttt/Fiche_Z5_ZETA_Zoe.html', await v2({ nom: 'ZETA Zoé', dossier: 'Z5', ddn: '1970-01-01', 'date-consult': '2025-06-01' }));
   await g.reload();
@@ -68,6 +75,17 @@ const versHttp = u => u.replace('file:///M:/patients/', base);
   ok(cl.meta && cl.locs === 'Hépatique|Osseuse|Locus inconnu', 'Formulaire : métastases reprises, valeur inconnue dans « Autre » (' + cl.locs + ')');
   ok(cl.cim.length === 2 && cl.cim[1].c === 'C79.5' && cl.cim.every(x => !x.cible), 'Formulaire : codage CIM-10 repris, code cible à choisir');
   ok(cl.atcd === 'HTA, diabète' && cl.hist === 'Histoire 2024', 'Formulaire : courrier initial — antécédents (seule fiche qui les a) et histoire la plus récente');
+  const v96 = await f.evaluate(() => ({ cn: document.getElementById('corresp-nom').value, ci: document.getElementById('corresp-inst').value,
+    co: document.getElementById('corresp-inst-autre').value, coVu: getComputedStyle(document.getElementById('corresp-inst-autre')).display !== 'none',
+    taille: document.getElementById('crc-taille').value, poids: document.getElementById('crc-poids').value, imc: document.getElementById('crc-imc').value,
+    pm: document.getElementById('pm-present').checked, pmd: document.getElementById('mosaic-pm-detail').value,
+    al: document.getElementById('flag-allergie').checked, ald: document.getElementById('allergie-detail').value,
+    alVu: getComputedStyle(document.getElementById('allergie-detail')).display !== 'none' }));
+  ok(v96.cn === 'Dr RECENT' && v96.ci === 'Autre' && v96.co === 'Clinique Lointaine' && v96.coVu, 'Formulaire v96 : correspondant le plus récent, hôpital inconnu de la liste mis dans « Autre » (' + JSON.stringify([v96.cn, v96.ci, v96.co]) + ')');
+  ok(v96.taille === '163' && v96.poids === '58.5' && v96.imc === '22,0', 'Formulaire v96 : taille et poids les plus récents (poids du CR en cours), IMC recalculé (' + [v96.taille, v96.poids, v96.imc].join(' / ') + ')');
+  ok(v96.pm && v96.pmd === 'pacemaker posé en 2019', 'Formulaire v96 : pacemaker / défibrillateur repris (noté dans l\'ancienne fiche v77) avec ses précisions');
+  ok(v96.al && v96.ald === 'iode' && v96.alVu, 'Formulaire v96 : allergie reprise, ligne affichée');
+  ok((f._dialogs || []).some(d => /Correspondant, taille, poids, pacemaker, allergies : correspondant, taille, poids, pacemaker \/ défibrillateur, allergies repris \(taille et poids à vérifier\)/.test(d)), 'Formulaire v96 : message de reprise');
   ok((f._dialogs || []).some(d => /Indication : pathologie, histologie, statut métastatique .*codage CIM-10/.test(d) && /Courrier initial : antécédents et histoire de la maladie repris/.test(d)), 'Formulaire : message de reprise complet');
   ok(!r.lien && r.url === '', 'Formulaire : pas encore enregistré, adresse nettoyée (recharger ne refait pas la reprise)');
   ok((f._dialogs || []).some(d => /Complétez le nouveau traitement/.test(d)), 'Formulaire : message final');
