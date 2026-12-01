@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v95)</title>
-<meta name="formulaire-rt-version" content="95">
+<title>Fiche Patient — Radiothérapie (v96)</title>
+<meta name="formulaire-rt-version" content="96">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -8368,6 +8368,13 @@ function repriseLireFiche(html, nomFichier) {
   // Courrier initial
   f.crcAtcd = val('crc-atcd').trim();
   f.crcHistoire = val('crc-histoire').trim();
+  // v96 : correspondant, taille et poids (le plus récent : CR en cours, sinon courrier initial),
+  // pacemaker / défibrillateur (« Pas de PM » décoché ; case absente des très anciennes fiches = rien), allergies
+  f.corresp = { nom: val('corresp-nom'), inst: val('corresp-inst'), instAutre: val('corresp-inst-autre') };
+  f.taille = val('crc-taille');
+  f.poids = val('ec-poids') || val('crc-poids');
+  f.pm = val('mosaic-pm-check') === false ? { detail: val('mosaic-pm-detail') } : null;
+  f.allergie = val('flag-allergie') === true ? { detail: val('allergie-detail') } : null;
   return f;
 }
 
@@ -8498,6 +8505,42 @@ function repriseTraiter(lues, noms, conseil, suivi) {
       reprisCrc.push('traitements en cours (consultation de suivi du ' + fmtDate(suivi.tttActuelDate) + ')');
     }
 
+    // v96 : correspondant, taille, poids, pacemaker / défibrillateur, allergies — fiche la plus récente
+    // qui les renseigne, champs vides (ou cases décochées) seulement
+    var reprisAutres = [];
+    function dernierAvec(fn) { for (var i = fiches.length - 1; i >= 0; i--) if (fn(fiches[i])) return fiches[i]; return null; }
+    var fc = dernierAvec(function(f) { return f.corresp && (f.corresp.nom || f.corresp.inst); });
+    if (fc) {
+      var cn = document.getElementById('corresp-nom'), ci = document.getElementById('corresp-inst'), co = document.getElementById('corresp-inst-autre');
+      var prisC = false;
+      if (cn && !cn.value.trim() && fc.corresp.nom) { cn.value = fc.corresp.nom; prisC = true; }
+      if (ci && !ci.value && fc.corresp.inst) {
+        var connu = Array.prototype.some.call(ci.options, function(o) { return (o.value || o.text) === fc.corresp.inst; });
+        if (connu) { ci.value = fc.corresp.inst; if (fc.corresp.inst === 'Autre') co.value = fc.corresp.instAutre; }
+        else { ci.value = 'Autre'; co.value = fc.corresp.inst; }   // hôpital inconnu de cette version
+        toggleAutre('corresp-inst'); prisC = true;
+      }
+      if (prisC) { reprisAutres.push('correspondant'); if (typeof refreshSuiviHints === 'function') refreshSuiviHints(); }
+    }
+    var tEl = document.getElementById('crc-taille'), pEl = document.getElementById('crc-poids');
+    var ft = dernierAvec(function(f) { return f.taille; }), fp = dernierAvec(function(f) { return f.poids; });
+    if (tEl && !tEl.value && ft) { tEl.value = ft.taille; reprisAutres.push('taille'); }
+    if (pEl && !pEl.value && fp) { pEl.value = fp.poids; reprisAutres.push('poids'); }
+    majIMC(true);
+    var fpm = dernierAvec(function(f) { return f.pm; });
+    if (fpm && document.getElementById('mosaic-pm-check').checked) {
+      document.getElementById('mosaic-pm-check').checked = false;
+      document.getElementById('mosaic-pm-detail').value = fpm.pm.detail || '';
+      toggleMosaicPM();
+      reprisAutres.push('pacemaker / défibrillateur');
+    }
+    var fal = dernierAvec(function(f) { return f.allergie; });
+    if (fal && !document.getElementById('flag-allergie').checked) {
+      document.getElementById('flag-allergie').checked = true; toggleAllergie();
+      document.getElementById('allergie-detail').value = fal.allergie.detail || '';
+      reprisAutres.push('allergies');
+    }
+
     // Ré-irradiation : bloc EQD2 pré-rempli avec le traitement le plus récent
     var dernier = null;
     for (var j = fiches.length - 1; j >= 0 && !dernier; j--) if (fiches[j].lignes.length) dernier = fiches[j];
@@ -8520,6 +8563,7 @@ function repriseTraiter(lues, noms, conseil, suivi) {
       '• Indication : ' + (reprisInd.length ? reprisInd.join(', ') + ' repris' : 'rien repris') + '.\n' +
       '• Courrier initial : ' + (reprisCrc.length ? (reprisCrc.length > 1 ? reprisCrc.slice(0, -1).join(', ') + ' et ' : '') + reprisCrc[reprisCrc.length - 1] + ' repris (à mettre à jour)' : 'rien repris') + '.\n' +
       (suivi ? '• Fiche de suivi du patient lue (' + suivi.fichier + ') : ' + (suivi.nbLignes ? suivi.nbLignes + ' ligne' + (suivi.nbLignes > 1 ? 's' : '') + ' ajoutée' + (suivi.nbLignes > 1 ? 's' : '') + ' à l\'histoire de la maladie (radiothérapie et consultations de suivi)' : 'rien à ajouter à l\'histoire de la maladie') + '.\n' : '') +
+      '• Correspondant, taille, poids, pacemaker, allergies : ' + (reprisAutres.length ? reprisAutres.join(', ') + ' repris (taille et poids à vérifier)' : 'rien repris') + '.\n' +
       '• « Nouveau patient » décoché.' + msgReirr +
       (illisibles.length ? '\n\nNon reconnue(s) :\n' + illisibles.join('\n') : '') +
       '\n\n' + (conseil || 'Vérifiez avant de sauvegarder.'));
