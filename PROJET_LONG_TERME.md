@@ -449,6 +449,15 @@ Outil d'avant l'étape C, alors en pause. Il fonctionnait (aucune erreur), mais 
 
 **Tests** : `outils/tests_suivi/suivi.js` (38 vérifications, patient fictif, heure de Paris).
 
+### Fiche patient v10 : suivi créé à la clôture, prochain RDV de radiothérapie (05/12/2026)
+
+Demande de l'utilisateur : pouvoir créer la fiche de suivi de certains patients au moment de la fin de traitement, avant le classement ; voir le prochain RDV **de radiothérapie**, pas seulement le prochain RDV quel qu'il soit. Choix de l'utilisateur (05/12/2026) :
+
+- **Récap, bloc « Clôture »** : bouton facultatif « 🩺 Créer le suivi » (entre « Copier la ligne Excel » et « Classer », sans bloquer le classement). Le fichier de suivi est **créé aussitôt** dans `fiches patients\`, avec les RDV de la section 6 : le patient apparaît dans la liste des suivis avant toute consultation. Le bouton devient ensuite « 🩺 Ouvrir le suivi ». Patient déjà suivi : son suivi est rouvert, pas de doublon.
+- **Liste des suivis** : nouvelle colonne « Prochain RDV radiothérapie » à côté de « Prochaine échéance » (tout RDV) ; tri inchangé (prochaine échéance). Pas de RDV de radiothérapie : simple tiret, sans alerte.
+- **Card « Suite prévue »** : ligne « Prochain RDV en radiothérapie : … » en tête, puis tous les RDV prévus.
+- RDV de radiothérapie = interlocuteur « Radiothérapie » (section 6 du Formulaire, ou échéances d'une consultation de suivi).
+
 ### Fiche patient v9 : rubriques et courrier selon le courrier type de l'utilisateur (13/11/2026)
 
 Retour de l'utilisateur après essai de la v8 sur M: : « les éléments fonctionnent bien ». Il a fourni un **courrier type de consultation de surveillance**, avec la source de chaque élément. La Fiche patient est réorganisée pour le suivre.

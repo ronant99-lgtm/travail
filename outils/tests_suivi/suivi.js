@@ -1,4 +1,4 @@
-// Fiche patient v9 (suivi) : ouverture depuis RT.html, préparation, consultation, courrier (courrier type du 13/11/2026),
+// Fiche patient v10 (suivi) : ouverture depuis RT.html, préparation, consultation, courrier (courrier type du 13/11/2026),
 // enregistrement direct dans M:\patients\fiches patients, anciennes fiches patients (v7).
 // Lancer depuis la racine du dépôt :  NODE_PATH=<…>/node_modules node outils/tests_suivi/suivi.js
 // Patients FICTIFS uniquement. Navigateur à l'heure de Paris.
@@ -251,6 +251,62 @@ const ecrit = p => p.evaluate(() => enregistrer().then(() => M.chaine));
   const [dl2] = await Promise.all([g.waitForEvent('download'), g.evaluate(() => exportICS('date-sd', 'Scanner dosimétrique', 'Scanner dosimétrique (planification RT)'))]);
   const ics2 = fs.readFileSync(await dl2.path(), 'utf8');
   ok(/SUMMARY:Scanner dosimétrique · S100 S\.P\.\r\n/.test(ics2) && !/Paul/.test(ics2) && !/ningiome/.test(ics2), 'Formulaire : rendez-vous Outlook sans nom complet ni indication');
+
+  // ── 10. Clôture dans RT.html : « 🩺 Créer le suivi » (v10), prochain RDV de radiothérapie ──
+  // Fiche terminée, section 6 : oncologue d'abord, puis radiothérapie avec IRM
+  const Y = 'en cours/Fiche_S300_CLOTURE_Marc.html', SY = 'fiches patients/Suivi_S300_CLOTURE_Marc.html';
+  await g.reload();
+  await C.ecrireM(g, Y, await g.evaluate(() => {
+    const P = { nom: 'CLOTURE Marc', dossier: 'S300', ddn: '1958-07-01', sexe: 'M', 'date-sd': '2026-10-01', 'date-debut': '2026-10-12', 'date-fin': '2026-11-20', 'loc-hr': 'Prostate', 'dose-tot': '60', 'nb-seances': '20',
+      s6m: '2027-01-10', 's1-interlocuteur': 'correspondant', s12m: '2027-03-15', 's2-interlocuteur': 'radiotherapie', 's2-imagerie': 'irm', 's2-delai': '4' };
+    Object.keys(P).forEach(k => { document.getElementById(k).value = P[k]; }); autoNiveauxDoses(); return ficheV2(serialiserDonnees(null));
+  }));
+  const r2 = await ctx.newPage(); C.suivre(r2, errs, 'RT2');
+  await r2.goto(base + 'RT.html'); await r2.waitForFunction(() => document.querySelector('.patient-card .rt-cloture'), null, { timeout: 15000 });
+  const carte = '.patient-card:has-text("CLOTURE Marc")';
+  ok(await r2.locator(carte + ' .rt-cloture button:has-text("🩺 Créer le suivi")').count() === 1 && await r2.locator('.patient-card:has-text("CLOTURE Marc") .rt-cloture button:has-text("Ouvrir le suivi")').count() === 0,
+    'RT.html, clôture : bouton « 🩺 Créer le suivi » (pas encore de suivi)');
+  await r2.evaluate(() => { window._urls = []; window.open = x => { window._urls.push(x); return null; }; });
+  await r2.locator(carte + ' .rt-cloture button:has-text("🩺 Créer le suivi")').evaluate(e => e.click());
+  const uC = (await r2.evaluate(() => window._urls))[0] || '';
+  ok(/FICHE_PATIENT\.html\?fiches=en%20cours%2FFiche_S300_CLOTURE_Marc\.html&creer=1$/.test(uC), '« Créer le suivi » → ' + uC.replace(/^.*\//, ''));
+  const f3 = await ctx.newPage(); C.suivre(f3, errs, 'FP6');
+  await f3.goto(versHttp(uC)); await pret(f3);
+  await f3.waitForFunction(() => M.lien && !M.sale, null, { timeout: 8000 });
+  liste = await C.listerM(f3);
+  ok(liste.includes(SY) && /suivi=fiches%20patients%2FSuivi_S300_CLOTURE_Marc\.html/.test(f3.url()), 'fichier de suivi créé aussitôt, sans saisie : ' + SY);
+  ok((await C.lireM(f3, Y)).texte.length > 0 && await f3.evaluate(() => D.suivi.length === 0), 'aucune consultation inventée ; la fiche de traitement n\'est que lue');
+  const card = (await f3.textContent('#prep-echeances')).replace(/\s+/g, ' ');
+  ok(/^Prochain RDV en radiothérapie : 15\/03\/2027 — RDV 4 mois — Radiothérapie \+ IRM/.test(card) && /10\/01\/2027 — RDV — Correspondant/.test(card),
+    'card « Suite prévue » : prochain RDV de radiothérapie en tête, puis tous les RDV (' + card + ')');
+  await f3.screenshot({ path: C.OUT + '/suivi_6_cloture.png', fullPage: true });
+  await f3.close();
+  await r2.evaluate(() => relireFiches());
+  ok(await r2.locator(carte + ' .rt-cloture button:has-text("🩺 Ouvrir le suivi")').count() === 1, 'RT.html relu : le bouton devient « 🩺 Ouvrir le suivi »');
+  await r2.locator(carte + ' .rt-cloture button:has-text("🩺 Ouvrir le suivi")').evaluate(e => e.click());
+  const uO = (await r2.evaluate(() => window._urls))[1] || '';
+  ok(/\?fiches=en%20cours%2FFiche_S300_CLOTURE_Marc\.html$/.test(uO), '« Ouvrir le suivi » → sans création (' + uO.replace(/^.*\//, '') + ')');
+  await r2.screenshot({ path: C.OUT + '/suivi_7_rt_cloture.png', fullPage: true });
+  await r2.close();
+  // creer=1 pour un patient qui a déjà un suivi : rouvert, pas de doublon
+  const f4 = await ctx.newPage(); C.suivre(f4, errs, 'FP7');
+  await f4.goto(base + 'FICHE_PATIENT.html?fiches=' + encodeURIComponent('fin de ttt faite/Fiche_S100_SUIVI_Paul_2.html') + '&creer=1'); await pret(f4); await f4.waitForTimeout(600);
+  liste = await C.listerM(f4);
+  ok(liste.filter(n => /^fiches patients\/Suivi_S100/.test(n)).length === 1 && /Suivi_S100_SUIVI_Paul\.html/.test(f4.url()), 'creer=1 pour un patient déjà suivi : suivi existant rouvert, pas de doublon');
+  ok(await f4.evaluate(() => planEstRT({ motif: 'RDV 3 mois — Radiothérapie + IRM' }) && planEstRT({ motif: 'RDV — Radiothérapie' }) && !planEstRT({ motif: 'RDV — Correspondant' }) && !planEstRT({ rt: false, motif: 'RDV — Radiothérapie' })),
+    'ancienne copie sans repère : RDV de radiothérapie reconnu à son libellé');
+  // Liste des suivis : colonne « Prochain RDV radiothérapie »
+  await f4.goto(base + 'FICHE_PATIENT.html'); await pret(f4); await f4.waitForTimeout(300);
+  const ent = await f4.$$eval('#liste-zone thead th', t => t.map(x => x.textContent));
+  const ligne = (await f4.textContent('#liste-zone tr.clic:has-text("CLOTURE Marc")')).replace(/\s+/g, ' ');
+  const cellules = await f4.$$eval('#liste-zone tr.clic', trs => trs.map(tr => [...tr.children].map(td => td.textContent.trim())));
+  const cm = cellules.find(c => /CLOTURE Marc/.test(c[0])) || [];
+  ok(ent[4] === 'Prochain RDV radiothérapie' && /10\/01\/2027/.test(cm[3]) && !/15\/03/.test(cm[3]) && /15\/03\/2027/.test(cm[4]) && /IRM/.test(cm[4]),
+    'liste : « Prochaine échéance » 10/01/2027 (oncologue), « Prochain RDV radiothérapie » 15/03/2027 (' + ligne + ')');
+  const ca = cellules.find(c => /AUTRE Anne/.test(c[0])) || [];
+  ok(ca[4] === '' || ca[4] === '—', 'patient perdu de vue ou sans RDV de radiothérapie : rien d\'alarmant (« ' + ca[4] + ' »)');
+  await f4.screenshot({ path: C.OUT + '/suivi_8_liste_rt.png', fullPage: true });
+  await f4.close();
 
   console.log('\nERREURS JS :', errs);
   console.log(echecs || errs.length ? '\n❌ ' + echecs + ' échec(s)' : '\n✅ Tout est conforme');

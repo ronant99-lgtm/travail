@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche patient — Suivi de radiothérapie (v9)</title>
-<meta name="fiche-patient-version" content="9">
+<title>Fiche patient — Suivi de radiothérapie (v10)</title>
+<meta name="fiche-patient-version" content="10">
 <style>
   :root {
     --navy:   #0D2137;
@@ -224,6 +224,8 @@
   .aide { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
   .ech-ligne { font-size: 13px; padding: 3px 0; }
   .ech-ligne.retard { color: var(--red); font-weight: 600; }
+  .ech-rt { font-size: 13px; padding: 6px 10px; margin-bottom: 6px; border-radius: 6px; background: #E8F0FB; border-left: 3px solid #1F5FA8; }
+  .ech-rt.retard { background: #FDECEC; border-left-color: var(--red); color: var(--red); }
   textarea.grand { min-height: 90px; }
   a.reprendre { color: var(--mid); text-decoration: none; margin-left: 6px; white-space: nowrap; }
   a.reprendre:hover { text-decoration: underline; }
@@ -262,7 +264,7 @@
   <div class="card">
     <h2>Patients suivis</h2>
     <p class="aide" style="margin-bottom:12px">Fiches de suivi du dossier <b>M:\patients\fiches patients</b>, la prochaine échéance en premier.
-      Pour suivre un nouveau patient : dans <b>RT.html</b>, « 🔎 Patient déjà traité », puis « 🩺 Suivi de ce patient ».</p>
+      Pour suivre un nouveau patient : dans <b>RT.html</b>, « 🩺 Créer le suivi » à la clôture d'un traitement terminé, ou « 🔎 Patient déjà traité », puis « 🩺 Suivi de ce patient ».</p>
     <input id="liste-filtre" type="search" placeholder="Filtrer : nom ou n° de dossier…" oninput="rendreListe()" style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font:inherit;margin-bottom:12px">
     <div id="liste-zone" class="empty">Lecture…</div>
   </div>
@@ -592,7 +594,7 @@ function parseFicheTraitement(htmlText, filename) {
     var gv = val(row[2] + '-imagerie');
     var imagerie = gv === 'autre' ? ('+ ' + (val(row[2] + '-imagerie-autre') || 'imagerie')) : (IMG_LABELS[gv] || '');
     var motif = 'RDV' + (delai ? ' ' + delai : '') + (interlocuteur ? ' — ' + interlocuteur : '') + (imagerie ? ' ' + imagerie : '');
-    suiviPlan.push({ date: date, statut: statut, motif: motif });
+    suiviPlan.push({ date: date, statut: statut, motif: motif, rt: iv === 'radiotherapie' });
   });
 
   var schemas = [];
@@ -815,20 +817,24 @@ function echeancesEnVigueur(d) {
   if (e) {
     e.echeances.forEach(function(ech, i) {
       if (ech && ech.date && ech.statut !== 'Annulé' && ech.statut !== 'Fait')
-        liste.push({ date: ech.date, motif: echLibelle(ech, i), entree: e.id, idx: i });
+        liste.push({ date: ech.date, motif: echLibelle(ech, i), entree: e.id, idx: i, rt: ech.interlocuteur === 'radiotherapie' });
     });
     return { origine: 'consultation du ' + fmtDate(e.date), liste: tri(liste) };
   }
   var dc = derniereConsultation(d), dern = dc ? dc.date : '';
   var ts = d.traitements.slice().sort(function(a, b) { return tttDate(a) < tttDate(b) ? -1 : 1; }), t = ts[ts.length - 1];
   if (t) (t.suiviPlan || []).forEach(function(p) {
-    if (p.date && p.statut !== 'Fait' && p.statut !== 'Annulé' && p.date > dern) liste.push({ date: p.date, motif: p.motif || '' });
+    if (p.date && p.statut !== 'Fait' && p.statut !== 'Annulé' && p.date > dern) liste.push({ date: p.date, motif: p.motif || '', rt: planEstRT(p) });
   });
   return { origine: liste.length ? 'fiche de traitement' + (t.dateFin ? ' (fin le ' + fmtDate(t.dateFin) + ')' : '') : '', liste: tri(liste) };
   function tri(l) { return l.sort(function(a, b) { return a.date < b.date ? -1 : 1; }); }
 }
-function prochaineEcheance(d) {
-  var l = echeancesEnVigueur(d).liste, auj = todayISO();
+// Ligne de la section 6 d'une fiche avec « Radiothérapie » pour interlocuteur. Copies enregistrées
+// avant la v10 (sans « rt ») : reconnue à son libellé « RDV 3 mois — Radiothérapie + IRM ».
+function planEstRT(p) { return p.rt != null ? !!p.rt : /—\s*Radiothérapie(\s|$)/.test(p.motif || ''); }
+// Prochain rendez-vous (seulement de radiothérapie si rtSeul) : le 1er à venir, sinon le 1er dépassé (late)
+function prochaineEcheance(d, rtSeul) {
+  var l = echeancesEnVigueur(d).liste.filter(function(x) { return !rtSeul || x.rt; }), auj = todayISO();
   var futures = l.filter(function(x) { return x.date >= auj; });
   if (futures.length) return futures[0];
   if (l.length) return Object.assign({ late: true }, l[0]);
@@ -1156,8 +1162,8 @@ function voile(texte, boutons) {
 // OUVERTURE
 // ══════════════════════════════════════════════════════════════════════════════
 function parametres() {
-  try { var q = new URLSearchParams(location.search); return { suivi: q.get('suivi') || '', fiches: q.getAll('fiches').filter(Boolean) }; }
-  catch (e) { return { suivi: '', fiches: [] }; }
+  try { var q = new URLSearchParams(location.search); return { suivi: q.get('suivi') || '', fiches: q.getAll('fiches').filter(Boolean), creer: q.get('creer') === '1' }; }
+  catch (e) { return { suivi: '', fiches: [], creer: false }; }
 }
 async function demarrer() {
   var racine = await mRacine(false);
@@ -1173,7 +1179,7 @@ async function demarrer() {
   var p = parametres();
   try {
     if (p.suivi) await ouvrirSuivi(p.suivi, []);
-    else if (p.fiches.length) await ouvrirPourFiches(p.fiches);
+    else if (p.fiches.length) await ouvrirPourFiches(p.fiches, p.creer);
     else await ouvrirListe();
   } catch (e) { voile('Ouverture impossible : ' + ((e && e.message) || e), [['Tous les suivis', allerListe]]); }
 }
@@ -1191,7 +1197,9 @@ async function ouvrirSuivi(chemin, fichesEnPlus) {
   afficherSuivi();
 }
 // Depuis RT.html (« 🩺 Suivi de ce patient ») : fiches de traitement du patient
-async function ouvrirPourFiches(chemins) {
+// creer (« 🩺 Créer le suivi » de la clôture dans RT.html) : le fichier de suivi est écrit aussitôt,
+// pour que le patient figure dans la liste des suivis avant toute consultation.
+async function ouvrirPourFiches(chemins, creer) {
   D = donneesVides(); M.lien = null; M.sale = false; M.etat = ''; M.heure = null;
   var b = await rafraichirTraitements(chemins);
   if (identiteVide(D.identite)) {
@@ -1203,9 +1211,17 @@ async function ouvrirPourFiches(chemins) {
     + b.ecartes.map(function(t) { return '• ' + t.fichierSource + ' — ' + t.nom + ' (n° ' + (t.dossier || '?') + ')'; }).join('\n'));
   // Ce patient a-t-il déjà un suivi ?
   var existants = (await listerSuivis(M.racine)).filter(function(s) { return memePatient(s.donnees.identite, D.identite); });
-  if (existants.length) { await ouvrirSuivi(existants[0].chemin, chemins); return; }
+  if (existants.length) {
+    await ouvrirSuivi(existants[0].chemin, chemins);
+    if (creer) toast('Ce patient avait déjà un suivi : il est ouvert.');
+    return;
+  }
   adresse('');
   afficherSuivi();
+  if (creer) {
+    modifie(); await enregistrer();
+    if (M.lien && !M.sale) toast('Suivi créé : M:\\patients\\' + M.lien.chemin.split('/').join('\\'));
+  }
 }
 function afficherSuivi() {
   voile(null);
@@ -1236,7 +1252,7 @@ function rendreListe() {
   var zone = document.getElementById('liste-zone'), q = normNomId(document.getElementById('liste-filtre').value), auj = todayISO();
   var lignes = LISTE.map(function(s) {
     var d = s.donnees, ech = prochaineEcheance(d), der = derniereConsultation(d);
-    return { s: s, d: d, ech: ech, der: der, cle: d.identite.statutVital !== 'vivant' ? '9' : (ech ? (ech.late ? '0' : '1') + ech.date : '8') };
+    return { s: s, d: d, ech: ech, echRT: prochaineEcheance(d, true), der: der, cle: d.identite.statutVital !== 'vivant' ? '9' : (ech ? (ech.late ? '0' : '1') + ech.date : '8') };
   }).filter(function(x) {
     if (!q) return true;
     var cible = ' ' + normNomId(x.d.identite.nom) + ' ' + normDossier(x.d.identite.dossier) + ' ';
@@ -1245,14 +1261,15 @@ function rendreListe() {
   if (!LISTE.length) { zone.className = 'empty'; zone.innerHTML = 'Aucun suivi pour l\'instant dans « ' + esc(DOSSIER_SUIVIS) + ' ».'; return; }
   if (!lignes.length) { zone.className = 'empty'; zone.textContent = 'Aucun suivi ne correspond.'; return; }
   zone.className = '';
-  zone.innerHTML = '<table class="liste"><thead><tr><th>Patient</th><th>N° dossier</th><th>Dernière consultation</th><th>Prochaine échéance</th><th></th></tr></thead><tbody>'
+  zone.innerHTML = '<table class="liste"><thead><tr><th>Patient</th><th>N° dossier</th><th>Dernière consultation</th><th>Prochaine échéance</th><th>Prochain RDV radiothérapie</th><th></th></tr></thead><tbody>'
     + lignes.map(function(x) {
         var idt = x.d.identite, st = idt.statutVital === 'decede' ? '<span class="pill pill-red">Décédé</span>' : idt.statutVital === 'pdv' ? '<span class="pill pill-gray">Perdu de vue</span>' : '';
-        var ech = x.ech ? '<span class="pill ' + (x.ech.late ? 'pill-red' : 'pill-amber') + '">' + (x.ech.late ? '⚠ dépassée : ' : '') + esc(fmtDate(x.ech.date)) + '</span> <span style="color:var(--muted);font-size:12px">' + esc(x.ech.motif) + '</span>'
-                        : '<span style="color:var(--muted)">aucune</span>';
+        var echTxt = function(e, motif) { return '<span class="pill ' + (e.late ? 'pill-red' : 'pill-amber') + '">' + (e.late ? '⚠ dépassée : ' : '') + esc(fmtDate(e.date)) + '</span>' + (motif ? ' <span style="color:var(--muted);font-size:12px">' + esc(e.motif) + '</span>' : ''); };
+        var ech = x.ech ? echTxt(x.ech, true) : '<span style="color:var(--muted)">aucune</span>';
+        var echRT = x.echRT ? echTxt(x.echRT, x.echRT.motif !== 'Radiothérapie') : '<span style="color:var(--muted)">—</span>';
         return '<tr class="clic" data-chemin="' + esc(x.s.chemin) + '"><td><b>' + esc(idt.nom) + '</b></td><td>' + esc(idt.dossier) + '</td><td>'
           + (x.der ? esc(fmtDate(x.der.date)) + (x.der.reponse ? ' · ' + esc(REP_LABELS[x.der.reponse] || x.der.reponse) : '') : '<span style="color:var(--muted)">—</span>')
-          + '</td><td>' + (idt.statutVital === 'vivant' ? ech : '') + '</td><td>' + st + (x.s.ancien ? ' <span class="pill pill-gray" title="Ancienne fiche patient (v7 ou avant)">ancien format</span>' : '') + '</td></tr>';
+          + '</td><td>' + (idt.statutVital === 'vivant' ? ech : '') + '</td><td>' + (idt.statutVital === 'vivant' ? echRT : '') + '</td><td>' + st + (x.s.ancien ? ' <span class="pill pill-gray" title="Ancienne fiche patient (v7 ou avant)">ancien format</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
   zone.querySelectorAll('tr.clic').forEach(function(tr) {
     tr.onclick = function() { location.href = location.pathname + '?suivi=' + encodeURIComponent(tr.getAttribute('data-chemin')); };
@@ -1465,9 +1482,10 @@ function renderPreparation() {
   zd.innerHTML = e ? entreeHTML(e, true) : '<span style="color:var(--muted)">Aucune consultation de suivi enregistrée.</span>';
 
   // Suite prévue
-  var ev = echeancesEnVigueur(D), ze = document.getElementById('prep-echeances'), auj = todayISO();
+  var ev = echeancesEnVigueur(D), ze = document.getElementById('prep-echeances'), auj = todayISO(), rt = prochaineEcheance(D, true);
   ze.innerHTML = ev.liste.length
-    ? ev.liste.map(function(x) { return '<div class="ech-ligne' + (x.date < auj ? ' retard' : '') + '">' + (x.date < auj ? '⚠ ' : '📅 ') + esc(fmtDate(x.date)) + (x.motif ? ' — ' + esc(x.motif) : '') + (x.date < auj ? ' (date dépassée)' : '') + '</div>'; }).join('')
+    ? (rt ? '<div class="ech-rt' + (rt.late ? ' retard' : '') + '">Prochain RDV en radiothérapie : ' + (rt.late ? '⚠ ' : '') + '<b>' + esc(fmtDate(rt.date)) + '</b>' + (rt.motif ? ' — ' + esc(rt.motif) : '') + (rt.late ? ' (date dépassée)' : '') + '</div>' : '')
+      + ev.liste.map(function(x) { return '<div class="ech-ligne' + (x.date < auj ? ' retard' : '') + '">' + (x.date < auj ? '⚠ ' : '📅 ') + esc(fmtDate(x.date)) + (x.motif ? ' — ' + esc(x.motif) : '') + (x.date < auj ? ' (date dépassée)' : '') + '</div>'; }).join('')
       + '<div class="source">prévu à la ' + esc(ev.origine) + '</div>'
     : '<span style="color:var(--muted)">Aucune échéance planifiée.</span>';
 

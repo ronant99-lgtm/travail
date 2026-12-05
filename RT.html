@@ -1760,6 +1760,8 @@ function renderCard(p) {
           <label><input type="checkbox" ${p._clotureCourrier ? 'checked' : ''} onchange="setCloture('${p.id}','_clotureCourrier',this.checked,this)"> Courrier de fin dicté</label>
           <label><input type="checkbox" ${p._clotureExcel ? 'checked' : ''} onchange="setCloture('${p.id}','_clotureExcel',this.checked,this)"> Ligne Excel faite</label>
           <button onclick="copierLigneExcel('${p.id}',this)" title="Ligne pour post cslt.xlsx, recalculée depuis la fiche">📋 Copier la ligne Excel</button>
+          ${aUnSuivi(p) ? `<button onclick="suiviCloture('${p.id}')" title="Fiche patient de ce patient (dossier « ${escHtml(DOSSIER_SUIVIS)} »)">🩺 Ouvrir le suivi</button>`
+            : `<button onclick="suiviCloture('${p.id}')" title="Facultatif : crée la fiche de suivi de ce patient dans « ${escHtml(DOSSIER_SUIVIS)} », avec les rendez-vous de la section 6. Il apparaîtra dans « 🩺 Suivis ».">🩺 Créer le suivi</button>`}
           <button class="btn-classer" ${p._clotureCourrier && p._clotureExcel ? '' : 'disabled'} onclick="classerPatient('${p.id}')">📁 Classer → ${escHtml(DOSSIER_CLOS)}</button>
         </div>` : ''}
       </div>
@@ -2952,7 +2954,7 @@ function afficherDetailsLecture() {
 async function relireFiches() {
   if (!DIR) return;
   statut('Lecture des fiches…', 'encours');
-  try { synchroniser(await lireRacine()); await lireSansSuite(); await ecrireIndex(); statut('À jour · ' + resumeLecture(), 'ok'); }
+  try { await lireNomsSuivis(); synchroniser(await lireRacine()); await lireSansSuite(); await ecrireIndex(); statut('À jour · ' + resumeLecture(), 'ok'); }
   catch (e) { statut('Erreur de lecture', 'erreur'); bandeau('⛔ Lecture de M:\\patients impossible : ' + (e.message || e)); }
 }
 
@@ -3191,6 +3193,31 @@ async function sousDossierPatients(nom) {
 }
 
 // ── Clôture : checklist + « Classer » ──
+// Suivi après radiothérapie (Fiche patient) : facultatif, créé ici avant le classement.
+// RT.html ne fait que lire les NOMS des fichiers de « fiches patients » (Suivi_<dossier>_<Nom>.html) ;
+// la Fiche patient vérifie elle-même si le patient a déjà un suivi (même sous un autre nom) et l'ouvre alors.
+var DOSSIER_SUIVIS = 'fiches patients';
+var SUIVIS_NOMS = [];
+async function lireNomsSuivis() {
+  var noms = [];
+  try {
+    var dir = await sousDossierPatients(DOSSIER_SUIVIS);
+    for await (var e of dir.values()) if (e.kind === 'file') noms.push(e.name.toLowerCase());
+  } catch (e) {}
+  SUIVIS_NOMS = noms;
+}
+// Même nettoyage du n° de dossier que nomFichierSuivi() de la Fiche patient
+function aUnSuivi(p) {
+  var d = String(p.numero || '').trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, '_').replace(/^[._]+|[._]+$/g, '');
+  if (!d) return false;
+  var pref = ('suivi_' + d + '_').toLowerCase();
+  return SUIVIS_NOMS.some(function(n) { return n.indexOf(pref) === 0; });
+}
+function suiviCloture(id) {
+  var p = trouverPatient(id); if (!p) return;
+  var q = fichiersRacineDuPatient(p).map(function(f) { return 'fiches=' + encodeURIComponent(f); });
+  window.open(FICHES_BASE_URL + FICHE_PATIENT_FICHIER + '?' + q.join('&') + (aUnSuivi(p) ? '' : '&creer=1'), '_blank');
+}
 function setCloture(id, champ, coche, el) {
   var p = trouverPatient(id); if (!p) return;
   p[champ] = !!coche;
