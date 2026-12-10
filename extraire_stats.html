@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analyse des fiches Formulaire_RT (v5)</title>
+<title>Analyse des fiches Formulaire_RT (v6)</title>
 <style>
   :root { --blue:#1F4E79; --mid:#2E75B6; --pale:#EAF2FA; --border:#C8DCF0; --text:#1A2B3C; --muted:#5A7A96; --red:#B42318; --amber:#B8560B; --green:#1E7B4A; }
   * { box-sizing:border-box; }
@@ -102,11 +102,13 @@
 
   <div class="card" id="step-excel">
     <h2>1 bis — Lignes de post cslt.xlsx (facultatif)</h2>
-    <div class="hint">Dans Excel : sélectionner les lignes voulues, <b>colonnes A à V</b> (la ligne des intitulés peut être prise avec), Ctrl+C, puis Ctrl+V ci-dessous. Conseil : mettre d’abord les colonnes N et O au format date <code>14/03/2012</code> ; sinon l’année est déduite de la date de consultation. Un traitement qui a aussi une fiche n’est compté qu’une fois (même n° de dossier et même date de début). Rien n’est enregistré : recoller après avoir rechargé la page.</div>
+    <div class="hint">Dans Excel : sélectionner les lignes voulues, <b>colonnes A à V</b> (la ligne des intitulés peut être prise avec), Ctrl+C, puis Ctrl+V ci-dessous. Conseil : mettre d’abord les colonnes N et O au format date <code>14/03/2012</code> ; sinon l’année est déduite de la date de consultation. Un traitement qui a aussi une fiche n’est compté qu’une fois (même patient, début à 7 jours près ; les cas incertains sont listés). Une ligne recollée après mise à jour (suivi T, U, V…) remplace l’ancienne. Rien n’est enregistré : recoller après avoir rechargé la page.</div>
     <textarea id="excel-txt" rows="4" aria-label="Lignes copiées depuis post cslt.xlsx" placeholder="Coller ici les lignes copiées depuis Excel (Ctrl+V)" style="width:100%;margin-top:10px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:12px"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn" id="btn-excel">Ajouter ces lignes</button><button class="btn btn-ghost" id="btn-excel-clear" disabled>Retirer les lignes Excel</button></div>
     <div id="excel-res" class="hint" style="margin-top:10px"></div>
     <details id="excel-alertes" style="display:none;margin-top:6px"><summary class="note" style="cursor:pointer"></summary><ul class="hint" style="margin:6px 0 0;padding-left:18px"></ul></details>
+    <label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="opt-completer" style="margin-top:2px;accent-color:var(--blue)"><span><b>Compléter les blancs des fiches avec l’Excel</b> (date, dose, technique, pathologie, correspondant…), pour les comptages seulement : les fiches ne sont jamais modifiées. En cas de désaccord, la fiche l’emporte. Le suivi (T, U, V) est toujours repris de l’Excel.</span></label>
+    <details id="excel-paires" style="display:none;margin-top:6px"><summary class="hint" style="cursor:pointer;color:var(--mid)"></summary><div></div></details>
     <details id="excel-valeurs" style="display:none;margin-top:6px"><summary class="hint" style="cursor:pointer;color:var(--mid)"></summary><div></div></details>
   </div>
 
@@ -548,6 +550,10 @@ function lireLignesExcel(txt) {
     function d(k, nomCol) { var x = dateExcel(v(k), dc); if (x === null) { alerte(nomCol + ' illisible « ' + v(k) + ' »'); return ''; } return x; }
     var dSD = d(13, 'scanner (N)'), d0 = d(14, 'début (O)'), d1 = d(15, 'fin (P)');
     d(12, 'IRM (M)');
+    var dT = d(19, 'date de suivi (T)'), uDc = v(20);
+    if (uDc && !/^[012]$|^(oui|non)$/i.test(uDc)) alerte('« DC au suivi » (U) inattendu « ' + uDc + ' », compté comme non décédé');
+    if (ouiExcel(uDc) && !dT) alerte('décès (U = 1) sans date de suivi (T)');
+    if (dT && d0 && dT < d0) alerte('date de suivi (T) avant le début du traitement');
     var dose = nombre(v(16)), nb = nombre(v(17)), traite = ouiExcel(v(8)) ? '1' : '0';
     if (v(8) && !/^[12]$|^(oui|non)$/i.test(v(8))) alerte('« Ttt fait » (I) inattendu « ' + v(8) + ' », compté comme non traité');
     if (traite === '1' && !d0) alerte('traité, sans date de début lisible');
@@ -569,7 +575,8 @@ function lireLignesExcel(txt) {
       dose_fraction_gy: df === null ? '' : String(df), nb_lesions: '',
       pediatrique: ouiExcel(v(9)), protontherapie: ouiExcel(v(10)), reirradiation: ouiExcel(v(11)),
       cim_statut: 'absent', cim_cible: '', cim_cible_libelle: '', cim_primitif: '', cim_secondaire: '', cim_autre: '', icdo3: '',
-      ctcae_fin_grade_max: '', ctcae_fin_items: '', _x: x
+      ctcae_fin_grade_max: '', ctcae_fin_items: '', _x: x,
+      _suivi: { date: dT, deces: ouiExcel(uDc), remarque: v(21) !== '' }
     });
   });
   // Doublons possibles dans l'Excel : même patient (ou, sans identité, mêmes dates et même dose) et même début
@@ -581,19 +588,125 @@ function lireLignesExcel(txt) {
     if (vus[k]) res.alertes.push({ ligne: r._ligne, texte: r._lib + ' : même traitement que la ligne ' + vus[k] + ' (même début' + (id ? ', même patient' : ', même fin et même dose') + ') — compté deux fois' });
     else vus[k] = r._ligne;
   });
+  // Alertes rattachées à leur ligne (remplacées si la ligne est recollée après une mise à jour) ; les autres à part
+  res.hors = [];
+  res.alertes.forEach(function (a) {
+    var r = res.lignes.filter(function (x) { return x._ligne === a.ligne; })[0];
+    if (r) (r._alertes = r._alertes || []).push(a.texte); else res.hors.push(a.texte);
+  });
   return res;
 }
-// Un traitement présent à la fois dans une fiche et dans l'Excel n'est compté qu'une fois (la fiche, plus complète).
-// Clé : n° de dossier (sinon nom), puis date de début ; sans début (non traité), date de consultation.
-function cleCroisee(r) {
-  var id = sansAccent(r.dossier || r.nom).toLowerCase().replace(/\s+/g, ' ').trim();
-  return id ? id + '|' + (r.date_debut || 'c' + (r._x.dateConsult || '')) : '';
+// ── Fiches ↔ lignes Excel ──────────────────────────────────────────────────
+// Même patient : n° de dossier identique (sans espaces, ponctuation ni zéros en tête) ; si l'un des deux n'a pas de n°,
+// même nom (mêmes mots, dans n'importe quel ordre : « DUPONT Jean » = « Jean, Dupont »).
+function cleDossier(s) { return sansAccent(s).toLowerCase().replace(/[^a-z0-9]+/g, '').replace(/\d+/g, function (m) { return m.replace(/^0+(?=\d)/, ''); }); }
+function cleNom(s) { return sansAccent(s).toLowerCase().replace(/œ/g, 'oe').split(/[^a-z]+/).filter(Boolean).sort().join(' '); }
+function memePatient(a, b) {
+  var da = cleDossier(a.dossier), db = cleDossier(b.dossier);
+  if (da && db) return da === db;
+  var na = cleNom(a.nom), nb = cleNom(b.nom);
+  return !!na && na === nb;
 }
-function fusionnerExcel(fiches, excel) {
-  var cles = {};
-  fiches.forEach(function (r) { var k = cleCroisee(r); if (k) cles[k] = 1; });
-  var gardees = excel.filter(function (r) { var k = cleCroisee(r); return !k || !cles[k]; });
-  return { lignes: fiches.concat(gardees), doublons: excel.length - gardees.length };
+var JOUR = 86400000, ECART_MAX_JOURS = 7;
+function ecartJours(a, b) { var x = pdate(a), y = pdate(b); return x && y ? Math.round(Math.abs(x.t - y.t) / JOUR) : null; }
+// Fiche et ligne Excel du même patient : même traitement ? → { certain, ecart, motif } ou null
+// Certain : même date de début (ou, sans début des deux côtés, même date de consultation), n° de dossier écrit de la même façon.
+// Probable : début (ou, s'il manque d'un côté, consultation) à 7 jours près, ou n° écrit autrement, ou patient reconnu par le nom.
+function apparier(f, e) {
+  var e0;
+  if (f.date_debut && e.date_debut) e0 = ecartJours(f.date_debut, e.date_debut);
+  else e0 = ecartJours(f._x.dateConsult, e._x.dateConsult);
+  if (e0 === null || e0 > ECART_MAX_JOURS) return null;
+  var motifs = [];
+  if (e0) motifs.push((f.date_debut && e.date_debut ? 'début' : 'consultation') + ' décalé(e) de ' + e0 + ' j');
+  else if (!(f.date_debut && e.date_debut) && (f.date_debut || e.date_debut)) motifs.push('début absent d’un côté, même consultation');
+  var df = cleDossier(f.dossier), de = cleDossier(e.dossier);
+  if (!(df && de)) motifs.push('reconnu par le nom (n° de dossier absent d’un côté)');
+  else if (String(f.dossier).trim().toLowerCase() !== String(e.dossier).trim().toLowerCase()) motifs.push('n° de dossier écrit autrement');
+  return { certain: !motifs.length, ecart: e0, motif: motifs.join(' ; ') };
+}
+// Comparaison champ par champ d'un traitement présent des deux côtés (seulement quand les deux sont renseignés)
+function differences(f, e) {
+  var D = [];
+  function txt(lib, a, b, aff) { if (a !== '' && a != null && b !== '' && b != null && a !== b) D.push([lib, aff ? aff(a) : a, aff ? aff(b) : b]); }
+  function num(lib, a, b) { var x = nombre(String(a)), y = nombre(String(b)); if (x !== null && y !== null && Math.abs(x - y) > 0.01) D.push([lib, String(a).replace('.', ','), String(b).replace('.', ',')]); }
+  function oui01(v) { return v ? 'oui' : 'non'; }
+  txt('Date de consultation (A)', f._x.dateConsult, e._x.dateConsult, fmtDateFR);
+  txt('Scanner de centrage (N)', f._x.dateSD, e._x.dateSD, fmtDateFR);
+  txt('Début (O)', f.date_debut, e.date_debut, fmtDateFR);
+  txt('Fin (P)', f.date_fin, e.date_fin, fmtDateFR);
+  num('Dose totale (Q)', f.dose_tot_gy, e.dose_tot_gy);
+  num('Fractions (R)', f.nb_fractions, e.nb_fractions);
+  txt('Traité (I)', f._x.traite, e._x.traite, function (v) { return v === '0' ? 'non' : 'oui'; });
+  [['Pédiatrie (J)', 'pediatrique'], ['Protons (K)', 'protontherapie'], ['Réirradiation (L)', 'reirradiation']].forEach(function (c) {
+    if (oui(f[c[1]]) !== oui(e[c[1]])) D.push([c[0], oui01(oui(f[c[1]])), oui01(oui(e[c[1]]))]);
+  });
+  var tf = String(f.technique || '').trim(), te = String(e.technique || '').trim();
+  if (tf && te) { var a = typeTraitement({ technique: tf }).lib, b = typeTraitement({ technique: te }).lib; if (a !== b) D.push(['Technique (H)', tf, te]); }
+  var pf = groupePatho(f), pe = groupePatho(e);
+  if (pf && pe && cleValeur(pf) !== cleValeur(pe)) D.push(['Pathologie (E)', f.pathologie, e.pathologie]);
+  return D;
+}
+// Blancs de la fiche complétés par l'Excel (option ; la fiche n'est jamais modifiée : copie pour les comptages)
+var CHAMPS_COMPLETABLES = [
+  ['Date de consultation', function (r) { return r._x.dateConsult; }, function (r, v) { r._x.dateConsult = v; }, fmtDateFR],
+  ['Scanner de centrage', function (r) { return r._x.dateSD; }, function (r, v) { r._x.dateSD = v; }, fmtDateFR],
+  ['Début', function (r) { return r.date_debut; }, function (r, v) { r.date_debut = v; }, fmtDateFR],
+  ['Fin', function (r) { return r.date_fin; }, function (r, v) { r.date_fin = v; }, fmtDateFR],
+  ['Dose et fractions', function (r) { return r.dose_tot_gy && r.nb_fractions ? r.dose_tot_gy + ' Gy / ' + r.nb_fractions : ''; },
+    function (r, v, e) { r.dose_tot_gy = e.dose_tot_gy; r.nb_fractions = e.nb_fractions; r.dose_fraction_gy = e.dose_fraction_gy; }],
+  ['Technique', function (r) { return String(r.technique || '').trim(); }, function (r, v) { r.technique = v; }],
+  ['Pathologie', function (r) { return String(r.pathologie || '').trim(); }, function (r, v) { r.pathologie = v; }],
+  ['Correspondant', function (r) { return String(r._x.inst || '').trim(); }, function (r, v) { r._x.inst = v; }]
+];
+function completer(f, e) {
+  var faits = [];
+  CHAMPS_COMPLETABLES.forEach(function (c) {
+    var vf = c[1](f), ve = c[1](e);
+    if (!vf && ve) { c[2](f, ve, e); faits.push([c[0], c[3] ? c[3](ve) : ve]); }
+  });
+  var p0 = pdate(f.date_debut), p1 = pdate(f.date_fin);
+  if (p0 && p1 && f.duree_jours === '') f.duree_jours = Math.round((p1.t - p0.t) / JOUR);
+  return faits;
+}
+// → { lignes, doublons, paires: [{ fiche, excel: [lignes], certain, motif, diff, faits }] }
+// Chaque ligne Excel est rattachée à la fiche la plus proche du même patient ; elle n'est alors plus comptée.
+// Le suivi (T, U, V), tenu dans l'Excel seulement, est toujours repris sur la fiche.
+function fusionnerExcel(fiches, excel, opt) {
+  opt = opt || {};
+  var parDos = {}, parNom = {};
+  fiches.forEach(function (f, i) {
+    var d = cleDossier(f.dossier), n = cleNom(f.nom);
+    if (d) (parDos[d] = parDos[d] || []).push(i);
+    if (n) (parNom[n] = parNom[n] || []).push(i);
+  });
+  var rattache = {}, gardees = [];
+  excel.forEach(function (e) {
+    var cand = {}, d = cleDossier(e.dossier), n = cleNom(e.nom);
+    (parDos[d] || []).concat(parNom[n] || []).forEach(function (i) { cand[i] = 1; });
+    var best = null;
+    Object.keys(cand).forEach(function (i) {
+      var f = fiches[i]; if (!memePatient(f, e)) return;
+      var a = apparier(f, e); if (!a) return;
+      if (!best || (a.certain && !best.a.certain) || (a.certain === best.a.certain && a.ecart < best.a.ecart)) best = { i: i, a: a };
+    });
+    if (!best) { gardees.push(e); return; }
+    var p = rattache[best.i] = rattache[best.i] || { fiche: fiches[best.i], excel: [], certain: true, motif: [] };
+    p.excel.push(e); if (!best.a.certain) { p.certain = false; p.motif.push(best.a.motif); }
+  });
+  var paires = [], lignes = fiches.map(function (f, i) {
+    var p = rattache[i]; if (!p) return f;
+    var c = Object.assign({}, f); c._x = Object.assign({}, f._x);
+    // Suivi : la ligne Excel dont la date de suivi est la plus récente
+    var s = p.excel.map(function (e) { return e._suivi; }).filter(Boolean).sort(function (a, b) { return (b.date || '') < (a.date || '') ? -1 : 1; })[0];
+    if (s) c._suivi = { date: s.date, deces: p.excel.some(function (e) { return e._suivi && e._suivi.deces; }) ? 1 : 0, remarque: s.remarque };
+    c._excelLignes = p.excel.map(function (e) { return e._ligne; });
+    var item = { fiche: f, excel: p.excel, certain: p.certain, motif: p.motif.join(' ; '), diff: differences(f, p.excel[0]), faits: [] };
+    if (opt.completer) item.faits = completer(c, p.excel[0]);
+    paires.push(item);
+    return c;
+  });
+  return { lignes: lignes.concat(gardees), doublons: excel.length - gardees.length, paires: paires };
 }
 
 // Type de traitement : protons (case), sinon la technique écrite, sinon déduit de la dose (> 5 Gy/fr → SBRT, sauf fraction unique ≤ 10 Gy)
@@ -916,10 +1029,114 @@ function thQualite(L) {
   return B;
 }
 
+// ── Suivi et survie à partir des colonnes T, U, V de post cslt.xlsx ─────────
+// T = date de suivi (dernières nouvelles), U = décès connu à cette date (1 = oui), V = remarque (texte, seulement comptée).
+var MOIS_J = 30.4375;
+// Kaplan-Meier : items [{ t (jours), e (1 = décès) }] → paliers [{ t, s, n, d, v }] (v : somme de Greenwood)
+function kaplanMeier(items) {
+  var ts = {}; items.forEach(function (it) { var k = it.t; ts[k] = ts[k] || { d: 0, c: 0 }; if (it.e) ts[k].d++; else ts[k].c++; });
+  var n = items.length, s = 1, v = 0, out = [];
+  Object.keys(ts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (t) {
+    var x = ts[t];
+    if (x.d) { s *= (n - x.d) / n; if (n > x.d) v += x.d / (n * (n - x.d)); out.push({ t: t, s: s, n: n, d: x.d, v: v }); }
+    n -= x.d + x.c;
+  });
+  return out;
+}
+// Survie à une date, avec IC 95 % « log-log » (reste entre 0 et 1, adapté aux petits effectifs) ; non estimable au-delà du dernier suivi
+function survieA(km, items, jours) {
+  var s = 1, v = 0, tMax = Math.max.apply(null, items.map(function (it) { return it.t; }).concat([0]));
+  km.forEach(function (p) { if (p.t <= jours) { s = p.s; v = p.v; } });
+  var risque = items.filter(function (it) { return it.t >= jours; }).length, lo = s, hi = s;
+  if (s > 0 && s < 1 && v > 0) { var q = 1.96 * Math.sqrt(v) / Math.abs(Math.log(s)); lo = Math.pow(s, Math.exp(q)); hi = Math.pow(s, Math.exp(-q)); }
+  return { s: s, lo: lo, hi: hi, risque: risque, horsSuivi: jours > tMax };
+}
+function medianeSurvie(km) { for (var i = 0; i < km.length; i++) if (km[i].s <= 0.5) return km[i].t; return null; }
+function fmtS(x) { return x.horsSuivi ? '—' : fr(100 * x.s, 0) + ' %'; }
+function fmtMois(j) { return j === null ? 'non atteinte' : fr(j / MOIS_J, 1) + ' mois'; }
+// Un patient = son premier traitement de la sélection ; suivi = la date T la plus récente, décès si une de ses lignes l'indique
+function patientsSuivis(L) {
+  var P = {};
+  L.forEach(function (r) {
+    if (r._x.traite === '0' || !r.date_debut || !r._suivi || !r._suivi.date) return;
+    var k = clePatient(r), p = P[k];
+    if (!p) p = P[k] = { r: r, date: r._suivi.date, deces: 0 };
+    if (r.date_debut < p.r.date_debut) p.r = r;
+    if (r._suivi.date > p.date) p.date = r._suivi.date;
+    if (r._suivi.deces) p.deces = 1;
+  });
+  return Object.keys(P).map(function (k) {
+    var p = P[k], t = Math.round((pdate(p.date).t - pdate(p.r.date_debut).t) / JOUR);
+    return { r: p.r, t: t, e: p.deces };
+  }).filter(function (it) { return it.t >= 0; });
+}
+function svgSurvie(km, items) {
+  if (!km.length && !items.length) return '';
+  var tMax = Math.max.apply(null, items.map(function (i) { return i.t; }).concat([1])), W = 640, H = 220, g = 40, b = 28;
+  var mMax = Math.ceil(tMax / MOIS_J / 6) * 6 || 6;
+  function X(t) { return g + (W - g - 10) * t / (mMax * MOIS_J); }
+  function Y(s) { return 10 + (H - b - 10) * (1 - s); }
+  var pts = 'M' + X(0) + ',' + Y(1), s = 1;
+  km.forEach(function (p) { pts += ' H' + X(p.t).toFixed(1) + ' V' + Y(p.s).toFixed(1); s = p.s; });
+  pts += ' H' + X(tMax).toFixed(1);
+  var o = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Courbe de survie globale">';
+  [0, 0.25, 0.5, 0.75, 1].forEach(function (y) { o += '<line x1="' + g + '" x2="' + (W - 10) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#EAF2FA"/><text x="' + (g - 4) + '" y="' + (Y(y) + 4) + '" class="lab" text-anchor="end">' + (y * 100) + ' %</text>'; });
+  var pas = mMax <= 24 ? 6 : 12;
+  for (var m = 0; m <= mMax; m += pas) o += '<text x="' + X(m * MOIS_J) + '" y="' + (H - 10) + '" class="lab" text-anchor="middle">' + m + ' m</text>';
+  o += '<path d="' + pts + '" fill="none" stroke="var(--mid)" stroke-width="2"/>';
+  items.filter(function (i) { return !i.e; }).forEach(function (i) {
+    var sy = 1; km.forEach(function (p) { if (p.t <= i.t) sy = p.s; });
+    o += '<line x1="' + X(i.t).toFixed(1) + '" x2="' + X(i.t).toFixed(1) + '" y1="' + (Y(sy) - 3).toFixed(1) + '" y2="' + (Y(sy) + 3).toFixed(1) + '" stroke="var(--mid)"/>';
+  });
+  return o + '</svg>';
+}
+function thSuiviExcel(L) {
+  var B = [], T = L.filter(function (r) { return r._x.traite !== '0'; }), N = T.length;
+  var avecL = T.filter(function (r) { return r._suivi; }), avecT = avecL.filter(function (r) { return r._suivi.date; });
+  var dc = avecL.filter(function (r) { return r._suivi.deces; }).length, rem = avecL.filter(function (r) { return r._suivi.remarque; }).length;
+  B.push({ titre: 'Suivi renseigné dans post cslt.xlsx (colonnes T, U, V)', cols: ['Indicateur', 'n', '% (n = ' + N + ' traités)'], rows: [
+    ['Traitements avec une ligne Excel', avecL.length, pct(avecL.length, N)],
+    ['… avec une date de suivi (T)', avecT.length, pct(avecT.length, N)],
+    ['… avec un décès connu (U = 1)', dc, pct(dc, N)],
+    ['… avec une remarque (V)', rem, pct(rem, N)],
+    ['Traitements sans ligne Excel (fiche seule : pas de suivi)', N - avecL.length, pct(N - avecL.length, N)]
+  ], note: 'Le suivi n’est tenu que dans l’Excel : pour un traitement qui a aussi une fiche, il est repris de la ligne Excel correspondante. La remarque (V) est seulement comptée, jamais affichée.' });
+  var it = patientsSuivis(L), km = kaplanMeier(it), nP = it.length, nDc = it.filter(function (i) { return i.e; }).length;
+  var viv = it.filter(function (i) { return !i.e; }).map(function (i) { return i.t / MOIS_J; });
+  B.push({ titre: 'Durée de suivi (début du traitement → date de suivi T, mois)', cols: ['Patients'].concat(COLS_RESUME), rows: [
+    ['Vivants aux dernières nouvelles'].concat(resume(viv, 1).cells), ['Tous'].concat(resume(it.map(function (i) { return i.t / MOIS_J; }), 1).cells)
+  ], note: 'Un patient compte une fois : son premier traitement de la sélection, et la date de suivi la plus récente de ses lignes.' });
+  // Décès précoces après la fin du traitement : évaluables = décédés, ou suivis au moins jusqu'à fin + n jours
+  var rows = [30, 90].map(function (j) {
+    var ev = avecT.filter(function (r) { return r.date_fin && (r._suivi.deces || ecartJours(r.date_fin, r._suivi.date) >= j && r._suivi.date >= r.date_fin); });
+    var d = ev.filter(function (r) { return r._suivi.deces && r._suivi.date >= r.date_fin && ecartJours(r.date_fin, r._suivi.date) <= j; }).length;
+    return ['Décès dans les ' + j + ' jours après la fin', d, ev.length, pct(d, ev.length)];
+  });
+  B.push({ titre: 'Décès précoces après la fin du traitement', cols: ['Indicateur', 'n', 'Évaluables', '%'], rows: rows,
+    note: 'Évaluables : traitements avec date de fin, décédés ou suivis au moins jusqu’à cette échéance. La date du décès est prise égale à la date de suivi (T) : si T est postérieure au décès, ces chiffres sont sous-estimés.' });
+  var J = [[3, 'à 3 mois'], [6, 'à 6 mois'], [12, 'à 1 an'], [24, 'à 2 ans'], [36, 'à 3 ans']];
+  B.push({ titre: 'Survie globale depuis le début de la radiothérapie (Kaplan-Meier)', svg: nP ? svgSurvie(km, it) : '',
+    cols: ['', 'Survie', 'IC 95 %', 'Patients encore suivis'],
+    rows: nP ? J.map(function (j) { var x = survieA(km, it, j[0] * MOIS_J); return [j[1], fmtS(x), x.horsSuivi ? '' : fr(100 * x.lo, 0) + ' – ' + fr(100 * x.hi, 0) + ' %', x.risque]; })
+      .concat([['Médiane de survie', fmtMois(medianeSurvie(km)), '', '']]) : [],
+    note: nP + ' patient(s), ' + nDc + ' décès. Patients vivants : censurés à leur date de suivi (traits verticaux). « — » : au-delà du plus long suivi, non estimable. Lecture prudente quand peu de patients restent suivis.' });
+  function parGroupe(titre, lib, cle) {
+    var G = {}, lab = {}; it.forEach(function (i) { var l = cle(i.r) || 'Non renseigné', k = cleValeur(l) || l; lab[k] = lab[k] || l; (G[k] = G[k] || []).push(i); });
+    var ks = Object.keys(G).filter(function (k) { return G[k].length >= 5; }).sort(function (a, b) { return G[b].length - G[a].length; });
+    return { titre: titre, cols: [lib, 'Patients', 'Décès', 'Survie à 6 mois', 'Survie à 1 an', 'Médiane'],
+      rows: ks.map(function (k) { var g = G[k], m = kaplanMeier(g); return [lab[k], g.length, g.filter(function (i) { return i.e; }).length, fmtS(survieA(m, g, 6 * MOIS_J)), fmtS(survieA(m, g, 12 * MOIS_J)), fmtMois(medianeSurvie(m))]; }),
+      note: 'Groupes d’au moins 5 patients.' };
+  }
+  B.push(parGroupe('Survie par pathologie (groupe)', 'Pathologie', groupePatho));
+  B.push(parGroupe('Survie par type de traitement', 'Type', function (r) { return typeTraitement(r).lib; }));
+  B.push(parGroupe('Survie : pédiatrie et adultes', '', function (r) { return oui(r.pediatrique) ? 'Pédiatrie' : 'Adultes'; }));
+  return B;
+}
+
 var THEMES = [
   ['th0', '0 — Bilan d’activité', thBilan], ['th1', '1 — Activité et parcours', thActivite], ['th2', '2 — Population', thPopulation],
   ['th3', '3 — Traitement', thTraitement], ['th4', '4 — Dosimétrie et qualité', thDosimetrie],
-  ['th5', '5 — Tolérance', thTolerance], ['th6', '6 — Organisation du suivi', thSuivi],
+  ['th5', '5 — Tolérance', thTolerance], ['th6', '6 — Organisation du suivi', thSuivi], ['th6b', '6 bis — Suivi et survie (post cslt.xlsx)', thSuiviExcel],
   ['th7', '7 — Qualité des données', thQualite]
 ];
 
@@ -999,6 +1216,7 @@ function blocHTML(b, id) {
   var h = '<div class="blk"><div class="blk-head"><h3>' + esc(b.titre) + '</h3><button class="btn-copy noprint" data-copy="' + id + '" title="Copier le tableau (collage Excel)">Copier</button></div>';
   if (b.note) h += '<div class="bnote">' + esc(b.note) + '</div>';
   if (!b.rows.length) return h + '<div class="empty">Aucune donnée renseignée dans la sélection.</div></div>';
+  if (b.svg) h += b.svg;
   if (b.chart && b.chart.length > 1) h += svgBarres(b.chart, b.chartType === 'v');
   var tbl = '<table id="' + id + '"><thead><tr>' + b.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     b.rows.map(function (r) { return '<tr>' + r.map(function (c, j) { return '<td' + (j ? ' class="num"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
@@ -1006,7 +1224,7 @@ function blocHTML(b, id) {
   return h + '</div>';
 }
 // Fiches (une version par traitement, sauf option) + lignes Excel absentes des fiches
-function baseLignes() { return fusionnerExcel(dedupliquer(ETAT.brutes.slice(), opts().toutes), ETAT.excel); }
+function baseLignes() { return fusionnerExcel(dedupliquer(ETAT.brutes.slice(), opts().toutes), ETAT.excel, { completer: document.getElementById('opt-completer').checked }); }
 function selection() {
   return filtrer(baseLignes().lignes, lireFiltres());
 }
@@ -1050,7 +1268,7 @@ function imprimer() {
 // ══════════════════════════════════════════════════════════════
 // INTERFACE
 // ══════════════════════════════════════════════════════════════
-var ETAT = { brutes: [], lus: 0, ignores: 0, erreurs: [], vus: {}, excel: [], excelVus: {}, excelAlertes: [] };
+var ETAT = { brutes: [], lus: 0, ignores: 0, erreurs: [], vus: {}, excel: [], excelVus: {}, excelAlertes: [], excelHors: [] };
 
 function opts() {
   return {
@@ -1123,17 +1341,23 @@ function rendre() {
 function ajouterExcel() {
   var ta = document.getElementById('excel-txt'), txt = ta.value;
   if (!txt.trim()) { toast('Rien à ajouter : collez d’abord des lignes copiées dans Excel'); return; }
-  var res = lireLignesExcel(txt), lignes = decouperTSV(txt), nNouv = 0, nDeja = 0;
+  var res = lireLignesExcel(txt), lignes = decouperTSV(txt), nNouv = 0, nDeja = 0, nMaj = 0;
   res.lignes.forEach(function (r) {
     var sig = lignes[r._ligne - 1].join('\t');
     if (ETAT.excelVus[sig]) { nDeja++; return; }
-    ETAT.excelVus[sig] = 1; ETAT.excel.push(r); nNouv++;
+    ETAT.excelVus[sig] = 1;
+    // Même consultation, même patient, même début, mais contenu changé (suivi T, U, V mis à jour…) : la nouvelle version remplace l'ancienne
+    var cle = (cleDossier(r.dossier) || cleNom(r.nom)) ? [r._cases[0], cleDossier(r.dossier), cleNom(r.nom), r._cases[14]].join('|') : '';
+    var k = cle ? ETAT.excel.map(function (x) { return x._cleMaj; }).indexOf(cle) : -1;
+    r._cleMaj = cle;
+    if (k >= 0) { ETAT.excel[k] = r; nMaj++; } else { ETAT.excel.push(r); nNouv++; }
   });
-  ETAT.excelAlertes = ETAT.excelAlertes.concat(res.alertes.map(function (a) { return a.texte; }));
-  ETAT.excelDernier = nNouv + ' ligne(s) ajoutée(s)' + (nDeja ? ', ' + nDeja + ' déjà collée(s)' : '') + (res.ignorees ? ', ' + res.ignorees + ' ignorée(s) (sans date de consultation : intitulés, ligne vide…)' : '') + '.';
+  ETAT.excelHors = ETAT.excelHors.concat(res.hors);
+  ETAT.excelAlertes = ETAT.excelHors.concat([].concat.apply([], ETAT.excel.map(function (x) { return x._alertes || []; })));
+  ETAT.excelDernier = nNouv + ' ligne(s) ajoutée(s)' + (nMaj ? ', ' + nMaj + ' mise(s) à jour (nouvelle version de la même ligne)' : '') + (nDeja ? ', ' + nDeja + ' déjà collée(s)' : '') + (res.ignorees ? ', ' + res.ignorees + ' ignorée(s) (sans date de consultation : intitulés, ligne vide…)' : '') + '.';
   ta.value = '';
   rendre();
-  toast(nNouv + ' ligne(s) Excel ajoutée(s)');
+  toast(nNouv + ' ligne(s) Excel ajoutée(s)' + (nMaj ? ', ' + nMaj + ' mise(s) à jour' : ''));
 }
 // Valeurs trouvées dans les lignes collées (pour harmoniser l'Excel avant l'analyse)
 var COLONNES_VALEURS = [[4, 'E', 'pathos prim', 1], [5, 'F', 'loc M', 1], [6, 'G', 'corres', 1], [7, 'H', 'ttt type', 1],
@@ -1192,15 +1416,35 @@ function rendreValeursExcel() {
     }).join('');
   box.querySelector('summary').textContent = 'Valeurs trouvées dans les colonnes E à L' + (nH ? ' — ⚠ ' + nH + ' groupe(s) de variantes à harmoniser' : ' — aucune variante repérée');
 }
+function rendrePairesExcel(b) {
+  var box = document.getElementById('excel-paires');
+  box.style.display = b && b.paires.length ? '' : 'none';
+  if (!b || !b.paires.length) return;
+  function qui(f) { return (f.nom || '?') + (f.dossier ? ' (' + f.dossier + ')' : ''); }
+  function deb(r) { return r.date_debut ? 'début ' + fmtDateFR(r.date_debut) : 'consultation ' + fmtDateFR(r._x.dateConsult); }
+  function tableau(cols, rows) { return '<table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
+  var prob = b.paires.filter(function (p) { return !p.certain; }), diff = b.paires.filter(function (p) { return p.diff.length; }), faits = b.paires.filter(function (p) { return p.faits.length; });
+  var nD = diff.reduce(function (n, p) { return n + p.diff.length; }, 0), nF = faits.reduce(function (n, p) { return n + p.faits.length; }, 0);
+  var h = '<div class="hint" style="margin-top:6px">' + b.paires.length + ' traitement(s) présent(s) à la fois en fiche et dans l’Excel, compté(s) une fois.</div>';
+  h += '<h4 style="margin:10px 0 4px;font-size:12.5px;color:var(--blue)">Rapprochements probables, à confirmer (' + prob.length + ')</h4>';
+  h += prob.length ? '<div class="bnote">Comptés une fois. Si ce ne sont pas les mêmes traitements, corriger la date ou le n° de dossier dans la fiche ou dans l’Excel.</div>' + tableau(['Patient (fiche)', 'Fiche', 'Excel', 'Motif'], prob.map(function (p) { return [qui(p.fiche), deb(p.fiche), p.excel.map(function (e) { return 'ligne ' + e._ligne + ', ' + deb(e) + (e.nom || e.dossier ? ' — ' + qui(e) : ''); }).join(' ; '), p.motif]; })) : '<div class="empty">Aucun : tous les rapprochements sont certains (même n° de dossier et même date).</div>';
+  h += '<h4 style="margin:10px 0 4px;font-size:12.5px;color:var(--blue)">Différences entre la fiche et l’Excel (' + nD + ')</h4>';
+  h += nD ? '<div class="bnote">Seulement quand les deux sont renseignés. Les analyses prennent la valeur de la fiche.</div>' + tableau(['Patient', 'Traitement', 'Donnée', 'Fiche', 'Excel'], [].concat.apply([], diff.map(function (p) { return p.diff.map(function (d) { return [qui(p.fiche), deb(p.fiche), d[0], d[1], d[2]]; }); }))) : '<div class="empty">Aucune différence.</div>';
+  if (document.getElementById('opt-completer').checked)
+    h += '<h4 style="margin:10px 0 4px;font-size:12.5px;color:var(--blue)">Blancs des fiches complétés par l’Excel (' + nF + ')</h4>' + (nF ? tableau(['Patient', 'Traitement', 'Donnée', 'Valeur reprise de l’Excel'], [].concat.apply([], faits.map(function (p) { return p.faits.map(function (x) { return [qui(p.fiche), deb(p.fiche), x[0], x[1]]; }); }))) : '<div class="empty">Aucun blanc à compléter.</div>');
+  box.querySelector('div').innerHTML = h;
+  box.querySelector('summary').textContent = 'Fiche ↔ Excel : ' + b.paires.length + ' traitement(s) en commun' + (prob.length ? ' — ⚠ ' + prob.length + ' rapprochement(s) à confirmer' : '') + (nD ? ' — ' + nD + ' différence(s)' : '') + (nF && document.getElementById('opt-completer').checked ? ' — ' + nF + ' blanc(s) complété(s)' : '');
+}
 function rendreExcel() {
   rendreValeursExcel();
+  rendrePairesExcel(ETAT.excel.length ? baseLignes() : null);
   var res = document.getElementById('excel-res'), al = document.getElementById('excel-alertes');
   document.getElementById('btn-excel-clear').disabled = !ETAT.excel.length;
   if (!ETAT.excel.length) { res.textContent = ETAT.excelDernier ? ETAT.excelDernier : ''; } else {
     var b = baseLignes(), d = ETAT.excel.length - b.doublons;
     function s(n, l, cls) { return '<div class="stat' + (cls && n ? ' ' + cls : '') + '"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
     res.innerHTML = (ETAT.excelDernier ? esc(ETAT.excelDernier) : '') + '<div class="stats" style="margin-top:8px">' + s(ETAT.excel.length, 'ligne(s) de post cslt.xlsx') +
-      s(b.doublons, 'déjà présente(s) en fiche (comptée(s) une fois)') + s(d, 'ligne(s) Excel ajoutée(s) aux analyses') + s(ETAT.excelAlertes.length, 'point(s) à vérifier', 'warn') + '</div>';
+      s(b.doublons, 'déjà présente(s) en fiche (comptée(s) une fois)') + s(b.paires.filter(function (p) { return !p.certain; }).length, 'rapprochement(s) probable(s) à confirmer', 'warn') + s(d, 'ligne(s) Excel ajoutée(s) aux analyses') + s(ETAT.excelAlertes.length, 'point(s) à vérifier', 'warn') + '</div>';
   }
   al.style.display = ETAT.excelAlertes.length ? '' : 'none';
   al.querySelector('summary').textContent = '⚠ ' + ETAT.excelAlertes.length + ' point(s) à vérifier dans l’Excel (les lignes restent comptées)';
@@ -1225,7 +1469,7 @@ inp.addEventListener('change', function () { chargerFichiers(inp.files); inp.val
 drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
 drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); chargerFichiers(e.dataTransfer.files); });
-['opt-pseudo', 'opt-excel', 'opt-toutes'].forEach(function (id) { document.getElementById(id).addEventListener('change', rendre); });
+['opt-pseudo', 'opt-excel', 'opt-toutes', 'opt-completer'].forEach(function (id) { document.getElementById(id).addEventListener('change', rendre); });
 ['f-du', 'f-au', 'f-patho', 'f-tech', 'f-ped', 'f-meta', 'f-reirr', 'f-cim-portee'].forEach(function (id) { document.getElementById(id).addEventListener('change', rendreAnalyses); });
 document.getElementById('f-cim').addEventListener('input', function () { clearTimeout(rendreAnalyses._t); rendreAnalyses._t = setTimeout(rendreAnalyses, 250); });
 document.getElementById('btn-reset-f').addEventListener('click', function () {
@@ -1236,7 +1480,7 @@ document.getElementById('btn-reset-f').addEventListener('click', function () {
 document.getElementById('btn-dl').addEventListener('click', telecharger);
 document.getElementById('btn-excel').addEventListener('click', ajouterExcel);
 document.getElementById('btn-excel-clear').addEventListener('click', function () {
-  ETAT.excel = []; ETAT.excelVus = {}; ETAT.excelAlertes = []; ETAT.excelDernier = ''; rendre();
+  ETAT.excel = []; ETAT.excelVus = {}; ETAT.excelAlertes = []; ETAT.excelHors = []; ETAT.excelDernier = ''; rendre();
 });
 document.getElementById('btn-print').addEventListener('click', imprimer);
 document.getElementById('analyses').addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (b) copierTableau(b.getAttribute('data-copy')); });

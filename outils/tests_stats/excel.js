@@ -27,16 +27,18 @@ const EXCEL = [
   const srv = C.serveur(PORT), { b, ctx } = await C.navigateur(), errs = [];
   // Deux fiches fictives créées avec le Formulaire : T100 (aussi dans l'Excel) et T200 (seulement en fiche)
   const fiches = [];
-  for (const P of [
-    { nom: 'FICTIF Alain', dossier: 'T100', 'date-consult': '2026-01-05', pathologie: 'NSCLC', technique: 'Stéréotaxie VersaHD', 'dose-tot': '50', 'nb-seances': '5', 'date-debut': '2026-01-12', 'date-fin': '2026-01-16' },
-    { nom: 'FICTIF Zoé', dossier: 'T200', 'date-consult': '2025-02-10', pathologie: 'Médulloblastome', technique: 'Protonthérapie', 'dose-tot': '54', 'nb-seances': '30', 'date-debut': '2025-03-03', 'date-fin': '2025-04-11' }
-  ]) {
+  const creerFiche = async P => {
     const p = await ctx.newPage(); C.suivre(p, errs, 'Formulaire');
     await p.goto(base + '0__FORMULAIRE.html'); await p.waitForTimeout(800);
     await p.evaluate(P => { Object.keys(P).forEach(k => { const el = document.getElementById(k); el.value = P[k]; el.dispatchEvent(new Event('change', { bubbles: true })); }); }, P);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => sauvegarderFiche())]);
-    const f = C.OUT + '/stats_' + P.dossier + '.html'; await dl.saveAs(f); fiches.push(f); await p.close();
-  }
+    const f = C.OUT + '/stats_' + (P.dossier || P.nom.replace(/\W+/g, '_')) + '.html'; await dl.saveAs(f); await p.close();
+    return f;
+  };
+  for (const P of [
+    { nom: 'FICTIF Alain', dossier: 'T100', 'date-consult': '2026-01-05', pathologie: 'NSCLC', technique: 'Stéréotaxie VersaHD', 'dose-tot': '50', 'nb-seances': '5', 'date-debut': '2026-01-12', 'date-fin': '2026-01-16' },
+    { nom: 'FICTIF Zoé', dossier: 'T200', 'date-consult': '2025-02-10', pathologie: 'Médulloblastome', technique: 'Protonthérapie', 'dose-tot': '54', 'nb-seances': '30', 'date-debut': '2025-03-03', 'date-fin': '2025-04-11' }
+  ]) fiches.push(await creerFiche(P));
 
   const s = await ctx.newPage(); C.suivre(s, errs, 'extraire_stats');
   await s.goto(base + 'extraire_stats.html'); await s.waitForTimeout(300);
@@ -105,6 +107,68 @@ const EXCEL = [
   // Retirer les lignes Excel
   await s.click('#btn-excel-clear'); await s.waitForTimeout(200);
   egal(await s.evaluate(() => baseLignes().lignes.length), 2, 'lignes Excel retirées : restent les 2 fiches');
+
+  // ── v6 : rapprochements fiche ↔ Excel, différences, blancs complétés, suivi (T, U, V) et survie ──
+  const fiches2 = [];
+  for (const P of [
+    { nom: 'FICTIF Paul', dossier: 'T300', 'date-consult': '2025-04-20', pathologie: 'Prostate', 'dose-tot': '30', 'nb-seances': '10', 'date-debut': '2025-05-05' },   // sans date de fin
+    { nom: 'FICTIF Rémi', dossier: '', 'date-consult': '2025-06-02', technique: 'VMAT', 'dose-tot': '40', 'nb-seances': '5', 'date-debut': '2025-06-16', 'date-fin': '2025-06-20' },
+    { nom: 'FICTIF Lou', dossier: 'T500', 'date-consult': '2025-08-15', pathologie: 'Médulloblastome', technique: 'Protonthérapie', 'dose-tot': '54', 'nb-seances': '30', 'date-debut': '2025-09-01', 'date-fin': '2025-10-10' }
+  ]) fiches2.push(await creerFiche(P));
+  const EXCEL2 = [
+    L(['20/04/2025', '1', 'FICTIF Paul', 'T0300', 'prostate', '', 'CLB', '', '1', '', '', '', '', '', '7-mai', '16/05/2025', '30', '5', '', '01/12/2025', '', '']),       // n° écrit autrement, début à 2 j
+    L(['02/06/2025', '1', 'Rémi FICTIF', 'T400', 'sein', '', 'IDH', 'SBRT', '1', '', '', '', '', '', '16-juin', '20/06/2025', '40', '5', '', '15/12/2025', '1', 'remarque fictive']), // reconnu par le nom
+    L(['15/08/2025', '1', 'FICTIF Lou', 'T500', 'medullo', '', 'IHOPe', 'proton', '1', '1', '1', '', '', '', '1-sept.', '10/10/2025', '54', '30', '', '01/03/2026', '', '']),
+    L(['01/03/2025', '1', 'FICTIF Max', 'T600', 'poumon', '', 'CLB', '', '1', '', '', '', '', '', '10-mars', '14/03/2025', '50', '5', '', '20/03/2025', '1', '']),          // décès 6 j après la fin
+    L(['05/03/2025', '1', 'FICTIF Ugo', 'T650', 'poumon', '', 'CLB', '', '2', '', '', '2']),                                                                              // non traité
+    L(['20/01/2025', '1', 'FICTIF Noé', 'T700', 'sein', 'os', 'IDH', '', '1', '', '', '', '', '', '3-févr.', '07/02/2025', '8', '1', '', '01/02/2026', '', '']),
+    L(['22/01/2025', '1', 'FICTIF Ana', 'T800', 'sein', '', 'IDH', '', '1', '', '', '', '', '', '3-févr.', '07/02/2025', '8', '1', '', '01/01/2025', 'peut-être', ''])   // T avant le début, U inattendu
+  ].join('\n');
+  const s2 = await ctx.newPage(); C.suivre(s2, errs, 'extraire_stats v6');
+  await s2.goto(base + 'extraire_stats.html'); await s2.waitForTimeout(300);
+  await s2.setInputFiles('#files', fiches2); await s2.waitForTimeout(500);
+  await s2.fill('#excel-txt', EXCEL2); await s2.click('#btn-excel'); await s2.waitForTimeout(300);
+  const al2 = await s2.evaluate(() => ETAT.excelAlertes);
+  ok(al2.some(a => /FICTIF Ana.*« DC au suivi » \(U\) inattendu « peut-être »/.test(a)) && al2.some(a => /FICTIF Ana.*date de suivi \(T\) avant le début/.test(a)), 'alertes sur T et U');
+  const f2 = await s2.evaluate(() => { const b = baseLignes(); return { n: b.lignes.length, dbl: b.doublons,
+    paires: b.paires.map(p => [p.fiche.nom, p.certain, p.motif, p.diff.map(d => d.join(':')).join(' | ')]).sort(),
+    paul: b.lignes.filter(r => r.nom === 'FICTIF Paul').map(r => [r.date_fin, JSON.stringify(r._suivi)])[0] }; });
+  egal(f2.n, 7, '7 traitements : 3 fiches + 4 lignes Excel sans fiche');
+  egal(f2.dbl, 3, '3 lignes Excel rattachées à une fiche');
+  egal(f2.paires, [
+    ['FICTIF Lou', true, '', 'Pédiatrie (J):non:oui | Protons (K):non:oui'],
+    ['FICTIF Paul', false, 'début décalé(e) de 2 j ; n° de dossier écrit autrement', 'Début (O):05/05/2025:07/05/2025 | Fractions (R):10:5'],
+    ['FICTIF Rémi', false, 'reconnu par le nom (n° de dossier absent d’un côté)', 'Technique (H):VMAT:SBRT']
+  ], 'rapprochements (certain / probables avec motif) et différences relevées');
+  egal(f2.paul, ['', '{"date":"2025-12-01","deces":0,"remarque":false}'], 'sans l’option : fin de la fiche laissée vide ; suivi repris de l’Excel');
+  ok(/2 rapprochement\(s\) à confirmer/.test(await s2.textContent('#excel-paires summary')), 'résumé fiche ↔ Excel affiché');
+  // Option : compléter les blancs
+  await s2.check('#opt-completer'); await s2.waitForTimeout(300);
+  const c2 = await s2.evaluate(() => { const b = baseLignes(); return { faits: b.paires.map(p => [p.fiche.nom, p.faits.map(f => f.join(':')).join(' | ')]).sort(),
+    paul: b.lignes.filter(r => r.nom === 'FICTIF Paul').map(r => [r.date_fin, r.duree_jours])[0], brut: ETAT.brutes.filter(r => r.nom === 'FICTIF Paul')[0].date_fin }; });
+  egal(c2.faits, [['FICTIF Lou', 'Correspondant:IHOPe'], ['FICTIF Paul', 'Fin:16/05/2025 | Correspondant:CLB'], ['FICTIF Rémi', 'Pathologie:sein | Correspondant:IDH']], 'option cochée : blancs complétés (la fiche l’emporte ailleurs)');
+  egal(c2.paul, ['2025-05-16', 11], 'fin complétée et durée recalculée');
+  egal(c2.brut, '', 'la fiche lue n’est pas modifiée');
+  await s2.uncheck('#opt-completer'); await s2.waitForTimeout(200);
+  // Kaplan-Meier sur un cas connu
+  const km = await s2.evaluate(() => { const it = [{ t: 10, e: 1 }, { t: 20, e: 0 }, { t: 30, e: 1 }, { t: 40, e: 0 }], k = kaplanMeier(it);
+    return [k.map(p => [p.t, Math.round(p.s * 1000) / 1000]), medianeSurvie(k), survieA(k, it, 25).risque]; });
+  egal(km, [[[10, 0.75], [30, 0.375]], 30, 2], 'Kaplan-Meier : 75 % puis 37,5 %, médiane 30 j, 2 patients encore suivis à 25 j');
+  const sv = await s2.evaluate(() => thSuiviExcel(selection()).map(b => ({ t: b.titre, rows: b.rows })));
+  egal(sv[0].rows.map(r => r[1]), [6, 6, 2, 1, 0], 'suivi : 6 traités avec ligne Excel et date T, 2 décès, 1 remarque');
+  egal(sv[2].rows, [['Décès dans les 30 jours après la fin', 1, 4, '25,0 %'], ['Décès dans les 90 jours après la fin', 1, 4, '25,0 %']], 'décès précoces (évaluables : décédés ou suivis jusqu’à l’échéance)');
+  egal(sv[3].rows.slice(0, 2).map(r => r[1]).concat([sv[3].rows[5][1]]), ['80 %', '53 %', 'non atteinte'], 'survie à 3 et 6 mois, médiane non atteinte (5 patients, 2 décès)');
+  egal(sv[3].rows[1][2] + ' / ' + sv[3].rows[4][1], '7 – 86 % / —', 'IC 95 % log-log à 6 mois (calculé à la main : 6,8 – 86,3 %) ; « — » au-delà du plus long suivi');
+  // Ligne recollée après mise à jour du suivi : remplace l'ancienne
+  await s2.fill('#excel-txt', L(['20/01/2025', '1', 'FICTIF Noé', 'T700', 'sein', 'os', 'IDH', '', '1', '', '', '', '', '', '3-févr.', '07/02/2025', '8', '1', '', '15/03/2026', '1', '']));
+  await s2.click('#btn-excel'); await s2.waitForTimeout(300);
+  const maj = await s2.evaluate(() => [ETAT.excel.length, ETAT.excelDernier, thSuiviExcel(selection())[0].rows[2][1]]);
+  egal([maj[0], /1 mise\(s\) à jour/.test(maj[1]), maj[2]], [7, true, 3], 'ligne recollée avec un nouveau suivi : mise à jour, pas de doublon (3 décès)');
+  ok(/6 bis — Suivi et survie/.test(await s2.textContent('#analyses')) && await s2.$('#th6b svg'), 'thème « 6 bis — Suivi et survie » affiché avec la courbe');
+  await s2.evaluate(() => { document.getElementById('excel-paires').open = true; });
+  await (await s2.$('#step-excel')).screenshot({ path: C.OUT + '/stats_paires.png' });
+  await (await s2.$('#th6b')).screenshot({ path: C.OUT + '/stats_survie.png' });
+
   egal(errs, [], 'aucune erreur JavaScript');
   console.log('\n' + nOk + ' OK, ' + nKo + ' échec(s). Capture : ' + C.OUT + '/stats_excel.png');
   await b.close(); srv.close();
