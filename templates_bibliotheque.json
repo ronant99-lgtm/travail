@@ -732,6 +732,22 @@
         "suivi": "Scanner thoracique et consultation à 3 mois, avec réévaluation de l'ensemble de la maladie pour confirmer le caractère oligoprogressif, puis au rythme des évaluations du traitement systémique.\nTEP-scanner en cas de doute entre fibrose radique et récidive."
       },
       "modifieLe": "2026-11-29"
+    },
+    "p23_ependymome_enfant_594_33": {
+      "label": "Épendymome intracrânien de l'enfant — adjuvant 59,4 Gy / 33 fr",
+      "contexte": "primitif",
+      "pathologie": "Épendymome",
+      "pedia": true,
+      "schema": "59.4|33|1.8",
+      "technique": "VMAT",
+      "oarRegion": "medullo",
+      "courrier": {
+        "justification": "Épendymome intracrânien de l'enfant (OMS grade 2 ou 3), après chirurgie d'exérèse maximale, radiothérapie conformationnelle adjuvante du lit opératoire sur décision de la RCP de neuro-oncologie pédiatrique, selon le protocole SIOP Ependymoma II.\nDose de 59,4 Gy en 33 fractions de 1,8 Gy ; 54 Gy avant l'âge de 18 mois ou en cas de facteur de risque (plus de 2 chirurgies, état neurologique altéré). En cas de résidu mesurable inopérable : complément de 8 Gy en 2 fractions sur le résidu (Massimino et al., 2016).\nVolumes : lit opératoire et résidu, marge de 5 mm limitée aux barrières anatomiques et réduite au contact du tronc cérébral. Radiothérapie à débuter dans les 6 semaines suivant la chirurgie.\nPas de chimiothérapie d'entretien après la radiothérapie (pas de bénéfice dans l'essai ACNS0831 : Smith et al., 2026). Protonthérapie à discuter pour réduire la dose à l'encéphale en développement.",
+        "efficacite": "Contrôle local à 7 ans de 87 %, survie sans événement de 69 % et survie globale de 81 % après radiothérapie conformationnelle (Merchant et al., 2009).\nSurvie sans événement à 5 ans de 68,5 % après exérèse complète ou quasi complète puis radiothérapie (ACNS0121, Merchant et al., 2019), moins bonne en cas de résidu ou de gain du chromosome 1q.\nSurvie globale à 5 ans de l'ordre de 87 % (ACNS0831).",
+        "tolerance": "Précoce : asthénie, alopécie en regard des faisceaux, érythème cutané, céphalées, nausées et vomissements.\nTardive :\ntronc cérébral : nécrose rare (toxicité symptomatique de l'ordre de 4 %, plus fréquente au-delà de 54 Gy : Indelicato et al., 2021) ;\ndéficits hormonaux, surtout en hormone de croissance ;\ntroubles auditifs, avec appareillage parfois nécessaire ;\ntroubles neurocognitifs et des apprentissages, plus marqués chez les plus jeunes ;\nsecond cancer radio-induit, dont des gliomes de haut grade (Howe et al., 2023).",
+        "suivi": "IRM cérébrale (et médullaire selon la situation) et consultation 1 à 3 mois après la radiothérapie, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu'à 5 ans, puis annuelle.\nAudiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique.\nSuivi à long terme (recommandations COG)."
+      },
+      "modifieLe": "2026-12-11"
     }
   },
   "groups": [
@@ -750,6 +766,7 @@
         "p06_craniopharyngiome_54_30",
         "p07_medullo_ics_234",
         "p08_medullo_ics_36",
+        "p23_ependymome_enfant_594_33",
         "meningiome_g1",
         "meningiome_g2",
         "meningiome_g3"
