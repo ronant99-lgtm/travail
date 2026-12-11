@@ -1,8 +1,8 @@
 # Rapport de vérification des templates
 
-*Généré le 29/11/2026 17:46:08 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 11/12/2026 16:45:12 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
-**50 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 23 remarque(s) ℹ️.
+**51 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 28 remarque(s) ℹ️.
 
 Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vérifier · ℹ️ pour information.
 
@@ -60,6 +60,7 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Primitifs — Neuro | [Gliome de haut grade médullaire — 50,4 Gy / 28 fr](#gliome-de-haut-grade-médullaire--504-gy--28-fr) | 50.4 Gy / 28 fx | VMAT | rachis (quantec, 7) |  |  | 3 |
 | Métastases — Pulmonaire | [Cancer bronchique oligopersistant — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligopersistant--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
 | Métastases — Pulmonaire | [Cancer bronchique oligoprogressif — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligoprogressif--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
+| Primitifs — Neuro | [Épendymome intracrânien de l'enfant — adjuvant 59,4 Gy / 33 fr](#épendymome-intracrânien-de-lenfant--adjuvant-594-gy--33-fr) | 59.4 Gy / 33 fx | VMAT | medullo (quantec, 77) |  |  | 5 |
 
 ## Détail par template
 
@@ -2044,6 +2045,60 @@ Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traiteme
 Par ailleurs, en termes de surveillance, nous discuterons de :
 Scanner thoracique et consultation à 3 mois, avec réévaluation de l'ensemble de la maladie pour confirmer le caractère oligoprogressif, puis au rythme des évaluations du traitement systémique.
 TEP-scanner en cas de doute entre fibrose radique et récidive.
+```
+
+</details>
+
+### Épendymome intracrânien de l'enfant — adjuvant 59,4 Gy / 33 fr
+
+Famille : Primitifs — Neuro · contexte : primitif · pathologie : Épendymome · pédiatrique · identifiant : `p23_ependymome_enfant_594_33`
+
+- ℹ️ Tolérance : ligne 3 commence par une minuscule (« tronc cérébral : nécrose rare (toxicité … »)
+- ℹ️ Tolérance : ligne 4 commence par une minuscule (« déficits hormonaux, surtout en hormone d… »)
+- ℹ️ Tolérance : ligne 5 commence par une minuscule (« troubles auditifs, avec appareillage par… »)
+- ℹ️ Tolérance : ligne 6 commence par une minuscule (« troubles neurocognitifs et des apprentis… »)
+- ℹ️ Tolérance : ligne 7 commence par une minuscule (« second cancer radio-induit, dont des gli… »)
+
+<details><summary>Aperçu du courrier généré</summary>
+
+```text
+Je vois ce jour le patient en consultation pour [indication du patient].
+
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 59,4 Gy en 33 fractions (1,8 Gy/fraction) en VMAT
+avec comme objectif :
+Épendymome intracrânien de l'enfant (OMS grade 2 ou 3), après chirurgie d'exérèse maximale, radiothérapie conformationnelle adjuvante du lit opératoire sur décision de la RCP de neuro-oncologie pédiatrique, selon le protocole SIOP Ependymoma II.
+Dose de 59,4 Gy en 33 fractions de 1,8 Gy ; 54 Gy avant l'âge de 18 mois ou en cas de facteur de risque (plus de 2 chirurgies, état neurologique altéré). En cas de résidu mesurable inopérable : complément de 8 Gy en 2 fractions sur le résidu (Massimino et al., 2016).
+Volumes : lit opératoire et résidu, marge de 5 mm limitée aux barrières anatomiques et réduite au contact du tronc cérébral. Radiothérapie à débuter dans les 6 semaines suivant la chirurgie.
+Pas de chimiothérapie d'entretien après la radiothérapie (pas de bénéfice dans l'essai ACNS0831 : Smith et al., 2026). Protonthérapie à discuter pour réduire la dose à l'encéphale en développement.
+, comme résultats attendus :
+Contrôle local à 7 ans de 87 %, survie sans événement de 69 % et survie globale de 81 % après radiothérapie conformationnelle (Merchant et al., 2009).
+Survie sans événement à 5 ans de 68,5 % après exérèse complète ou quasi complète puis radiothérapie (ACNS0121, Merchant et al., 2019), moins bonne en cas de résidu ou de gain du chromosome 1q.
+Survie globale à 5 ans de l'ordre de 87 % (ACNS0831).
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, alopécie en regard des faisceaux, érythème cutané, céphalées, nausées et vomissements.
+Tardive :
+tronc cérébral : nécrose rare (toxicité symptomatique de l'ordre de 4 %, plus fréquente au-delà de 54 Gy : Indelicato et al., 2021) ;
+déficits hormonaux, surtout en hormone de croissance ;
+troubles auditifs, avec appareillage parfois nécessaire ;
+troubles neurocognitifs et des apprentissages, plus marqués chez les plus jeunes ;
+second cancer radio-induit, dont des gliomes de haut grade (Howe et al., 2023).
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+IRM cérébrale (et médullaire selon la situation) et consultation 1 à 3 mois après la radiothérapie, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu'à 5 ans, puis annuelle.
+Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique.
+Suivi à long terme (recommandations COG).
 ```
 
 </details>
