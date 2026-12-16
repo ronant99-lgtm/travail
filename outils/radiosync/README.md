@@ -9,6 +9,6 @@ Le Formulaire (v82 et suivantes) contient le tableau **RadioSync** (radiosync.co
 1. Exporter le nouveau CSV depuis radiosync.com et le placer dans ce dossier (`radiosync_AAAA-MM-JJ.csv`).
 2. `node outils/radiosync/maj_radiosync.js outils/radiosync/radiosync_AAAA-MM-JJ.csv JJ/MM/AAAA`
 3. Si le script s'arrête sur un « délai inconnu », ajouter sa traduction dans `DELAIS` (même chose pour une nouvelle catégorie), puis relancer.
-4. Relancer les tests de `outils/tests_etape_C/`.
+4. Relancer les tests de `outils/tests_etape_C/` et `outils/radiosync/test_recherche.js` (recherche d'une molécule pendant la frappe, Formulaire v97).
 
 Le script corrige aussi l'orthographe de quatre DCI du fichier (`DCI`) pour que la recherche les trouve : Triflurifine → Trifluridine, Leuproprelin → Leuprorelin, Ralitrexed → Raltitrexed, Trabectidine → Trabectedine.

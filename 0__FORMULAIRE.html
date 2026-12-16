@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v96)</title>
-<meta name="formulaire-rt-version" content="96">
+<title>Fiche Patient — Radiothérapie (v97)</title>
+<meta name="formulaire-rt-version" content="97">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -242,6 +242,13 @@
   .cim-star { background: none; border: none; cursor: pointer; font-size: 15px; color: var(--muted); padding: 0; }
   .cim-star.on { color: #C27C0E; }
   .cim-warn { font-size: 12px; color: #B8560B; margin: 4px 0 2px; }
+  .onco-q-wrap { position: relative; }
+  .onco-sugg { position: absolute; left: 0; right: 0; top: calc(100% - 6px); z-index: 60; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(13,33,55,.15); max-height: 300px; overflow-y: auto; }
+  .onco-sugg-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .onco-sugg-item.actif, .onco-sugg-item:hover { background: var(--pale); }
+  .onco-sugg-item b { color: var(--blue); }
+  .onco-sugg-item.deja { color: var(--muted); }
+  .onco-sugg-vide { padding: 7px 10px; font-size: 12.5px; color: var(--muted); }
   .onco-row { display: grid; grid-template-columns: 1fr 130px 28px; gap: 8px; align-items: center; margin-bottom: 5px; font-size: 13px; }
   .onco-dci { font-weight: 600; color: var(--blue); }
   .rs-row { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; align-items: baseline; }
@@ -563,8 +570,11 @@
       <div class="ctf-box" style="margin:12px 0 0">
         <div class="ctf-title">Traitement oncologique en cours <span style="font-weight:400;text-transform:none;letter-spacing:0">· chimiothérapie, hormonothérapie, thérapie ciblée, immunothérapie · repris dans le courrier initial</span></div>
         <div id="onco-rows"></div>
-        <input type="text" data-onco-q list="onco-liste" placeholder="Ajouter une molécule : nom (DCI) ou nom commercial, ex. pembrolizumab, Keytruda…" onchange="oncoAjouterSaisie(this)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;background:var(--pale);margin:2px 0 8px">
-        <datalist id="onco-liste"></datalist>
+        <!-- Recherche (v97) : liste de propositions propre au Formulaire, mise à jour à chaque lettre tapée -->
+        <div class="onco-q-wrap">
+          <input type="text" data-onco-q autocomplete="off" spellcheck="false" placeholder="Ajouter une molécule : début du nom (DCI) ou du nom commercial, ex. carbo, pembro, Keytruda…" oninput="oncoSuggerer(this)" onfocus="oncoSuggerer(this)" onkeydown="oncoTouche(event, this)" onblur="setTimeout(oncoFermer, 150)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;background:var(--pale);margin:2px 0 8px">
+          <div id="onco-sugg" class="onco-sugg" hidden></div>
+        </div>
         <textarea id="onco-libre" placeholder="Précisions : protocole, date de la dernière cure, traitement absent de la liste…" style="width:100%;min-height:44px;font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--pale)"></textarea>
         <input type="hidden" id="onco-data" value="[]">
       </div>
@@ -7500,11 +7510,80 @@ function oncoAjouterSaisie(inp) {
   rows.push({ dci: r[0][0], nom: r[0][1] });
   setOnco(rows);
 }
+// Propositions pendant la frappe (v97) : la liste du navigateur (datalist) ne proposait pas toujours
+// la molécule sous Edge (ex. « carbo » → Carboplatin). Recherche sans accents ni majuscules, sur la DCI
+// et le nom commercial ; d'abord les noms qui commencent par le texte tapé, puis un mot qui commence
+// par ce texte, puis le texte n'importe où dans le nom.
+var ONCO_SUGG = { liste: [], actif: 0 };
+function oncoCherche(q) {
+  var n = rsNorm(q); if (!n) return [];
+  var deja = getOnco().map(function(x) { return rsNorm(x.dci); });
+  var res = [];
+  RADIOSYNC.d.forEach(function(r, i) {
+    var dci = rsNorm(r[0]), noms = rsNorm(r[1]).split(/\s*[,(]\s*/).map(function(x) { return x.replace(/\)$/, ''); });
+    var score = dci.indexOf(n) === 0 ? 0
+      : noms.some(function(x) { return x.indexOf(n) === 0; }) ? 1
+      : (' ' + dci.replace(/-/g, ' ')).indexOf(' ' + n) >= 0 || noms.some(function(x) { return (' ' + x.replace(/-/g, ' ')).indexOf(' ' + n) >= 0; }) ? 2
+      : dci.indexOf(n) >= 0 || rsNorm(r[1]).indexOf(n) >= 0 ? 3 : -1;
+    if (score >= 0) res.push({ r: r, score: score, deja: deja.indexOf(dci) >= 0, i: i });
+  });
+  res.sort(function(a, b) { return a.score - b.score || a.r[0].localeCompare(b.r[0], 'fr'); });
+  return res.slice(0, 15);
+}
+// Met en gras la partie qui correspond au texte tapé (sans tenir compte des accents)
+function oncoSurligne(txt, q) {
+  function e(x) { return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var n = rsNorm(q), t = rsNorm(txt), k = t.indexOf(n);
+  if (!n || k < 0 || t.length !== String(txt).length) return e(txt);
+  return e(txt.slice(0, k)) + '<b>' + e(txt.slice(k, k + n.length)) + '</b>' + e(txt.slice(k + n.length));
+}
+function oncoSuggerer(inp) {
+  var box = document.getElementById('onco-sugg'), q = inp.value.trim();
+  ONCO_SUGG.liste = oncoCherche(q); ONCO_SUGG.actif = 0;
+  if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!ONCO_SUGG.liste.length) {
+    box.innerHTML = '<div class="onco-sugg-vide">Aucune molécule du tableau RadioSync ne correspond : notez-la dans « Précisions ».</div>';
+    box.hidden = false; return;
+  }
+  box.innerHTML = ONCO_SUGG.liste.map(function(s, k) {
+    return '<div class="onco-sugg-item' + (k === 0 ? ' actif' : '') + (s.deja ? ' deja' : '') + '" data-k="' + k + '"'
+      + ' onmousedown="event.preventDefault(); oncoChoisir(' + k + ')">'
+      + '<span>' + oncoSurligne(s.r[0], q) + ' <span style="color:var(--muted)">— ' + oncoSurligne(s.r[1], q) + '</span></span>'
+      + '<span class="cim-role">' + (s.deja ? 'déjà ajoutée' : String(s.r[2]).replace(/</g, '&lt;')) + '</span></div>';
+  }).join('');
+  box.hidden = false;
+}
+function oncoMarquer(k) {
+  var items = document.querySelectorAll('#onco-sugg .onco-sugg-item');
+  if (!items.length) return;
+  ONCO_SUGG.actif = (k + items.length) % items.length;
+  Array.prototype.forEach.call(items, function(el, j) { el.classList.toggle('actif', j === ONCO_SUGG.actif); });
+  items[ONCO_SUGG.actif].scrollIntoView({ block: 'nearest' });
+}
+function oncoTouche(ev, inp) {
+  var box = document.getElementById('onco-sugg');
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    if (box.hidden) oncoSuggerer(inp);
+    oncoMarquer(ONCO_SUGG.actif + (ev.key === 'ArrowDown' ? 1 : -1)); ev.preventDefault();
+  } else if (ev.key === 'Enter') {
+    ev.preventDefault();
+    if (!box.hidden && ONCO_SUGG.liste.length) oncoChoisir(ONCO_SUGG.actif);
+    else oncoAjouterSaisie(inp);
+  } else if (ev.key === 'Escape') { oncoFermer(); }
+}
+function oncoFermer() { var box = document.getElementById('onco-sugg'); if (box) box.hidden = true; }
+function oncoChoisir(k) {
+  var s = ONCO_SUGG.liste[k], inp = document.querySelector('[data-onco-q]');
+  if (!s) return;
+  if (s.deja) { toast(s.r[0] + ' est déjà dans la liste'); return; }
+  inp.value = '';
+  oncoFermer();
+  var rows = getOnco(); rows.push({ dci: s.r[0], nom: s.r[1] }); setOnco(rows);
+  inp.focus();
+}
 function removeOnco(i) { var r = getOnco(); r.splice(i, 1); setOnco(r); }
 function renderOnco() {
   function e(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  var dl = document.getElementById('onco-liste');
-  if (dl && !dl.options.length) dl.innerHTML = RADIOSYNC.d.map(function(r) { return '<option value="' + e(rsLibelle(r)) + '">'; }).join('');
   document.getElementById('onco-rows').innerHTML = getOnco().map(function(x, i) {
     var r = rsTrouver(x.dci);
     return '<div class="onco-row"><span><span class="onco-dci">' + e(x.dci) + '</span>' + (x.nom ? ' <span style="color:var(--muted)">(' + e(x.nom) + ')</span>' : '') + '</span>' +
