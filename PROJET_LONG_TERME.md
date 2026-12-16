@@ -390,6 +390,15 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Avant l'étape 2 (C) | Formulaire v77 : bouton « Reprendre un patient déjà traité ». Lit une ou plusieurs anciennes fiches sans les modifier ; reprend l'identité (nom, n° dossier, date de naissance, sexe ; un champ déjà rempli n'est jamais écrasé) et les antécédents de radiothérapie (une ligne par traitement, sans doublon) ; alerte si l'identité diffère ; propose de cocher « Ré-irradiation » et pré-remplit le bloc EQD2 (année et nombre de fractions du dernier traitement) |
 | Après l'étape 2 (C) | ✅ Fait (C3, v80) : même reprise, lancée depuis `RT.html` (« 🔎 Patient déjà traité », puis « 📝 Nouveau traitement pour ce patient ») |
 
+### Décision du 16/12/2026 (mise en page de la page principale de `RT.html`)
+
+| Sujet | Décision |
+|---|---|
+| Lisibilité des étapes | « Variante B » de la maquette : la page est divisée en **trois blocs teintés**, un par phase : **Avant la dosimétrie** (gris ardoise : consultation, scanner), **Dosimétrie** (violet : contours, dosimétrie, validation, en attente de traitement), **Traitement** (bleu : en cours, terminé, clôture ; « terminé » en bleu plus clair) |
+| Navigation | Bande collante en haut de la page avec les trois phases et leur nombre de patients ; un clic amène au bloc (et revient à « Tous » si un filtre est actif) |
+| Bandeau | Bleu marine `#0D2137`, celui du Formulaire et de la Fiche patient ; polices inchangées (DM Serif Display, DM Sans, DM Mono, déjà communes aux trois outils) |
+| Fonctions du Récap | Inchangées : étapes enregistrées, filtres, recherche, frise, clôture, export (l'export HTML reprend les blocs et la bande, sans les liens actifs) |
+
 ## 13. Questions en suspens
 
 Après les essais de la Fiche patient v8 sur M: : la structure du compte rendu convient-elle ? Quel lot ensuite (§ 14) ?
