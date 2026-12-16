@@ -11,7 +11,7 @@
 :root {
   --bg: #F7F5F0;
   --fg: #1C1C1A;
-  --header-bg: #1C1C1A;
+  --header-bg: #0D2137;   /* bleu marine du Formulaire (16/12/2026) */
   --header-fg: #F7F5F0;
   --muted: #9B9890;
   --card-bg: #FFFFFF;
@@ -32,6 +32,11 @@
   --na-bg: #F7F5F0; --na-border: #E0DDD6; --na-fg: #9B9890;
   --info-bg: #EEF5FE; --info-border: #B8D5F7; --info-fg: #1A5FAB; --info-badge-bg: #B8D5F7; --info-badge-fg: #0D3F7A;
   --nr-bg: #F7F5F0; --nr-border: #CCCAC3; --nr-fg: #6B6965;
+  /* Phases (16/12/2026) : couleurs distinctes du vert / orange / rouge des statuts */
+  --ph-av: #5B6770; --ph-av-bg: #EEF0F2; --ph-av-lt: #D5DADF;   /* avant la dosimétrie : ardoise */
+  --ph-do: #6B3FA0; --ph-do-bg: #F3EEFA; --ph-do-lt: #D9CCEC;   /* dosimétrie : violet */
+  --ph-tr: #1F4E79; --ph-tr-bg: #EBF4FC; --ph-tr-lt: #C8DCF0;   /* traitement : bleu du Formulaire */
+  --ph-te: #6E8FAE;                                            /* traitement terminé : bleu pâli */
 }
 
 body.light {
@@ -800,13 +805,57 @@ body {
   gap: 8px;
 }
 
+
+/* ── PHASES (variante B, 16/12/2026) ─────────────────────────────
+   Trois phases : avant la dosimétrie (suivi, scanner), dosimétrie (dosimétrie, attente),
+   traitement (en cours, terminé). Bande de navigation collante, un bloc teinté par phase,
+   liseré de la couleur de la phase sur chaque fiche patient. */
+.rt-phases-nav { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rt-phases-nav a { display: block; padding: 11px 2.5rem 12px; color: #fff; text-decoration: none; line-height: 1.25; transition: filter .15s; }
+.rt-phases-nav a:hover { filter: brightness(1.12); }
+.rt-phases-nav a.vide { opacity: .55; }
+.rt-phases-nav span { display: block; font-size: 11px; opacity: .8; }
+.rt-phases-nav b { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 19px; }
+.rt-phases-nav i { font-style: normal; font-family: 'DM Mono', monospace; font-size: 12px; margin-left: 6px; background: rgba(255,255,255,.2); padding: 1px 7px; border-radius: 10px; vertical-align: 2px; }
+.rt-pn-av { background: var(--ph-av); } .rt-pn-do { background: var(--ph-do); } .rt-pn-tr { background: var(--ph-tr); }
+.rt-phase { --pc: var(--ph-av); --pbg: var(--ph-av-bg); --plt: var(--ph-av-lt);
+  background: var(--pbg); border-radius: 12px; padding: 16px 18px 10px; margin-top: 18px; scroll-margin-top: 76px; }
+.rt-phase-do { --pc: var(--ph-do); --pbg: var(--ph-do-bg); --plt: var(--ph-do-lt); }
+.rt-phase-tr { --pc: var(--ph-tr); --pbg: var(--ph-tr-bg); --plt: var(--ph-tr-lt); }
+.rt-phase-titre { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.rt-phase-titre h2 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 23px; line-height: 1.15; color: var(--pc); margin: 0; }
+.rt-phase-n { font-family: 'DM Mono', monospace; font-size: 12px; color: #fff; background: var(--pc); border-radius: 10px; padding: 1px 8px; }
+.rt-phase-sous { font-size: 12.5px; color: var(--muted); }
+.rt-etape[data-g="termine"] { --pc: var(--ph-te); }
+.rt-phase .section-title { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--fg); margin: 14px 0 8px; padding-bottom: 0; border-bottom: 0; }
+.rt-phase .section-title::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--pc); flex-shrink: 0; }
+.rt-phase .section-title::after { content: ''; flex: 1; height: 1px; background: var(--plt); order: 9; }
+.rt-phase .patient-card { border-color: var(--plt); border-left: 4px solid var(--pc); }
+.rt-phase .dossier-id { background: var(--pbg); color: var(--pc); }
+.rt-phase .consult-date-label { background: rgba(0,0,0,.035); }
+.filter-btn .ph-pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.filter-btn.fb-av { border-color: var(--ph-av-lt); } .filter-btn.fb-do { border-color: var(--ph-do-lt); } .filter-btn.fb-tr { border-color: var(--ph-tr-lt); }
+.filter-btn.active { border-color: var(--fg); }
+#toolbar-etape { gap: 6px; }
+#toolbar-etape .filter-btn { padding: 5px 11px; }
+#toolbar-etape .toolbar-sep { margin: 0 2px; }
+.btn-reset-loin { margin-left: 4px; }
+@media (max-width: 600px) {
+  .rt-phases-nav a { padding: 9px 10px; }
+  .rt-phases-nav span { display: none; }
+  .rt-phases-nav b { font-size: 15px; }
+  .rt-phase { padding: 12px 10px 6px; }
+}
+
 /* ── PRINT ───────────────────────────────────────────────────── */
 @media print {
   body { background: white; font-size: 11px; }
   .toolbar, .action-bar, .card-actions, .modal-overlay, .theme-toggle, .header-config { display: none !important; }
   .patient-card { box-shadow: none !important; break-inside: avoid; }
   .steps-container { display: block !important; }
-  .page-header { background: #1C1C1A !important; color: #F7F5F0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rt-phases-nav { display: none !important; }
+  .rt-phase { background: none !important; padding: 0 !important; }
+  .page-header { background: #0D2137 !important; color: #F7F5F0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .section-title { break-after: avoid; }
   .frise-controls .fr-btn { display: none !important; }
   .frise-grid { break-inside: avoid; }
@@ -895,6 +944,12 @@ body {
   </div>
 </header>
 
+<nav class="rt-phases-nav" id="rt-phases-nav">
+  <a class="rt-pn-av" href="#rt-phase-av" onclick="allerPhase(event,'av')"><span>Consultation, scanner</span><b>Avant la dosimétrie</b><i id="cnt-ph-av">0</i></a>
+  <a class="rt-pn-do" href="#rt-phase-do" onclick="allerPhase(event,'do')"><span>Contours, dosimétrie, validation</span><b>Dosimétrie</b><i id="cnt-ph-do">0</i></a>
+  <a class="rt-pn-tr" href="#rt-phase-tr" onclick="allerPhase(event,'tr')"><span>En cours, terminé, clôture</span><b>Traitement</b><i id="cnt-ph-tr">0</i></a>
+</nav>
+
 <div class="rt-boot" id="rt-boot">
   <div class="rt-boot-card">
     <h2>Récap RT</h2>
@@ -912,27 +967,30 @@ body {
   <div class="toolbar" id="toolbar-etape">
     <span class="toolbar-label">Étape</span>
     <button class="filter-btn active" data-filter="all">Tous <span class="count-badge" id="cnt-all">0</span></button>
-    <button class="filter-btn" data-filter="suivi">Dossiers à suivre <span class="count-badge" id="cnt-suivi">0</span></button>
-    <button class="filter-btn" data-filter="scanner">En attente scanner <span class="count-badge" id="cnt-scanner">0</span></button>
-    <button class="filter-btn" data-filter="dosimetrie">En dosimétrie <span class="count-badge" id="cnt-dosimetrie">0</span></button>
-    <button class="filter-btn" data-filter="attente">En attente ttt <span class="count-badge" id="cnt-attente">0</span></button>
-    <button class="filter-btn" data-filter="encours">En cours <span class="count-badge" id="cnt-encours">0</span></button>
-    <button class="filter-btn" data-filter="termine">Traitement terminé <span class="count-badge" id="cnt-termine">0</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-av" data-filter="suivi"><span class="ph-pt" style="background:var(--ph-av)"></span>Dossiers à suivre <span class="count-badge" id="cnt-suivi">0</span></button>
+    <button class="filter-btn fb-av" data-filter="scanner"><span class="ph-pt" style="background:var(--ph-av)"></span>En attente scanner <span class="count-badge" id="cnt-scanner">0</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-do" data-filter="dosimetrie"><span class="ph-pt" style="background:var(--ph-do)"></span>En dosimétrie <span class="count-badge" id="cnt-dosimetrie">0</span></button>
+    <button class="filter-btn fb-do" data-filter="attente"><span class="ph-pt" style="background:var(--ph-do)"></span>En attente ttt <span class="count-badge" id="cnt-attente">0</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-tr" data-filter="encours"><span class="ph-pt" style="background:var(--ph-tr)"></span>En cours <span class="count-badge" id="cnt-encours">0</span></button>
+    <button class="filter-btn fb-tr" data-filter="termine"><span class="ph-pt" style="background:var(--ph-te)"></span>Traitement terminé <span class="count-badge" id="cnt-termine">0</span></button>
   </div>
 
   <!-- ACTION BAR -->
   <div class="action-bar">
-    <button class="btn-primary" onclick="ouvrirDansFormulaire('')" style="background:#1A6B42;" title="Ouvre un Formulaire vierge : la fiche sera enregistrée directement dans M:\patients">📝 Nouveau traitement</button>
+    <button class="btn-primary" onclick="ouvrirDansFormulaire('')" style="background:var(--ph-tr);" title="Ouvre un Formulaire vierge : la fiche sera enregistrée directement dans M:\patients">📝 Nouveau traitement</button>
     <button class="btn-secondary" onclick="ouvrirRecherche()" title="Rechercher un patient dans les fiches en cours, classées et sans suite, puis préparer son nouveau traitement">🔎 Patient déjà traité</button>
-    <button class="btn-primary" onclick="relireFiches()" style="background:#1A5FAB;" title="Relire les fiches de M:\patients">⟳ Relire les fiches</button>
-    <button class="btn-primary" onclick="exportHTML()" style="background:#1A6B42;">⬇ Exporter HTML</button>
-    <button class="btn-danger" onclick="resetAll()">⟲ Repartir à zéro</button>
+    <button class="btn-secondary" onclick="relireFiches()" title="Relire les fiches de M:\patients">⟳ Relire les fiches</button>
+    <button class="btn-secondary" onclick="exportHTML()">⬇ Exporter HTML</button>
     <button class="btn-secondary" id="btn-frise" onclick="toggleFriseView()">📅 Frise</button>
     <button class="btn-secondary" id="btn-sans-suite" onclick="toggleSansSuite()" title="Fiches du dossier « sans ttt »">🗂 Sans suite</button>
     <button class="btn-secondary" onclick="ouvrirSuivis()" title="Patients suivis après leur radiothérapie (dossier « fiches patients ») : prochaines échéances, consultations de suivi">🩺 Suivis</button>
     <div class="action-spacer"></div>
     <span class="rt-statut" id="rt-statut" onclick="afficherDetailsLecture()" title="Détails de la dernière lecture"></span>
     <input class="search-input" id="search-box" placeholder="Rechercher un patient…" oninput="applyFilters()">
+    <button class="btn-danger btn-reset-loin" onclick="resetAll()">⟲ Repartir à zéro</button>
   </div>
 
   <!-- PATIENT LIST -->
@@ -1366,10 +1424,19 @@ function applyFilters() {
     }
     card.style.display = (etapeOk && searchOk) ? '' : 'none';
   });
+  masquerBlocsVides();
 
   updateCounts();
   checkEmpty();
   if (typeof friseActive !== 'undefined' && friseActive) renderFrise();
+}
+
+// Étapes et phases sans fiche visible (filtre, recherche) : masquées
+function masquerBlocsVides() {
+  document.querySelectorAll('#patient-list .rt-etape, #patient-list .rt-phase').forEach(function(b) {
+    var vu = Array.prototype.some.call(b.querySelectorAll('.patient-card'), function(c) { return c.style.display !== 'none'; });
+    b.style.display = vu ? '' : 'none';
+  });
 }
 
 function updateCounts() {
@@ -1389,6 +1456,10 @@ function updateCounts() {
   document.getElementById('cnt-termine').textContent = counts.termine;
   const countEl = document.getElementById('patient-count');
   if (countEl) countEl.textContent = patients.length;
+  Object.keys(RT_PHASES).forEach(function(k) {
+    var n = RT_PHASES[k].etapes.reduce(function(t, e) { return t + (counts[e] || 0); }, 0), el = document.getElementById('cnt-ph-' + k);
+    if (el) { el.textContent = n; el.parentNode.classList.toggle('vide', !n); }
+  });
 }
 
 function checkEmpty() {
@@ -1793,6 +1864,27 @@ function sortByDate(arr, field) {
   });
 }
 
+// Phases d'affichage (16/12/2026) : regroupent les étapes ; seul l'affichage change
+var RT_PHASES = {
+  av: { titre: 'Avant la dosimétrie', sous: 'Consultation, scanner',            etapes: ['suivi', 'scanner'] },
+  do: { titre: 'Dosimétrie',          sous: 'Contours, dosimétrie, validation', etapes: ['dosimetrie', 'attente'] },
+  tr: { titre: 'Traitement',          sous: 'En cours, terminé, clôture',       etapes: ['encours', 'termine'] }
+};
+function phaseDeEtape(e) { for (var k in RT_PHASES) if (RT_PHASES[k].etapes.indexOf(e) >= 0) return k; return 'tr'; }
+function ouvrirPhase(k, n) {
+  var ph = RT_PHASES[k];
+  return '<section class="rt-phase rt-phase-' + k + '" id="rt-phase-' + k + '"><div class="rt-phase-titre"><h2>' + ph.titre + '</h2>'
+    + '<span class="rt-phase-n">' + n + '</span><span class="rt-phase-sous">' + ph.sous + '</span></div>';
+}
+// Bande du haut : amène à la phase (en revenant à « Tous » et aux cartes si besoin)
+function allerPhase(ev, k) {
+  if (ev) ev.preventDefault();
+  if (typeof friseActive !== 'undefined' && friseActive) toggleFriseView();
+  if (activeEtape !== 'all') { var tous = document.querySelector('#toolbar-etape .filter-btn[data-filter="all"]'); if (tous) tous.click(); }
+  var el = document.getElementById('rt-phase-' + k);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function renderAll() {
   const list = document.getElementById('patient-list');
 
@@ -1810,9 +1902,16 @@ function renderAll() {
     else groups.encours.items.push(p);
   });
 
-  let html = '';
+  let html = '', phaseOuverte = null;
   for (const [key, group] of Object.entries(groups)) {
     if (group.items.length === 0) continue;
+    const ph = phaseDeEtape(key);
+    if (ph !== phaseOuverte) {
+      if (phaseOuverte) html += '</section>';
+      html += ouvrirPhase(ph, RT_PHASES[ph].etapes.reduce((n, e) => n + groups[e].items.length, 0));
+      phaseOuverte = ph;
+    }
+    html += `<div class="rt-etape" data-g="${key}">`;
     const sorted = group.sortField ? sortByDate(group.items, group.sortField) : group.items;
     const hintHtml = group.sortHint ? `<span class="sort-hint">${group.sortHint}</span>` : '';
     html += `<div class="section-title">${group.label} ${hintHtml} <span class="section-count">${sorted.length}</span></div>`;
@@ -1857,7 +1956,9 @@ function renderAll() {
     } else {
       sorted.forEach(p => { html += renderCard(p); });
     }
+    html += '</div>';
   }
+  if (phaseOuverte) html += '</section>';
 
   list.innerHTML = html;
   updateCounts();
@@ -2201,9 +2302,16 @@ function exportHTML() {
     return `background:${c.bg};color:${c.fg};border:1px solid ${c.border}`;
   }
 
-  let cardsHtml = '';
+  let cardsHtml = '', phaseExp = null;
   for (const [key, group] of Object.entries(groupDef)) {
     if (group.items.length === 0) continue;
+    const phE = phaseDeEtape(key);
+    if (phE !== phaseExp) {
+      if (phaseExp) cardsHtml += '</section>\n';
+      cardsHtml += ouvrirPhase(phE, RT_PHASES[phE].etapes.reduce((n, e) => n + groupDef[e].items.length, 0)) + '\n';
+      phaseExp = phE;
+    }
+    cardsHtml += `<div class="rt-etape" data-g="${key}">`;
     const sorted = group.sortField ? sortByDateExp(group.items, group.sortField) : group.items;
     const hintHtml = group.hint ? `<span style="font-size:9px;font-family:monospace;color:#9B9890;margin-left:4px;">${group.hint}</span>` : '';
     cardsHtml += `<div class="section-title">${group.label} ${hintHtml} <span class="section-count">${sorted.length}</span></div>\n`;
@@ -2247,7 +2355,9 @@ function exportHTML() {
   <div class="steps-container"><div class="steps-inner">${innerHtml}</div></div>
 </div>\n`;
     });
+    cardsHtml += '</div>\n';
   }
+  if (phaseExp) cardsHtml += '</section>\n';
 
   function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>'); }
 
@@ -2295,16 +2405,20 @@ function exportHTML() {
     </div>
   </div>
 </header>
+${document.getElementById('rt-phases-nav').outerHTML.replace(/ onclick="[^"]*"/g, '')}
 <main class="main">
   <div class="toolbar" id="toolbar-etape">
     <span class="toolbar-label">Étape</span>
     <button class="filter-btn active" data-filter="all">Tous <span class="count-badge">${etapeCounts.all}</span></button>
-    <button class="filter-btn" data-filter="suivi">Dossiers à suivre <span class="count-badge">${etapeCounts.suivi}</span></button>
-    <button class="filter-btn" data-filter="scanner">En attente scanner <span class="count-badge">${etapeCounts.scanner}</span></button>
-    <button class="filter-btn" data-filter="dosimetrie">En dosimétrie <span class="count-badge">${etapeCounts.dosimetrie}</span></button>
-    <button class="filter-btn" data-filter="attente">En attente ttt <span class="count-badge">${etapeCounts.attente}</span></button>
-    <button class="filter-btn" data-filter="encours">En cours <span class="count-badge">${etapeCounts.encours}</span></button>
-    <button class="filter-btn" data-filter="termine">Traitement terminé <span class="count-badge">${etapeCounts.termine}</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-av" data-filter="suivi"><span class="ph-pt" style="background:var(--ph-av)"></span>Dossiers à suivre <span class="count-badge">${etapeCounts.suivi}</span></button>
+    <button class="filter-btn fb-av" data-filter="scanner"><span class="ph-pt" style="background:var(--ph-av)"></span>En attente scanner <span class="count-badge">${etapeCounts.scanner}</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-do" data-filter="dosimetrie"><span class="ph-pt" style="background:var(--ph-do)"></span>En dosimétrie <span class="count-badge">${etapeCounts.dosimetrie}</span></button>
+    <button class="filter-btn fb-do" data-filter="attente"><span class="ph-pt" style="background:var(--ph-do)"></span>En attente ttt <span class="count-badge">${etapeCounts.attente}</span></button>
+    <span class="toolbar-sep"></span>
+    <button class="filter-btn fb-tr" data-filter="encours"><span class="ph-pt" style="background:var(--ph-tr)"></span>En cours <span class="count-badge">${etapeCounts.encours}</span></button>
+    <button class="filter-btn fb-tr" data-filter="termine"><span class="ph-pt" style="background:var(--ph-te)"></span>Traitement terminé <span class="count-badge">${etapeCounts.termine}</span></button>
     <span style="flex:1"></span>
     <button class="fr-btn" id="frz-btn-frise">📅 Frise</button>
   </div>
@@ -2349,7 +2463,7 @@ function applyFilters(){
     var eOk=activeEtape==='all'||c.dataset.etape===activeEtape;
     c.style.display=eOk?'':'none';
   });
-  document.querySelectorAll('.section-title').forEach(function(t){t.style.display=activeEtape==='all'?'':'none';});
+  document.querySelectorAll('.rt-etape, .rt-phase').forEach(function(b){var vu=Array.prototype.some.call(b.querySelectorAll('.patient-card'),function(c){return c.style.display!=='none';});b.style.display=vu?'':'none';});
   if(friseActive)renderFrise();
 }
 document.querySelectorAll('#toolbar-etape .filter-btn').forEach(function(b){
