@@ -1,8 +1,8 @@
 # Rapport de vérification des templates
 
-*Généré le 11/12/2026 16:45:12 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
+*Généré le 17/12/2026 11:15:58 — templates_bibliotheque.json sur 0__FORMULAIRE.html. Patient **fictif** pour les aperçus.*
 
-**51 templates · 9 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 28 remarque(s) ℹ️.
+**52 templates · 10 familles** — 0 erreur(s) ❌, 2 point(s) d'attention ⚠️, 32 remarque(s) ℹ️.
 
 Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vérifier · ℹ️ pour information.
 
@@ -61,6 +61,7 @@ Légende : ❌ empêche le template de fonctionner correctement · ⚠️ à vé
 | Métastases — Pulmonaire | [Cancer bronchique oligopersistant — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligopersistant--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
 | Métastases — Pulmonaire | [Cancer bronchique oligoprogressif — SBRT pulmonaire (1 à 5 fractions)](#cancer-bronchique-oligoprogressif--sbrt-pulmonaire-1-à-5-fractions) | 30 Gy / 1 fx | Stéréotaxie CyberKnife | thorax (timmerman, 35) |  |  |  |
 | Primitifs — Neuro | [Épendymome intracrânien de l'enfant — adjuvant 59,4 Gy / 33 fr](#épendymome-intracrânien-de-lenfant--adjuvant-594-gy--33-fr) | 59.4 Gy / 33 fx | VMAT | medullo (quantec, 77) |  |  | 5 |
+| Bénin — Cardiaque | [Radioablation d'une tachycardie ventriculaire réfractaire — 25 Gy / 1 fr](#radioablation-dune-tachycardie-ventriculaire-réfractaire--25-gy--1-fr) | 25 Gy / 1 fx | Stéréotaxie CyberKnife | star (timmerman, 67) |  |  | 4 |
 
 ## Détail par template
 
@@ -2099,6 +2100,57 @@ Par ailleurs, en termes de surveillance, nous discuterons de :
 IRM cérébrale (et médullaire selon la situation) et consultation 1 à 3 mois après la radiothérapie, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu'à 5 ans, puis annuelle.
 Audiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique.
 Suivi à long terme (recommandations COG).
+```
+
+</details>
+
+### Radioablation d'une tachycardie ventriculaire réfractaire — 25 Gy / 1 fr
+
+Famille : Bénin — Cardiaque · contexte : primitif · pathologie : Tachycardie ventriculaire · identifiant : `b01_ablation_tv_25_1`
+
+- ℹ️ schéma 25|1|25 hors liste standard (ajouté à la volée)
+- ℹ️ Tolérance : ligne 3 commence par une minuscule (« atteinte valvulaire (aggravation d'une i… »)
+- ℹ️ Tolérance : ligne 4 commence par une minuscule (« fistule œso- ou gastro-péricardique, rar… »)
+- ℹ️ Tolérance : ligne 5 commence par une minuscule (« dysfonctionnement du défibrillateur, à c… »)
+
+<details><summary>Aperçu du courrier généré</summary>
+
+```text
+Je vois ce jour le patient en consultation pour [indication du patient].
+
+Ce jour, le patient se présente avec : [OMS, poids].
+
+Je reprends avec lui ses antécédents et l'histoire de la maladie.
+
+Pas de pacemaker / défibrillateur
+
+Pas d'allergie connue
+
+Je reprends ces éléments avec lui.
+À l'aide du PPS remis en main propre ce jour, nous discutons d'une indication de [indication du patient] à une dose de 25 Gy en 1 fraction (25 Gy/fraction) en stéréotaxie (CyberKnife)
+avec comme objectif :
+Tachycardie ventriculaire monomorphe récidivante sur cardiopathie structurelle, réfractaire au traitement antiarythmique à dose maximale, après échec ou contre-indication de l'ablation par cathéter, chez un patient porteur d'un défibrillateur implantable, sur décision d'une équipe pluridisciplinaire (rythmologue, radiothérapeute, spécialiste de l'insuffisance cardiaque, imagerie cardiaque), selon le consensus EHRA/HRS (Zeppenfeld et al., 2024).
+Radioablation stéréotaxique de 25 Gy en une fraction sur le substrat arythmogène défini par la cartographie électro-anatomique et l'imagerie cardiaque (scanner, IRM), traitement CyberKnife avec la sonde du défibrillateur comme repère de suivi.
+Contraintes de dose selon le protocole RAVENTA (Blanck et al., 2020), défibrillateur protégé du faisceau direct. Traitement à caractère encore expérimental, idéalement dans le cadre d'un essai ou d'un registre.
+, comme résultats attendus :
+Effet différé, après une période de 6 semaines.
+ENCORE-VT : nombre médian d'épisodes de tachycardie ventriculaire passant de 119 à 3 sur 6 mois ; réduction chez 94 % des patients ; double traitement antiarythmique passant de 59 % à 12 % (Robinson et al., 2019).
+STARNL-1 : réduction d'au moins 50 % des épisodes traités chez 4 patients sur 6 (van der Ree et al., 2023).
+Mortalité élevée liée à la cardiopathie sous-jacente : environ 30 % à 1 an.
+et éléments de surveillance de la toxicité :
+Précoce : asthénie, nausées, péricardite ou épanchement péricardique, pneumopathie radique, œsophagite ; aggravation transitoire possible de l'insuffisance cardiaque ou du rythme.
+Tardive :
+atteinte valvulaire (aggravation d'une insuffisance mitrale chez environ 25 % des patients), coronaropathie radio-induite, péricardite constrictive ;
+fistule œso- ou gastro-péricardique, rare mais grave ;
+dysfonctionnement du défibrillateur, à contrôler après la séance.
+Ceux-ci feront l'objet d'une analyse dosimétrique pour évaluer les éléments de surveillance spécifiques.
+
+Pour la suite de sa prise en charge, nous prévoyons un scanner pour un traitement dans les prochaines semaines.
+
+Par ailleurs, en termes de surveillance, nous discuterons de :
+Contrôle du défibrillateur le jour même, puis télésurveillance.
+Consultation de radiothérapie et de rythmologie à 6 semaines, puis à 3, 6 et 12 mois : électrocardiogramme et échocardiographie (fonction ventriculaire gauche et valves).
+Scanner thoracique à 3 mois (pneumopathie, péricarde) ; recherche d'une ischémie si une coronaire est proche du volume traité.
 ```
 
 </details>

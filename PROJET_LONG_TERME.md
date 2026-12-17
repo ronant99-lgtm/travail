@@ -374,6 +374,17 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Identifiant d'un template revu | Conservé (les fiches notent l'identifiant du template utilisé) ; seuls le nom et les textes changent |
 | Template `p03_lgg_enfant_504_28` | Refait : « Astrocytome pilocytique / LGG enfant — 50,4 Gy / 28 fr », références vérifiées sur PubMed (SIOP-E-BTG/GPOH 2019, HIT-LGG 1996, St Jude, ACNS0221, pseudo-progression, endocrinien, moyamoya). La référence « SIOPE 2024 (Roka) » de l'ancienne version, introuvable, est retirée |
 
+### Décisions du 17/12/2026 (radioablation d'une tachycardie ventriculaire)
+
+| Sujet | Décision |
+|---|---|
+| Tableau de contraintes | Tableau OAR propre « Cœur — radioablation TV (STAR) », ajouté sans modifier les tableaux existants (Formulaire v98) |
+| Référence | RAVENTA (Blanck 2020) pour les limites évaluées ; colonne « tolérance » = écart mineur RAVENTA, gardée ; autres valeurs publiées (Timmerman 1 fx, ENCORE-VT) pour information |
+| Organes absents de RAVENTA | Estomac et foie : Timmerman 2022 en 1 fraction ; coronaire droite et valves : ligne à relever, sans seuil |
+| Technique | CyberKnife, sonde du défibrillateur comme repère ; défibrillateur traité comme un organe à risque (Dmax 0,5 Gy) |
+| Template | Créé et validé par l'utilisateur le 17/12/2026 : `b01_ablation_tv_25_1`, « Radioablation d'une tachycardie ventriculaire réfractaire — 25 Gy / 1 fr » (CyberKnife, région OAR `star`) |
+| Pathologie et famille | « Tachycardie ventriculaire » ajoutée à la liste des pathologies du Formulaire (comme POAN) ; nouvelle famille de templates « Bénin — Cardiaque » |
+
 ### Décisions du 16/10/2026 (statistiques d'activité à partir de `post cslt.xlsx`)
 
 | Sujet | Décision |
