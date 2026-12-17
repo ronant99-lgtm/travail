@@ -108,7 +108,7 @@ const cacher = p => p.evaluate(() => { Object.defineProperty(document, 'visibili
   const noms = await rt.evaluate(() => patients.map(x => x.nom + ' → ' + x._sourceFile));
   ok(noms.some(x => /DUPONT Jean-Marc → en cours\/Fiche_Z1_DUPONT_Jean.html/.test(x)), 'S11 RT.html lit les fiches au nouveau format : ' + noms.join(' ; '));
   const urls = await rt.evaluate(() => { const u = []; window.open = x => { u.push(x); return null; };
-    openFicheRT(patients.find(x => /DUPONT/.test(x.nom)).id); ouvrirDansFormulaire(''); ouvrirDansFormulaire('sans ttt/Fiche X.html'); return u; });
+    openFicheRT(patients.find(x => x._sourceFile === 'en cours/Fiche_Z1_DUPONT_Jean.html').id); /* « _2 » (S3) a sa propre carte depuis le 17/12/2026 */ ouvrirDansFormulaire(''); ouvrirDansFormulaire('sans ttt/Fiche X.html'); return u; });
   ok(urls[0] === 'file:///M:/patients/0__FORMULAIRE.html?fiche=en%20cours%2FFiche_Z1_DUPONT_Jean.html' && urls[1] === 'file:///M:/patients/0__FORMULAIRE.html'
      && urls[2] === 'file:///M:/patients/0__FORMULAIRE.html?fiche=sans%20ttt%2FFiche%20X.html', 'S11 RT « Ouvrir la fiche » / « Nouveau traitement » / sans suite → ' + urls.join(' | '));
   await rt.screenshot({ path: C.OUT + '/rt.png' });

@@ -2719,6 +2719,7 @@ function parseFicheRT(htmlText, filename) {
     imageCaption: '',
     updatedAt: new Date().toISOString(),
     _sourceFile: filename,
+    _format2: htmlText.indexOf('<meta name="fiche-rt" content="2">') >= 0,   // fiche du Formulaire v78+ : jamais recopiée en « version »
     _ddn: val('ddn'),
     _cumul: parseFloat(String(ecCumul || '').replace(',', '.')) || 0,
   };
@@ -2745,15 +2746,7 @@ function finishImportRT(parsed, errors, silencieux) {
     'step_dosimetrie', 'step_traitement', 'transmissions', 'suivi', 'suiviStatut'];
   var TEXT_FIELDS = ['transmissions', 'suivi'];
 
-  // Identifiant patient : n° de dossier, sinon nom normalisé (+ date de naissance)
-  function normNom(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ').trim();
-  }
-  function cle(p) {
-    if (p.numero && String(p.numero).trim()) return 'D:' + String(p.numero).trim().toLowerCase();
-    return 'N:' + normNom(p.nom) + '|' + (p._ddn || '');
-  }
+  // Une carte par traitement (cleTraitement, 17/12/2026) ; avant : une carte par patient
   // Fiche la plus récente : date d'enregistrement du fichier, puis dose cumulée
   function plusRecente(a, b) {
     if ((a._sourceMtime || 0) !== (b._sourceMtime || 0)) return (a._sourceMtime || 0) > (b._sourceMtime || 0);
@@ -2767,10 +2760,10 @@ function finishImportRT(parsed, errors, silencieux) {
     return s;
   }
 
-  // 1. Plusieurs versions d'un même patient dans la sélection → garder la plus récente
+  // 1. Plusieurs versions d'un même traitement (anciennes fiches) → garder la plus récente
   var parCle = {}, ordre = [], ignorees = [];
   parsed.forEach(function(p) {
-    var k = cle(p);
+    var k = cleTraitement(p);
     if (!parCle[k]) { parCle[k] = p; ordre.push(k); return; }
     var garde = plusRecente(p, parCle[k]) ? p : parCle[k];
     var jete  = garde === p ? parCle[k] : p;
@@ -2780,19 +2773,35 @@ function finishImportRT(parsed, errors, silencieux) {
 
   var updates = 0, news = 0, conflits = [];
   var dateImport = new Date().toLocaleDateString('fr-FR');
+  var fichiersLus = {}, pris = {};
+  parsed.forEach(function(p) { if (p._sourceFile) fichiersLus[p._sourceFile] = true; });
+  // Carte du Récap qui correspond à cette fiche : 1) même fichier ; 2) même traitement ;
+  // 3) même patient, pour une carte saisie à la main ou dont le fichier n'est plus lu (fiche renommée,
+  //    carte enregistrée avant le 17/12/2026). Une carte ne reçoit qu'une fiche.
+  function carteDe(p, k) {
+    function libre(i) { return !pris[patients[i].id]; }
+    var i = patients.findIndex(function(x, j) { return libre(j) && p._sourceFile && x._sourceFile === p._sourceFile; });
+    if (i < 0) i = patients.findIndex(function(x, j) { return libre(j) && cleTraitement(x) === k; });
+    if (i < 0) i = patients.findIndex(function(x, j) {
+      return libre(j) && clePatient(x) === clePatient(p) && (!x._sourceFile || !fichiersLus[x._sourceFile]);
+    });
+    return i;
+  }
 
   ordre.forEach(function(k) {
     var p = parCle[k];
-    var existIdx = patients.findIndex(function(x) { return cle(x) === k; });
+    var existIdx = carteDe(p, k);
 
     if (existIdx < 0) {
       p._auto = snapshot(p);
       patients.push(p);
+      pris[p.id] = true;
       news++;
       return;
     }
 
     var existing = patients[existIdx];
+    pris[existing.id] = true;
     // 2. Ne jamais remplacer par une fiche plus ancienne que celle déjà importée
     if (existing._sourceMtime && p._sourceMtime && p._sourceMtime < existing._sourceMtime) {
       ignorees.push(p._sourceFile + ' (plus ancienne que la version déjà importée : ' + (existing._sourceFile || '?') + ')');
@@ -2824,6 +2833,7 @@ function finishImportRT(parsed, errors, silencieux) {
     });
     merged._auto = snapshot(p);
     merged._sourceFile = p._sourceFile;
+    merged._format2 = !!p._format2;
     merged._sourceMtime = p._sourceMtime;
     merged._cumul = p._cumul;
     merged._ddn = p._ddn || existing._ddn;
@@ -2835,11 +2845,12 @@ function finishImportRT(parsed, errors, silencieux) {
   savePatients(patients);
   renderAll();
   applyFilters();
-  if (silencieux) return { news: news, updates: updates, ignorees: ignorees, conflits: conflits };
+  var gardes = ordre.map(function(k) { return parCle[k]._sourceFile; });
+  if (silencieux) return { news: news, updates: updates, ignorees: ignorees, conflits: conflits, gardes: gardes };
 
   // Résumé
   var msg = parsed.length + ' fiche(s) traitée(s) :\n';
-  if (news > 0) msg += '  • ' + news + ' nouveau(x) patient(s)\n';
+  if (news > 0) msg += '  • ' + news + ' nouveau(x) traitement(s)\n';
   if (updates > 0) msg += '  • ' + updates + ' mise(s) à jour\n';
   if (ignorees.length > 0) msg += '\nFiches ignorées :\n  • ' + ignorees.join('\n  • ') + '\n';
   if (conflits.length > 0) msg += '\nTexte modifié à la main ET dans la fiche (les deux versions sont conservées) :\n  • ' + conflits.join('\n  • ') + '\n';
@@ -2951,7 +2962,7 @@ async function ecrireStore() {
 }
 
 // ── Lecture des fiches de la racine (avec index : une fiche inchangée n'est pas relue) ──
-const RT_INDEX_VERSION = 2;   // à incrémenter quand la lecture des fiches change
+const RT_INDEX_VERSION = 3;   // à incrémenter quand la lecture des fiches change
 let INDEX = { version: RT_INDEX_VERSION, fichiers: {} };
 let DERNIERE_LECTURE = null;
 
@@ -2960,6 +2971,17 @@ function clePatient(p) {
   var n = String(p.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ').trim();
   return 'N:' + n + '|' + (p._ddn || '');
+}
+// Un traitement = une carte du Récap (17/12/2026). Deux fiches du même patient sont deux traitements,
+// sauf deux versions d'une ancienne fiche (Formulaire v77 et avant, recopiée à chaque enregistrement) :
+// celles-ci ont la même date de consultation. Une fiche au format 2 (v78 et après) est écrite sur
+// place, jamais recopiée : son fichier suffit à l'identifier.
+// Pour une carte du Récap, la date de consultation est celle de la fiche (_auto), pas une correction faite à la main.
+function cleTraitement(p) {
+  var k = clePatient(p) + '#';
+  if (p._format2 && p._sourceFile) return k + 'F:' + String(p._sourceFile).toLowerCase();
+  var dc = (p._auto && 'dateConsult' in p._auto) ? p._auto.dateConsult : p.dateConsult;
+  return k + 'C:' + String(dc || '').trim();
 }
 
 // Traitements en cours : fiches de la racine (anciennes) et du dossier « en cours » (nouvelles
@@ -3009,24 +3031,33 @@ async function lireRacine() {
 //    mis de côté dans « archives » avec ses notes (retrouvées s'il revient) ;
 //  • patients ajoutés à la main (sans fiche) → jamais touchés.
 function synchroniser(lecture) {
-  var cles = {};
-  lecture.fiches.forEach(function(f) { cles[clePatient(f)] = true; });
   STORE.archives = STORE.archives || {};
-  var presents = {};
-  patients.forEach(function(p) { presents[clePatient(p)] = true; });
   var revenus = 0;
-  Object.keys(cles).forEach(function(k) {
-    if (!presents[k] && STORE.archives[k]) {
-      var a = STORE.archives[k]; delete a._archiveLe;
-      patients.push(a); delete STORE.archives[k]; revenus++;
+  // Traitement revenu en cours (réactivé, remis à la main) : sa carte et ses notes sont retrouvées.
+  // Archives classées par traitement depuis le 17/12/2026, par patient avant.
+  lecture.fiches.forEach(function(f) {
+    var k = cleTraitement(f);
+    if (patients.some(function(p) { return (f._sourceFile && p._sourceFile === f._sourceFile) || cleTraitement(p) === k; })) return;
+    var ka = k, a = STORE.archives[ka];
+    if (!a) {
+      // même traitement revenu par un autre dossier (racine ↔ « en cours ») : même nom de fichier
+      var base = function(n) { return String(n || '').split('/').pop().toLowerCase(); };
+      ka = Object.keys(STORE.archives).filter(function(x) {
+        var c = STORE.archives[x];
+        return c && clePatient(c) === clePatient(f) && (cleTraitement(c) === k || (c._sourceFile && base(c._sourceFile) === base(f._sourceFile)));
+      })[0];
+      a = ka ? STORE.archives[ka] : null;
     }
+    if (a) { delete a._archiveLe; patients.push(a); delete STORE.archives[ka]; revenus++; }
   });
-  var bilan = finishImportRT(lecture.fiches, lecture.erreurs, true) || { news: 0, updates: 0, ignorees: [], conflits: [] };
+  var bilan = finishImportRT(lecture.fiches, lecture.erreurs, true) || { news: 0, updates: 0, ignorees: [], conflits: [], gardes: [] };
+  var gardes = {};
+  (bilan.gardes || []).forEach(function(n) { gardes[n] = true; });
   var sortis = [];
   patients = patients.filter(function(p) {
     if (!p._sourceFile) return true;
-    var k = clePatient(p);
-    if (cles[k]) return true;
+    if (gardes[p._sourceFile]) return true;
+    var k = cleTraitement(p);
     p._archiveLe = new Date().toISOString();
     STORE.archives[k] = p;
     sortis.push(p.nom || '?');
@@ -3252,7 +3283,19 @@ async function deplacerEnCours(chemins, dstDir) {
   return faits;
 }
 
-// Toutes les fiches en cours d'un patient (racine et « en cours », y compris les anciennes versions)
+// Fiches en cours de ce traitement (sa fiche et, pour une ancienne fiche, ses versions) : ce qui est
+// classé, mis sans suite ou supprimé. Les autres traitements en cours du patient restent en place.
+function fichiersDuTraitement(p) {
+  var k = cleTraitement(p), noms = [];
+  Object.keys(INDEX.fichiers).forEach(function(n) {
+    var e = INDEX.fichiers[n];
+    if (estEnCours(n) && e.fiche && n !== p._sourceFile && cleTraitement(Object.assign({}, e.fiche, { _sourceFile: n })) === k) noms.push(n);
+  });
+  if (p._sourceFile) noms.unshift(p._sourceFile);
+  return noms;
+}
+// Toutes les fiches en cours d'un patient (racine et « en cours », y compris les anciennes versions) :
+// lues par la Fiche patient
 function fichiersRacineDuPatient(p) {
   var k = clePatient(p), noms = [];
   Object.keys(INDEX.fichiers).forEach(function(n) {
@@ -3344,7 +3387,7 @@ function setCloture(id, champ, coche, el) {
 async function classerPatient(id) {
   var p = trouverPatient(id); if (!p) return;
   if (!(p._clotureCourrier && p._clotureExcel)) { alert('Cochez d\'abord « Courrier de fin dicté » et « Ligne Excel faite ».'); return; }
-  var noms = fichiersRacineDuPatient(p);
+  var noms = fichiersDuTraitement(p);
   if (!confirm('Classer ' + (p.nom || '?') + ' dans « ' + DOSSIER_CLOS + ' » ?\n\nFichier(s) déplacé(s) :\n• ' + noms.join('\n• ')
     + '\n\nLe patient sortira du Récap (ses notes sont conservées).')) return;
   try {
@@ -3362,7 +3405,7 @@ async function classerPatient(id) {
 async function supprimerPatient(id) {
   var p = trouverPatient(id); if (!p) return;
   if (!p._sourceFile) { deletePatient(id); return; }
-  var noms = fichiersRacineDuPatient(p);
+  var noms = fichiersDuTraitement(p);
   if (!confirm('Supprimer ' + (p.nom || '?') + (p.numero ? ' (' + p.numero + ')' : '') + ' ?\n\n'
     + 'Fichier(s) déplacé(s) dans la corbeille M:\\patients\\_rt\\corbeille :\n• ' + noms.join('\n• ')
     + '\n\nRécupérable en le remettant à la main dans M:\\patients\\' + DOSSIER_EN_COURS + '.'
@@ -3505,7 +3548,7 @@ async function ouvrirRecherche() {
 // ── Sans suite ──
 async function mettreSansSuite(id) {
   var p = trouverPatient(id); if (!p) return;
-  var noms = fichiersRacineDuPatient(p);
+  var noms = fichiersDuTraitement(p);
   dialogueARevoir({
     titre: 'Sans suite — ' + (p.nom || '?'),
     intro: 'La fiche sera déplacée dans « ' + DOSSIER_SANS_SUITE + ' ». Date « à revoir le » facultative.',
@@ -3527,11 +3570,11 @@ async function mettreSansSuite(id) {
 // dans M:\patients\_rt\corbeille\ : récupérable, jamais effacée par l'application.
 async function supprimerSansSuite(i) {
   var s = SANS_SUITE[i]; if (!s) return;
-  var k = clePatient(s.fiche), pref = DOSSIER_SANS_SUITE + '/', noms = [];
-  // Toutes les versions de ce patient présentes dans « sans ttt »
+  var k = clePatient(s.fiche), kt = cleTraitement(s.fiche), pref = DOSSIER_SANS_SUITE + '/', noms = [];
+  // Toutes les versions de ce traitement présentes dans « sans ttt » (pas les autres traitements du patient)
   Object.keys(INDEX.fichiers).forEach(function(n) {
     var e = INDEX.fichiers[n];
-    if (n.indexOf(pref) === 0 && e.fiche && clePatient(e.fiche) === k) noms.push(n.slice(pref.length));
+    if (n.indexOf(pref) === 0 && e.fiche && cleTraitement(e.fiche) === kt) noms.push(n.slice(pref.length));
   });
   if (noms.indexOf(s.nom) < 0) noms.push(s.nom);
   if (!confirm('Supprimer ' + (s.fiche.nom || '?') + (s.fiche.numero ? ' (' + s.fiche.numero + ')' : '') + ' ?\n\n'
@@ -3577,9 +3620,9 @@ async function lireSansSuite() {
     if (fiche) res.push({ fiche: fiche, nom: entry.name, mtime: file.lastModified });
   }
   Object.keys(INDEX.fichiers).forEach(function(n) { if (n.indexOf(pref) === 0 && !vus[n]) delete INDEX.fichiers[n]; });
-  // Une ligne par patient (version la plus récente)
+  // Une ligne par traitement (version la plus récente d'une ancienne fiche)
   var par = {};
-  res.forEach(function(r) { var k = clePatient(r.fiche); if (!par[k] || r.mtime > par[k].mtime) par[k] = r; });
+  res.forEach(function(r) { var k = cleTraitement(r.fiche); if (!par[k] || r.mtime > par[k].mtime) par[k] = r; });
   SANS_SUITE = Object.keys(par).map(function(k) { return par[k]; })
     .sort(function(a, b) { return (b.fiche.dateConsult || '') < (a.fiche.dateConsult || '') ? -1 : 1; });
   majSansSuite();
