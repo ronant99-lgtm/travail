@@ -51,8 +51,10 @@ const ok = (c, m) => console.log((c ? '✅ ' : '❌ ') + m);
   const rt = await ctx.newPage(); C.suivre(rt, errs, 'RT');
   await rt.goto(base + 'RT.html'); await rt.waitForTimeout(2000);
   const src = await rt.evaluate(() => patients.map(p => p.nom + ' → ' + p._sourceFile).sort());
-  ok(src.length === 4 && src.includes('NOUVEAU Bruno → en cours/Fiche_B1_NOUVEAU_Bruno.html') && src.includes('SUITE Chloe → en cours/Fiche_C1_SUITE_Chloe.html')
-     && src.includes('DOUBLE Denis → en cours/Fiche_D1_DOUBLE_Denis.html') && src.some(x => /^RACINE Alice → /.test(x)), 'RT.html : fiches de la racine et de « en cours » dans le Récap');
+  // Une carte par traitement (17/12/2026) : Denis (2025 à la racine, 2026 dans « en cours ») et Alice (racine + « _2 ») ont deux cartes
+  ok(src.length === 6 && src.includes('NOUVEAU Bruno → en cours/Fiche_B1_NOUVEAU_Bruno.html') && src.includes('SUITE Chloe → en cours/Fiche_C1_SUITE_Chloe.html')
+     && src.includes('DOUBLE Denis → en cours/Fiche_D1_DOUBLE_Denis.html') && src.includes('DOUBLE Denis → Fiche_D1_DOUBLE_Denis.html')
+     && src.includes('RACINE Alice → Fiche_A1_RACINE_Alice.html') && src.includes('RACINE Alice → en cours/Fiche_A1_RACINE_Alice_2.html'), 'RT.html : fiches de la racine et de « en cours » dans le Récap, une carte par traitement');
   console.log('   ' + src.join(' ; '));
   const id = nom => rt.evaluate(n => patients.find(p => p.nom === n).id, nom);
   // Ligne Excel et chemin copié pour une fiche de « en cours »
@@ -66,12 +68,16 @@ const ok = (c, m) => console.log((c ? '✅ ' : '❌ ') + m);
 
   // 3. Classer : depuis « en cours », depuis la racine, et les deux à la fois
   const classer = nom => rt.evaluate(async n => { const p = patients.find(x => x.nom === n); p._clotureCourrier = true; p._clotureExcel = true; await classerPatient(p.id); }, nom);
+  const classerTous = async nom => { while (await rt.evaluate(n => patients.some(x => x.nom === n), nom)) await classer(nom); };
   await classer('NOUVEAU Bruno'); liste = await C.listerM(rt);
   ok(liste.includes('fin de ttt faite/Fiche_B1_NOUVEAU_Bruno.html') && !liste.includes('en cours/Fiche_B1_NOUVEAU_Bruno.html'), 'Classer une fiche de « en cours » → « fin de ttt faite »');
   await classer('RACINE Alice'); liste = await C.listerM(rt);
+  ok(liste.filter(n => /^fin de ttt faite\/Fiche_A1_/.test(n)).length === 1 && liste.filter(n => /^(en cours\/)?Fiche_A1_/.test(n)).length === 1
+     && await rt.evaluate(() => patients.filter(x => x.nom === 'RACINE Alice').length === 1), 'Classer un traitement : l\'autre traitement du même patient reste en place et dans le Récap');
+  await classerTous('RACINE Alice'); liste = await C.listerM(rt);
   ok(liste.includes('fin de ttt faite/Fiche_A1_RACINE_Alice.html') && liste.includes('fin de ttt faite/Fiche_A1_RACINE_Alice_2.html')
-     && !liste.includes('Fiche_A1_RACINE_Alice.html') && !liste.includes('en cours/Fiche_A1_RACINE_Alice_2.html'), 'Classer : la fiche de la racine et celle de « en cours » du même patient sont déplacées');
-  await classer('DOUBLE Denis'); liste = await C.listerM(rt);
+     && !liste.includes('Fiche_A1_RACINE_Alice.html') && !liste.includes('en cours/Fiche_A1_RACINE_Alice_2.html'), 'Classer le second : les deux fiches du patient sont dans « fin de ttt faite »');
+  await classerTous('DOUBLE Denis'); liste = await C.listerM(rt);
   ok(liste.includes('fin de ttt faite/Fiche_D1_DOUBLE_Denis.html') && liste.some(n => /^fin de ttt faite\/Fiche_D1_DOUBLE_Denis \(2\)\.html$/.test(n))
      && !liste.some(n => /^(en cours\/)?Fiche_D1/.test(n)), 'Classer : même nom à la racine et dans « en cours » → pas d\'écrasement, « (2) »');
 

@@ -402,6 +402,14 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Avant l'étape 2 (C) | Formulaire v77 : bouton « Reprendre un patient déjà traité ». Lit une ou plusieurs anciennes fiches sans les modifier ; reprend l'identité (nom, n° dossier, date de naissance, sexe ; un champ déjà rempli n'est jamais écrasé) et les antécédents de radiothérapie (une ligne par traitement, sans doublon) ; alerte si l'identité diffère ; propose de cocher « Ré-irradiation » et pré-remplit le bloc EQD2 (année et nombre de fractions du dernier traitement) |
 | Après l'étape 2 (C) | ✅ Fait (C3, v80) : même reprise, lancée depuis `RT.html` (« 🔎 Patient déjà traité », puis « 📝 Nouveau traitement pour ce patient ») |
 
+### Décision du 17/12/2026 (une carte du Récap par traitement)
+
+| Sujet | Décision |
+|---|---|
+| Deux traitements en cours pour un même patient | Question de l'utilisateur : un patient « en attente ttt », et un nouveau traitement lancé par « Nouveau traitement pour ce patient ». Le Récap ne gardait qu'une carte par patient (la fiche enregistrée en dernier) : le traitement en attente disparaissait. Désormais **une carte par traitement** ; chaque traitement est classé, mis sans suite ou supprimé seul |
+| Anciennes fiches recopiées (Formulaire v77 et avant) | Toujours regroupées : même patient et même date de consultation = versions d'un même traitement, une seule carte (la plus récente), classées ensemble |
+| Reste à voir | La reprise (« Nouveau traitement pour ce patient ») recopie le traitement encore en attente dans « Antécédents de radiothérapie » du nouveau : à reformuler à la main (pas encore un antécédent) |
+
 ### Décision du 16/12/2026 (mise en page de la page principale de `RT.html`)
 
 | Sujet | Décision |

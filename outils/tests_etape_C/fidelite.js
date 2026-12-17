@@ -72,7 +72,7 @@ const REMPLIR = () => {
   // D. Les autres outils lisent l'ancienne et la nouvelle fiche de la même façon
   const ancienModifie = ancien.replace('Note de départ', 'Note modifiée');
   const lecteurs = [
-    ['RT.html', t => { const r = parseFicheRT(t, 'x.html'); if (r) { delete r.id; delete r.importedAt; delete r._importedAt; } return r; }],
+    ['RT.html', t => { const r = parseFicheRT(t, 'x.html'); if (r) { delete r.id; delete r.importedAt; delete r._importedAt; delete r._format2; /* repère du format, différent par nature */ } return r; }],
     ['FICHE_PATIENT.html', t => { const r = parseFicheTraitement(t, 'x.html'); if (r) { delete r.id; delete r.importeLe; } return r; }],
     ['extraire_stats.html', t => { const r = extraire(t, 'x.html', 0); return r; }]
   ];
