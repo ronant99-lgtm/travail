@@ -382,7 +382,8 @@ Chaque étape est utilisable seule, et on peut s'arrêter à n'importe laquelle.
 | Référence | RAVENTA (Blanck 2020) pour les limites évaluées ; colonne « tolérance » = écart mineur RAVENTA, gardée ; autres valeurs publiées (Timmerman 1 fx, ENCORE-VT) pour information |
 | Organes absents de RAVENTA | Estomac et foie : Timmerman 2022 en 1 fraction ; coronaire droite et valves : ligne à relever, sans seuil |
 | Technique | CyberKnife, sonde du défibrillateur comme repère ; défibrillateur traité comme un organe à risque (Dmax 0,5 Gy) |
-| Template | Aucun template existant : à créer (texte relu par l'utilisateur avant le JSON) |
+| Template | Créé et validé par l'utilisateur le 17/12/2026 : `b01_ablation_tv_25_1`, « Radioablation d'une tachycardie ventriculaire réfractaire — 25 Gy / 1 fr » (CyberKnife, région OAR `star`) |
+| Pathologie et famille | « Tachycardie ventriculaire » ajoutée à la liste des pathologies du Formulaire (comme POAN) ; nouvelle famille de templates « Bénin — Cardiaque » |
 
 ### Décisions du 16/10/2026 (statistiques d'activité à partir de `post cslt.xlsx`)
 

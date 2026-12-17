@@ -748,6 +748,21 @@
         "suivi": "IRM cérébrale (et médullaire selon la situation) et consultation 1 à 3 mois après la radiothérapie, puis tous les 3 à 4 mois les 2 premières années, puis tous les 6 mois jusqu'à 5 ans, puis annuelle.\nAudiogramme, bilan endocrinien et suivi de croissance annuels, évaluation neuropsychologique.\nSuivi à long terme (recommandations COG)."
       },
       "modifieLe": "2026-12-11"
+    },
+    "b01_ablation_tv_25_1": {
+      "label": "Radioablation d'une tachycardie ventriculaire réfractaire — 25 Gy / 1 fr",
+      "contexte": "primitif",
+      "pathologie": "Tachycardie ventriculaire",
+      "schema": "25|1|25",
+      "technique": "Stéréotaxie CyberKnife",
+      "oarRegion": "star",
+      "courrier": {
+        "justification": "Tachycardie ventriculaire monomorphe récidivante sur cardiopathie structurelle, réfractaire au traitement antiarythmique à dose maximale, après échec ou contre-indication de l'ablation par cathéter, chez un patient porteur d'un défibrillateur implantable, sur décision d'une équipe pluridisciplinaire (rythmologue, radiothérapeute, spécialiste de l'insuffisance cardiaque, imagerie cardiaque), selon le consensus EHRA/HRS (Zeppenfeld et al., 2024).\nRadioablation stéréotaxique de 25 Gy en une fraction sur le substrat arythmogène défini par la cartographie électro-anatomique et l'imagerie cardiaque (scanner, IRM), traitement CyberKnife avec la sonde du défibrillateur comme repère de suivi.\nContraintes de dose selon le protocole RAVENTA (Blanck et al., 2020), défibrillateur protégé du faisceau direct. Traitement à caractère encore expérimental, idéalement dans le cadre d'un essai ou d'un registre.",
+        "efficacite": "Effet différé, après une période de 6 semaines.\nENCORE-VT : nombre médian d'épisodes de tachycardie ventriculaire passant de 119 à 3 sur 6 mois ; réduction chez 94 % des patients ; double traitement antiarythmique passant de 59 % à 12 % (Robinson et al., 2019).\nSTARNL-1 : réduction d'au moins 50 % des épisodes traités chez 4 patients sur 6 (van der Ree et al., 2023).\nMortalité élevée liée à la cardiopathie sous-jacente : environ 30 % à 1 an.",
+        "tolerance": "Précoce : asthénie, nausées, péricardite ou épanchement péricardique, pneumopathie radique, œsophagite ; aggravation transitoire possible de l'insuffisance cardiaque ou du rythme.\nTardive :\natteinte valvulaire (aggravation d'une insuffisance mitrale chez environ 25 % des patients), coronaropathie radio-induite, péricardite constrictive ;\nfistule œso- ou gastro-péricardique, rare mais grave ;\ndysfonctionnement du défibrillateur, à contrôler après la séance.",
+        "suivi": "Contrôle du défibrillateur le jour même, puis télésurveillance.\nConsultation de radiothérapie et de rythmologie à 6 semaines, puis à 3, 6 et 12 mois : électrocardiogramme et échocardiographie (fonction ventriculaire gauche et valves).\nScanner thoracique à 3 mois (pneumopathie, péricarde) ; recherche d'une ischémie si une coronaire est proche du volume traité."
+      },
+      "modifieLe": "2026-12-17"
     }
   },
   "groups": [
@@ -845,6 +860,12 @@
         "m16_pulm_50_5",
         "m17_pulm_nsclc_oligopersistant",
         "m18_pulm_nsclc_oligoprogressif"
+      ]
+    },
+    {
+      "label": "Bénin — Cardiaque",
+      "ids": [
+        "b01_ablation_tv_25_1"
       ]
     }
   ]
