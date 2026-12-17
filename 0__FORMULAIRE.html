@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiche Patient — Radiothérapie (v97)</title>
-<meta name="formulaire-rt-version" content="97">
+<title>Fiche Patient — Radiothérapie (v98)</title>
+<meta name="formulaire-rt-version" content="98">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
 
@@ -1020,6 +1020,7 @@
           <option value="pelvis">Pelvis</option>
           <option value="rachis">Rachis / Moelle</option>
           <option value="medullo">Médulloblastome / ICS</option>
+          <option value="star">Cœur — radioablation TV (STAR)</option>
         </select>
         <span class="oar-region-label" id="oar-region-display">—</span>
       </div>
@@ -4080,6 +4081,8 @@ function buildContraintesOARLines() {
   if (region) entete += ' — ' + region;
   if (ctx.region === 'medullo') {
     entete += ' · Médulloblastome / ICS';
+  } else if (ctx.region === 'star') {
+    entete += ' · RAVENTA (Blanck 2020) · 25 Gy en 1 fraction';
   } else {
     entete += ' · ' + (mode === 'timmerman' ? 'Timmerman 2022' : 'QUANTEC');
     if (nb) entete += ' · ' + nb + ' fraction' + (nb > 1 ? 's' : '');
@@ -6531,7 +6534,7 @@ var LOC_TO_REGION = {
   'Médulloblastome (ICS)':'medullo',
 };
 
-var REGION_NAMES = {encephale:'Encéphale / SNC',orl:'ORL / Tête et cou',thorax:'Thorax',abdomen:'Abdomen',pelvis:'Pelvis',rachis:'Rachis / Moelle',medullo:'Médulloblastome / ICS'};
+var REGION_NAMES = {encephale:'Encéphale / SNC',orl:'ORL / Tête et cou',thorax:'Thorax',abdomen:'Abdomen',pelvis:'Pelvis',rachis:'Rachis / Moelle',medullo:'Médulloblastome / ICS',star:'Cœur — radioablation TV (STAR)'};
 
 // ── Mode detection ──
 function getEffectiveMode() {
@@ -6545,6 +6548,11 @@ function updateModeDisplay() {
   var mode = getEffectiveMode();
   var el = document.getElementById('oar-mode-display');
   var nb = parseInt(g('nb-seances')) || 0;
+  if (detectOARRegion() === 'star') {
+    el.textContent = 'Radioablation TV · RAVENTA · 25 Gy / 1 fx';
+    el.style.background = '#FDECEC'; el.style.color = '#B42318';
+    return;
+  }
   if (detectOARRegion() === 'medullo') {
     el.textContent = 'Médulloblastome · ICS (1,8 Gy/f)';
     el.style.background = '#EDE7F6'; el.style.color = '#5E35B1';
@@ -6612,6 +6620,107 @@ function timmermanToRow(oarId, fx) {
   return rows.length > 0 ? rows : null;
 }
 
+// ══════════════════════════════════════════════════════════════════════════
+// Radioablation stéréotaxique d'une tachycardie ventriculaire (STAR) — v98
+// Tableau propre, validé par l'utilisateur le 17/12/2026, qui s'ajoute sans
+// modifier les tableaux existants. Référence : protocole RAVENTA (Blanck et al.,
+// Clin Res Cardiol 2020;109:1319, tableau 1, vérifié dans le texte intégral ;
+// objectifs cible et écarts majeurs : benchmark de planification RAVENTA).
+// Les contraintes cardiaques habituelles de stéréotaxie (cœur Dmax 22 Gy,
+// V16 < 15 cm³) ne sont pas reprises : le cœur est la cible.
+// - lim  : limite RAVENTA, seule ligne évaluée ;
+// - tol  : écart mineur toléré par RAVENTA (un seul par plan), ligne (info) ;
+// - info : autre valeur publiée, pour information (ligne (info)) ;
+// - releve : organe à relever, sans seuil publié.
+// floor:true → objectif plancher (OK si la valeur est ≥ au seuil).
+// ══════════════════════════════════════════════════════════════════════════
+var STAR_REF = 'RAVENTA';
+var STAR_SECTIONS = [
+  { titre: 'Radioablation TV — cible (RAVENTA, 25 Gy en 1 fraction)', organes: [
+    { name: 'PTV', lim: [ { metric: 'V25 Gy (couverture)', c: '95', unit: '%', floor: true },
+                          { metric: 'D2%', c: '32.5' } ],
+                   tol: [ { metric: 'V25 Gy (écart majeur si < 90 %)', c: '90', unit: '%', floor: true },
+                          { metric: 'D5% (écart majeur si > 32,5 Gy)', c: '32.5' } ] },
+    { name: 'Volume cible (sans marge)', lim: [ { metric: 'Dmax souhaitée (au centre de la cible)', c: '30', floor: true } ] },
+    { name: 'PTV − volume cible', lim: [ { metric: 'Dmax', c: '30' } ],
+                   tol: [ { metric: 'D2% (écart majeur si > 30 Gy)', c: '30' } ] },
+  ] },
+  { titre: 'Radioablation TV — structures cardiaques (RAVENTA)', organes: [
+    { name: 'Défibrillateur (boîtier)', lim: [ { metric: 'Dmax — boîtier hors du faisceau direct', c: '0.5' } ],
+                   tol: [ { metric: 'Dmax', c: '1' } ] },
+    { name: 'Coronaires gauches', lim: [ { metric: 'Dmax', c: '14' } ], tol: [ { metric: 'Dmax', c: '20' } ] },
+    { name: 'Aorte', lim: [ { metric: 'Dmax', c: '20' } ], tol: [ { metric: 'Dmax', c: '25' } ],
+                   info: [ { metric: 'Gros vaisseaux — Dmax', c: '37', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Cœur − PTV', lim: [ { metric: 'D50% (recommandation)', c: '5' } ] },
+    { name: 'Oreillette gauche', lim: [ { metric: 'Dmax (recommandation)', c: '4.4' } ] },
+    { name: 'Veine cave supérieure', lim: [ { metric: 'D50% (recommandation)', c: '0.6' } ] },
+    { name: 'Coronaire droite', releve: [ 'Dmax' ] },
+    { name: 'Valve mitrale', releve: [ 'Dmax' ] },
+    { name: 'Valve aortique', releve: [ 'Dmax' ] },
+    { name: 'Valve tricuspide', releve: [ 'Dmax' ] },
+    { name: 'Valve pulmonaire', releve: [ 'Dmax' ] },
+  ] },
+  { titre: 'Radioablation TV — organes extracardiaques (RAVENTA)', organes: [
+    { name: 'Œsophage', lim: [ { metric: 'Dmax', c: '14.5' }, { metric: 'V9 Gy', c: '1', unit: 'cm³' } ],
+                   tol: [ { metric: 'Dmax', c: '19' }, { metric: 'D1 cm³', c: '14.5' }, { metric: 'V9 Gy', c: '4', unit: 'cm³' } ],
+                   info: [ { metric: 'Dmax', c: '11.9', ref: 'ENCORE-VT (Knutson 2019), non vérifié' },
+                           { metric: 'D5 cm³', c: '20', ref: 'Timmerman 2022, 1 fx' },
+                           { metric: 'Dmax', c: '24', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Trachée', lim: [ { metric: 'Dmax', c: '15' }, { metric: 'V10 Gy', c: '1', unit: 'cm³' } ],
+                   tol: [ { metric: 'Dmax', c: '20' }, { metric: 'D1 cm³', c: '15' }, { metric: 'V10 Gy', c: '4', unit: 'cm³' } ],
+                   info: [ { metric: 'D4 cm³', c: '27.5', ref: 'Timmerman 2022, 1 fx' },
+                           { metric: 'Dmax', c: '30', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Arbre bronchique', lim: [ { metric: 'Dmax', c: '15' }, { metric: 'V10 Gy', c: '1', unit: 'cm³' } ],
+                   tol: [ { metric: 'Dmax', c: '20' }, { metric: 'D1 cm³', c: '15' }, { metric: 'V10 Gy', c: '4', unit: 'cm³' } ],
+                   info: [ { metric: 'D0,5 cm³', c: '17.4', ref: 'Timmerman 2022, 1 fx' },
+                           { metric: 'Dmax', c: '20.2', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Canal rachidien', lim: [ { metric: 'Dmax', c: '7' }, { metric: 'V6 Gy', c: '0.1', unit: 'cm³' } ],
+                   tol: [ { metric: 'Dmax', c: '8' }, { metric: 'V6 Gy', c: '1', unit: 'cm³' } ],
+                   info: [ { metric: 'Moelle — Dmax', c: '10', ref: 'ENCORE-VT (Knutson 2019), non vérifié' },
+                           { metric: 'Moelle — Dmax', c: '14', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Poumons', lim: [ { metric: 'Volume restant sous 7 Gy (V totale − V7 Gy)', c: '1500', unit: 'cm³', floor: true },
+                              { metric: 'D5%', c: '20' }, { metric: 'D50%', c: '3.5' } ],
+                   tol: [ { metric: 'Volume restant sous 7 Gy', c: '1000', unit: 'cm³', floor: true },
+                          { metric: 'D6,5%', c: '20' }, { metric: 'D50%', c: '5' } ],
+                   info: [ { metric: 'Vol. crit. ≥ 1500 cm³', c: '7.2', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Peau', lim: [ { metric: 'Dmax', c: '14.4' }, { metric: 'V10 Gy', c: '10', unit: 'cm³' } ],
+                   tol: [ { metric: 'Dmax', c: '16' }, { metric: 'V14,4 Gy', c: '10', unit: 'cm³' } ],
+                   info: [ { metric: 'D10 cm³', c: '25.5', ref: 'Timmerman 2022, 1 fx' },
+                           { metric: 'Dmax', c: '27.5', ref: 'Timmerman 2022, 1 fx' } ] },
+    { name: 'Estomac', lim: [ { metric: 'D5 cm³', c: '17.4', ref: 'Timmerman 2022, 1 fx (absent de RAVENTA)' },
+                              { metric: 'Dmax', c: '22', ref: 'Timmerman 2022, 1 fx (absent de RAVENTA)' } ],
+                   info: [ { metric: 'Dmax', c: '17.4', ref: 'ENCORE-VT (Knutson 2019), non vérifié' } ] },
+    { name: 'Foie', lim: [ { metric: 'Vol. crit. ≥ 700 cm³', c: '11.6', ref: 'Timmerman 2022, 1 fx (absent de RAVENTA)' } ] },
+  ] },
+];
+
+// Lignes du tableau OAR pour la radioablation TV
+function starRows() {
+  var rows = [];
+  STAR_SECTIONS.forEach(function(sec) {
+    rows.push({ _sectionHeader: sec.titre });
+    sec.organes.forEach(function(o) {
+      (o.lim || []).forEach(function(x) {
+        rows.push({ name: o.name, metric: x.metric, constraint: x.c, value: '', _unit: x.unit || 'Gy',
+                    _floor: !!x.floor, _star: true, _ref: x.ref || STAR_REF });
+      });
+      (o.tol || []).forEach(function(x) {
+        rows.push({ name: o.name, metric: x.metric + ' — tolérance', constraint: x.c, value: '', _unit: x.unit || 'Gy',
+                    _floor: !!x.floor, _star: true, _info: true, _ref: 'RAVENTA, écart mineur' });
+      });
+      (o.info || []).forEach(function(x) {
+        rows.push({ name: o.name, metric: x.metric, constraint: x.c, value: '', _unit: x.unit || 'Gy',
+                    _star: true, _info: true, _ref: x.ref });
+      });
+      (o.releve || []).forEach(function(m) {
+        rows.push({ name: o.name, metric: m + ' — à relever', constraint: '', value: '', _unit: 'Gy',
+                    _star: true, _info: true, _ref: 'Aucune contrainte publiée' });
+      });
+    });
+  });
+  return rows;
+}
+
 // ── Load OAR region ──
 function loadOARRegion() {
   var region = detectOARRegion();
@@ -6632,6 +6741,14 @@ function loadOARRegion() {
   var lm = document.getElementById('oar-loaded-mode');   if (lm) lm.value = mode || '';
   var lf = document.getElementById('oar-loaded-fx');     if (lf) lf.value = g('nb-seances') || '';
   var rows = [];
+
+  if (region === 'star') {
+    // Radioablation TV — référentiel propre (RAVENTA), indépendant du mode Timmerman/QUANTEC
+    rows = starRows();
+    saveOARData(rows);
+    renderOARTable(rows);
+    return;
+  }
 
   if (region === 'medullo') {
     // Médulloblastome / ICS — référentiel propre, indépendant du mode Timmerman/QUANTEC
@@ -6749,6 +6866,7 @@ function renderOARTable(rows) {
 
   var mode = getEffectiveMode();
   var modeLabel = mode === 'timmerman' ? 'Timmerman' : 'QUANTEC';
+  if (rows.some(function(r) { return r._star; })) modeLabel = 'RAVENTA';
 
   var html = '<table class="oar-table"><thead><tr>'
     + '<th>Organe</th><th>Métrique / Volume</th><th>Contrainte (' + modeLabel + ')</th><th>Dose reçue</th><th>Statut</th><th></th>'
@@ -6816,6 +6934,8 @@ function renderOARTable(rows) {
     var constraintDisplay = r.constraint
       ? (constraintIsNum ? r.constraint + ' ' + displayUnit : r.constraint)
       : '—';
+    // Radioablation TV : sens de la contrainte affiché (≥ pour un objectif plancher)
+    if (r._star && constraintIsNum) constraintDisplay = (r._floor ? '≥ ' : '≤ ') + constraintDisplay;
     if (r._ref) constraintDisplay += '<span style="display:block;font-size:9px;color:var(--muted);margin-top:1px">' + r._ref + '</span>';
     var metricUnit = ' ' + displayUnit;
 
@@ -6918,7 +7038,7 @@ function refreshOARRow(idx) {
   if (r.value) {
     var val = parseNum(r.value);
     var cst = r.constraint ? parseNum(r.constraint) : null;
-    if (cst !== null && !isNaN(cst) && !isNaN(val)) {
+    if (!r._info && cst !== null && !isNaN(cst) && !isNaN(val)) {
       var ok = r._floor ? (val >= cst) : (val <= cst);
       if (ok) {
         statusHtml = '<span class="oar-status oar-ok">✓ OK</span>';
